@@ -3972,6 +3972,354 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More insights will appear as your family uses OrgFamily.'**
   String get insightsWelcomeBody;
+
+  /// No description provided for @smartAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart add'**
+  String get smartAdd;
+
+  /// No description provided for @smartPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your task'**
+  String get smartPreviewTitle;
+
+  /// No description provided for @smartFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get smartFieldDate;
+
+  /// No description provided for @smartFieldTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get smartFieldTime;
+
+  /// No description provided for @smartFieldReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get smartFieldReminder;
+
+  /// No description provided for @smartNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get smartNoTime;
+
+  /// No description provided for @smartOtherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get smartOtherTime;
+
+  /// No description provided for @smartPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get smartPickDay;
+
+  /// No description provided for @smartReminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get smartReminderNone;
+
+  /// No description provided for @smartReminderMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String smartReminderMinutesBefore(int minutes);
+
+  /// No description provided for @smartReminderHourBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get smartReminderHourBefore;
+
+  /// No description provided for @smartReminderDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get smartReminderDayBefore;
+
+  /// No description provided for @smartReminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String smartReminderAt(String time);
+
+  /// No description provided for @smartRepeatedFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} — first time (before the clocks change)'**
+  String smartRepeatedFirst(String time);
+
+  /// No description provided for @smartRepeatedSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} — second time (after the clocks change)'**
+  String smartRepeatedSecond(String time);
+
+  /// No description provided for @smartIssueAmbiguousTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening? Pick a time.'**
+  String get smartIssueAmbiguousTime;
+
+  /// No description provided for @smartIssueAmbiguousReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the reminder time (morning or evening).'**
+  String get smartIssueAmbiguousReminderTime;
+
+  /// No description provided for @smartIssuePartOfDayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an exact time.'**
+  String get smartIssuePartOfDayOnly;
+
+  /// No description provided for @smartIssueVagueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day.'**
+  String get smartIssueVagueDate;
+
+  /// No description provided for @smartIssuePastDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This date has passed. Pick another date.'**
+  String get smartIssuePastDate;
+
+  /// No description provided for @smartIssueSuggestNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {date}'**
+  String smartIssueSuggestNextYear(String date);
+
+  /// No description provided for @smartIssueInvalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'That date doesn\'t exist. Pick another date.'**
+  String get smartIssueInvalidDate;
+
+  /// No description provided for @smartIssueConflictingDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Two different dates were found. Pick one.'**
+  String get smartIssueConflictingDates;
+
+  /// No description provided for @smartIssueConflictingTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Two different times were found. Pick one.'**
+  String get smartIssueConflictingTimes;
+
+  /// No description provided for @smartIssueReminderWithoutTime.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder before the task needs a time. Add a time or change the reminder.'**
+  String get smartIssueReminderWithoutTime;
+
+  /// No description provided for @smartIssueNonexistentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time doesn\'t exist on that day because the clocks change. Pick another time.'**
+  String get smartIssueNonexistentTime;
+
+  /// No description provided for @smartIssueRepeatedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time happens twice that day because the clocks change. Which one?'**
+  String get smartIssueRepeatedTime;
+
+  /// No description provided for @smartIssueRecurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart add saves this once for now. The repeat ({repeat}) will not be saved.'**
+  String smartIssueRecurrence(String repeat);
+
+  /// No description provided for @smartRecurrenceAck.
+  ///
+  /// In en, this message translates to:
+  /// **'Save once, without repeating'**
+  String get smartRecurrenceAck;
+
+  /// No description provided for @smartIssueCall.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone number stays in the title. A Call button is coming in a later update.'**
+  String get smartIssueCall;
+
+  /// No description provided for @smartRepeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get smartRepeatDaily;
+
+  /// No description provided for @smartRepeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'every week'**
+  String get smartRepeatWeekly;
+
+  /// No description provided for @smartRepeatWeeklyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'every {day}'**
+  String smartRepeatWeeklyOn(String day);
+
+  /// No description provided for @smartRepeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'every month'**
+  String get smartRepeatMonthly;
+
+  /// No description provided for @smartRepeatMonthlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'every month on day {day}'**
+  String smartRepeatMonthlyOn(int day);
+
+  /// No description provided for @smartSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save task'**
+  String get smartSave;
+
+  /// No description provided for @smartEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get smartEditDetails;
+
+  /// No description provided for @smartSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Your text is kept — try again.'**
+  String get smartSaveFailed;
+
+  /// No description provided for @smartPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get smartPickTime;
+
+  /// No description provided for @smartWhichTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {time}?'**
+  String smartWhichTime(String time);
+
+  /// No description provided for @smartReminderAtDueTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the due time'**
+  String get smartReminderAtDueTime;
+
+  /// No description provided for @smartReminderFromSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (your setting)'**
+  String smartReminderFromSettings(String value);
+
+  /// No description provided for @smartYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said'**
+  String get smartYouSaid;
+
+  /// No description provided for @smartFieldPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get smartFieldPriority;
+
+  /// No description provided for @smartFieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get smartFieldStart;
+
+  /// No description provided for @smartFieldEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get smartFieldEnd;
+
+  /// No description provided for @smartNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end time'**
+  String get smartNoEnd;
+
+  /// No description provided for @smartSaveEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save event'**
+  String get smartSaveEvent;
+
+  /// No description provided for @smartSaveAsEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as event'**
+  String get smartSaveAsEvent;
+
+  /// No description provided for @smartSaveAsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as task'**
+  String get smartSaveAsTask;
+
+  /// No description provided for @smartSaveTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save text only'**
+  String get smartSaveTextOnly;
+
+  /// No description provided for @smartSaveTextOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your words as the title of a task due today. The detected type, date, time, reminder, priority and repeat are dropped.'**
+  String get smartSaveTextOnlyHint;
+
+  /// No description provided for @smartSavedInTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved in Tasks'**
+  String get smartSavedInTasks;
+
+  /// No description provided for @smartSavedInCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved in the Calendar'**
+  String get smartSavedInCalendar;
+
+  /// No description provided for @smartIssueEventNeedsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'An event needs a start time. Pick a time.'**
+  String get smartIssueEventNeedsTime;
+
+  /// No description provided for @smartIssueEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start time.'**
+  String get smartIssueEndBeforeStart;
+
+  /// No description provided for @smartMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get smartMoreOptions;
+
+  /// No description provided for @smartPreviewTitleEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your event'**
+  String get smartPreviewTitleEvent;
 }
 
 class _AppLocalizationsDelegate

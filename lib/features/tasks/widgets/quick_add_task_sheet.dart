@@ -18,6 +18,12 @@ import '../../family/providers/family_providers.dart';
 import '../screens/task_form_screen.dart';
 import 'reminder_picker_sheet.dart';
 import '../../settings/providers/reminder_providers.dart';
+import '../../calendar/screens/event_form_screen.dart';
+import '../../../data/local/tables/events_table.dart';
+import '../../smart_tasks/parser/parse_context.dart';
+import '../../smart_tasks/parser/smart_task_draft.dart';
+import '../../smart_tasks/parser/smart_task_parser.dart';
+import '../../smart_tasks/ui/smart_task_preview_sheet.dart';
 import '../domain/default_reminder.dart';
 
 /// The fast path for adding a task: a full-width title field (with voice
@@ -283,6 +289,56 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
     if (mounted) Navigator.of(context).pop();
   }
 
+  /// Smart add: reads the typed (or dictated) text offline and shows what
+  /// was understood for confirmation. Cancelling keeps the text here
+  /// untouched; nothing is saved until the person confirms.
+  Future<void> _openSmart() async {
+    final text = _titleController.text.trim();
+    if (text.isEmpty) return;
+    if (_isListening) await _speech.stop();
+    if (!mounted) return;
+    final ctx = ParseContext(
+      now: ref.read(smartTaskClockProvider)(),
+      languageHint: Localizations.localeOf(context).languageCode,
+    );
+    final draft = const SmartTaskParser().parse(text, ctx);
+    final result = await showSmartTaskPreview(context, draft: draft, parseContext: ctx, assigneeId: _assigneeId);
+    if (!mounted) return;
+    switch (result) {
+      case SmartPreviewSaved():
+        Navigator.of(context).pop();
+      case SmartPreviewEditDetails(:final form) when form.isEvent:
+        final date = form.effectiveDate(ctx);
+        final minutes = form.timeMinutes ?? 9 * 60;
+        Navigator.of(context).pop();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EventFormScreen(
+              initialTitle: form.title.trim().isEmpty ? text : form.title.trim(),
+              initialStartAt: DateTime(date.year, date.month, date.day, minutes ~/ 60, minutes % 60),
+              initialCategory: form.kind == SmartTaskKind.appointment ? EventCategory.appointment : null,
+              initialMemberId: form.assigneeId,
+            ),
+          ),
+        );
+      case SmartPreviewEditDetails(:final form):
+        final date = form.effectiveDate(ctx);
+        Navigator.of(context).pop();
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => TaskFormScreen(
+              initialTitle: form.title.trim().isEmpty ? text : form.title.trim(),
+              initialDueDate: DateTime(date.year, date.month, date.day),
+              initialPriority: form.priority,
+              initialAssigneeId: form.assigneeId,
+            ),
+          ),
+        );
+      case null:
+        break;
+    }
+  }
+
   void _openFullEditor() {
     final title = _titleController.text.trim();
     Navigator.of(context).pop();
@@ -433,20 +489,43 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  TextButton.icon(
-                    onPressed: _toggleListening,
-                    icon: Icon(
-                      _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-                      color: _isListening ? context.colors.danger : Colors.amber.shade800,
-                    ),
-                    label: Text(
-                      l10n.quickAddTaskVoiceInput,
-                      style: TextStyle(
-                        color: _isListening ? context.colors.danger : Colors.amber.shade800,
+                  // Voice input and Smart add keep their natural size when
+                  // there's room and shrink together on narrow phones, so
+                  // "Add task" is never pushed off screen.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            TextButton.icon(
+                              onPressed: _toggleListening,
+                              icon: Icon(
+                                _isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
+                                color: _isListening ? context.colors.danger : Colors.amber.shade800,
+                              ),
+                              label: Text(
+                                l10n.quickAddTaskVoiceInput,
+                                style: TextStyle(
+                                  color: _isListening ? context.colors.danger : Colors.amber.shade800,
+                                ),
+                              ),
+                            ),
+                            TextButton.icon(
+                              key: const Key('quickAddSmart'),
+                              onPressed: _titleController.text.trim().isEmpty ? null : _openSmart,
+                              icon: const Icon(Icons.auto_awesome),
+                              label: Text(l10n.smartAdd),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   FilledButton(
                     onPressed:
                         _titleController.text.trim().isEmpty ? null : _save,

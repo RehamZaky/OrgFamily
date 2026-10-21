@@ -2285,4 +2285,208 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get insightsWelcomeBody =>
       'ستظهر المزيد من الإحصائيات كلما استخدمت عائلتك OrgFamily.';
+
+  @override
+  String get smartAdd => 'إضافة ذكية';
+
+  @override
+  String get smartPreviewTitle => 'راجع المهمة';
+
+  @override
+  String get smartFieldDate => 'التاريخ';
+
+  @override
+  String get smartFieldTime => 'الوقت';
+
+  @override
+  String get smartFieldReminder => 'التذكير';
+
+  @override
+  String get smartNoTime => 'بدون وقت';
+
+  @override
+  String get smartOtherTime => 'وقت آخر';
+
+  @override
+  String get smartPickDay => 'اختر يومًا';
+
+  @override
+  String get smartReminderNone => 'بدون تذكير';
+
+  @override
+  String smartReminderMinutesBefore(int minutes) {
+    return 'قبلها بـ$minutes دقيقة';
+  }
+
+  @override
+  String get smartReminderHourBefore => 'قبلها بساعة';
+
+  @override
+  String get smartReminderDayBefore => 'قبلها بيوم';
+
+  @override
+  String smartReminderAt(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String smartRepeatedFirst(String time) {
+    return '$time — المرة الأولى (قبل تغيير الساعة)';
+  }
+
+  @override
+  String smartRepeatedSecond(String time) {
+    return '$time — المرة الثانية (بعد تغيير الساعة)';
+  }
+
+  @override
+  String get smartIssueAmbiguousTime => 'صباحًا ولا مساءً؟ اختر الوقت.';
+
+  @override
+  String get smartIssueAmbiguousReminderTime =>
+      'اختر وقت التذكير (صباحًا أو مساءً).';
+
+  @override
+  String get smartIssuePartOfDayOnly => 'اختر وقتًا محددًا.';
+
+  @override
+  String get smartIssueVagueDate => 'اختر يومًا محددًا.';
+
+  @override
+  String get smartIssuePastDate => 'هذا التاريخ فات. اختر تاريخًا آخر.';
+
+  @override
+  String smartIssueSuggestNextYear(String date) {
+    return 'استخدم $date';
+  }
+
+  @override
+  String get smartIssueInvalidDate =>
+      'هذا التاريخ غير موجود. اختر تاريخًا آخر.';
+
+  @override
+  String get smartIssueConflictingDates =>
+      'تم العثور على تاريخين مختلفين. اختر واحدًا.';
+
+  @override
+  String get smartIssueConflictingTimes =>
+      'تم العثور على وقتين مختلفين. اختر واحدًا.';
+
+  @override
+  String get smartIssueReminderWithoutTime =>
+      'التذكير قبل المهمة يحتاج إلى وقت. أضف وقتًا أو غيّر التذكير.';
+
+  @override
+  String get smartIssueNonexistentTime =>
+      'هذا الوقت غير موجود في ذلك اليوم بسبب تغيير الساعة. اختر وقتًا آخر.';
+
+  @override
+  String get smartIssueRepeatedTime =>
+      'هذا الوقت يتكرر مرتين في ذلك اليوم بسبب تغيير الساعة. أيهما تقصد؟';
+
+  @override
+  String smartIssueRecurrence(String repeat) {
+    return 'الإضافة الذكية بتحفظ ده مرة واحدة حاليًا. التكرار ($repeat) مش هيتحفظ.';
+  }
+
+  @override
+  String get smartRecurrenceAck => 'احفظها مرة واحدة بدون تكرار';
+
+  @override
+  String get smartIssueCall =>
+      'رقم الهاتف سيبقى في العنوان. زر الاتصال سيأتي في تحديث لاحق.';
+
+  @override
+  String get smartRepeatDaily => 'كل يوم';
+
+  @override
+  String get smartRepeatWeekly => 'كل أسبوع';
+
+  @override
+  String smartRepeatWeeklyOn(String day) {
+    return 'كل $day';
+  }
+
+  @override
+  String get smartRepeatMonthly => 'كل شهر';
+
+  @override
+  String smartRepeatMonthlyOn(int day) {
+    return 'كل شهر يوم $day';
+  }
+
+  @override
+  String get smartSave => 'حفظ المهمة';
+
+  @override
+  String get smartEditDetails => 'تعديل التفاصيل';
+
+  @override
+  String get smartSaveFailed => 'تعذّر الحفظ. نصك محفوظ — حاول مرة أخرى.';
+
+  @override
+  String get smartPickTime => 'اختر الوقت';
+
+  @override
+  String smartWhichTime(String time) {
+    return 'أي $time؟';
+  }
+
+  @override
+  String get smartReminderAtDueTime => 'في الميعاد';
+
+  @override
+  String smartReminderFromSettings(String value) {
+    return '$value (من الإعدادات)';
+  }
+
+  @override
+  String get smartYouSaid => 'قلت';
+
+  @override
+  String get smartFieldPriority => 'الأولوية';
+
+  @override
+  String get smartFieldStart => 'يبدأ';
+
+  @override
+  String get smartFieldEnd => 'ينتهي';
+
+  @override
+  String get smartNoEnd => 'بدون وقت نهاية';
+
+  @override
+  String get smartSaveEvent => 'حفظ الحدث';
+
+  @override
+  String get smartSaveAsEvent => 'احفظ كحدث';
+
+  @override
+  String get smartSaveAsTask => 'احفظ كمهمة';
+
+  @override
+  String get smartSaveTextOnly => 'احفظ النص فقط';
+
+  @override
+  String get smartSaveTextOnlyHint =>
+      'يحفظ كلامك كعنوان لمهمة النهارده، ومن غير النوع والتاريخ والوقت والتذكير والأولوية والتكرار اللي اتعرفوا.';
+
+  @override
+  String get smartSavedInTasks => 'هتتحفظ في المهام';
+
+  @override
+  String get smartSavedInCalendar => 'هيتحفظ في التقويم';
+
+  @override
+  String get smartIssueEventNeedsTime => 'الحدث محتاج وقت بداية. اختر الوقت.';
+
+  @override
+  String get smartIssueEndBeforeStart =>
+      'وقت النهاية لازم يكون بعد وقت البداية.';
+
+  @override
+  String get smartMoreOptions => 'خيارات أكتر';
+
+  @override
+  String get smartPreviewTitleEvent => 'راجع الحدث';
 }

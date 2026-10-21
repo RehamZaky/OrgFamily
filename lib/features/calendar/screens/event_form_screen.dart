@@ -26,9 +26,17 @@ class EventFormScreen extends ConsumerStatefulWidget {
     this.initialDate,
     this.existing,
     this.initialMemberId,
+    this.initialTitle,
+    this.initialStartAt,
+    this.initialCategory,
   });
 
   final DateTime? initialDate;
+
+  /// Pre-fill for a new event (from Smart add's "Edit details").
+  final String? initialTitle;
+  final DateTime? initialStartAt;
+  final EventCategory? initialCategory;
   final Event? existing;
   final String? initialMemberId;
 
@@ -38,7 +46,7 @@ class EventFormScreen extends ConsumerStatefulWidget {
 
 class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   late final _titleController =
-      TextEditingController(text: widget.existing?.title);
+      TextEditingController(text: widget.existing?.title ?? widget.initialTitle);
   late final _locationController =
       TextEditingController(text: widget.existing?.location);
   late final _descController =
@@ -68,8 +76,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       });
     } else {
       final base = widget.initialDate ?? DateTime.now();
-      _startAt = DateTime(base.year, base.month, base.day, 9, 0);
-      _category = EventCategory.other;
+      _startAt = widget.initialStartAt ?? DateTime(base.year, base.month, base.day, 9, 0);
+      _category = widget.initialCategory ?? EventCategory.other;
       if (widget.initialMemberId != null) _memberIds = {widget.initialMemberId!};
     }
   }

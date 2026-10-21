@@ -2230,4 +2230,210 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get insightsWelcomeBody =>
       'More insights will appear as your family uses OrgFamily.';
+
+  @override
+  String get smartAdd => 'Smart add';
+
+  @override
+  String get smartPreviewTitle => 'Check your task';
+
+  @override
+  String get smartFieldDate => 'Date';
+
+  @override
+  String get smartFieldTime => 'Time';
+
+  @override
+  String get smartFieldReminder => 'Reminder';
+
+  @override
+  String get smartNoTime => 'No time';
+
+  @override
+  String get smartOtherTime => 'Other time';
+
+  @override
+  String get smartPickDay => 'Pick a day';
+
+  @override
+  String get smartReminderNone => 'No reminder';
+
+  @override
+  String smartReminderMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get smartReminderHourBefore => '1 hour before';
+
+  @override
+  String get smartReminderDayBefore => '1 day before';
+
+  @override
+  String smartReminderAt(String time) {
+    return 'At $time';
+  }
+
+  @override
+  String smartRepeatedFirst(String time) {
+    return '$time — first time (before the clocks change)';
+  }
+
+  @override
+  String smartRepeatedSecond(String time) {
+    return '$time — second time (after the clocks change)';
+  }
+
+  @override
+  String get smartIssueAmbiguousTime => 'Morning or evening? Pick a time.';
+
+  @override
+  String get smartIssueAmbiguousReminderTime =>
+      'Pick the reminder time (morning or evening).';
+
+  @override
+  String get smartIssuePartOfDayOnly => 'Pick an exact time.';
+
+  @override
+  String get smartIssueVagueDate => 'Pick a day.';
+
+  @override
+  String get smartIssuePastDate => 'This date has passed. Pick another date.';
+
+  @override
+  String smartIssueSuggestNextYear(String date) {
+    return 'Use $date';
+  }
+
+  @override
+  String get smartIssueInvalidDate =>
+      'That date doesn\'t exist. Pick another date.';
+
+  @override
+  String get smartIssueConflictingDates =>
+      'Two different dates were found. Pick one.';
+
+  @override
+  String get smartIssueConflictingTimes =>
+      'Two different times were found. Pick one.';
+
+  @override
+  String get smartIssueReminderWithoutTime =>
+      'A reminder before the task needs a time. Add a time or change the reminder.';
+
+  @override
+  String get smartIssueNonexistentTime =>
+      'This time doesn\'t exist on that day because the clocks change. Pick another time.';
+
+  @override
+  String get smartIssueRepeatedTime =>
+      'This time happens twice that day because the clocks change. Which one?';
+
+  @override
+  String smartIssueRecurrence(String repeat) {
+    return 'Smart add saves this once for now. The repeat ($repeat) will not be saved.';
+  }
+
+  @override
+  String get smartRecurrenceAck => 'Save once, without repeating';
+
+  @override
+  String get smartIssueCall =>
+      'The phone number stays in the title. A Call button is coming in a later update.';
+
+  @override
+  String get smartRepeatDaily => 'every day';
+
+  @override
+  String get smartRepeatWeekly => 'every week';
+
+  @override
+  String smartRepeatWeeklyOn(String day) {
+    return 'every $day';
+  }
+
+  @override
+  String get smartRepeatMonthly => 'every month';
+
+  @override
+  String smartRepeatMonthlyOn(int day) {
+    return 'every month on day $day';
+  }
+
+  @override
+  String get smartSave => 'Save task';
+
+  @override
+  String get smartEditDetails => 'Edit details';
+
+  @override
+  String get smartSaveFailed =>
+      'Couldn\'t save. Your text is kept — try again.';
+
+  @override
+  String get smartPickTime => 'Pick a time';
+
+  @override
+  String smartWhichTime(String time) {
+    return 'Which $time?';
+  }
+
+  @override
+  String get smartReminderAtDueTime => 'At the due time';
+
+  @override
+  String smartReminderFromSettings(String value) {
+    return '$value (your setting)';
+  }
+
+  @override
+  String get smartYouSaid => 'You said';
+
+  @override
+  String get smartFieldPriority => 'Priority';
+
+  @override
+  String get smartFieldStart => 'Starts';
+
+  @override
+  String get smartFieldEnd => 'Ends';
+
+  @override
+  String get smartNoEnd => 'No end time';
+
+  @override
+  String get smartSaveEvent => 'Save event';
+
+  @override
+  String get smartSaveAsEvent => 'Save as event';
+
+  @override
+  String get smartSaveAsTask => 'Save as task';
+
+  @override
+  String get smartSaveTextOnly => 'Save text only';
+
+  @override
+  String get smartSaveTextOnlyHint =>
+      'Saves your words as the title of a task due today. The detected type, date, time, reminder, priority and repeat are dropped.';
+
+  @override
+  String get smartSavedInTasks => 'This will be saved in Tasks';
+
+  @override
+  String get smartSavedInCalendar => 'This will be saved in the Calendar';
+
+  @override
+  String get smartIssueEventNeedsTime =>
+      'An event needs a start time. Pick a time.';
+
+  @override
+  String get smartIssueEndBeforeStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String get smartMoreOptions => 'More options';
+
+  @override
+  String get smartPreviewTitleEvent => 'Check your event';
 }
