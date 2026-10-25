@@ -2338,10 +2338,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get smartRecurrenceAck => 'Save once, without repeating';
 
   @override
-  String get smartIssueCall =>
-      'The phone number stays in the title. A Call button is coming in a later update.';
-
-  @override
   String get smartRepeatDaily => 'every day';
 
   @override
@@ -2436,4 +2432,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get smartPreviewTitleEvent => 'Check your event';
+
+  @override
+  String get callTaskLineLabel => 'Call';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String callActionWithNumber(String number) {
+    return 'Call $number';
+  }
+
+  @override
+  String get callCantOpenDialer => 'Can\'t open the phone app';
+
+  @override
+  String get callPickNumber => 'Which number?';
+
+  @override
+  String get callTaskSwitch => 'Call task';
+
+  @override
+  String get callTaskSwitchHint =>
+      'Shows a Call button here and on its reminder';
+
+  @override
+  String get callTaskGone => 'This task no longer exists';
+
+  @override
+  String get callNotAllowed =>
+      'This reminder is from a family this account can\'t open';
 }

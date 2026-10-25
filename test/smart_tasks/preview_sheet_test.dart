@@ -243,14 +243,16 @@ void main() {
     await h.dispose(tester);
   });
 
-  testWidgets('warnings are shown but never block', (tester) async {
+  testWidgets('a call task with a number: the number moves into the call line', (tester) async {
     final h = _Harness();
     await h.pump(tester, 'Call Dr Ali 01001234567 tomorrow at 4 pm');
-    expect(find.byKey(const Key('smartIssue_callActionNotYetAvailable')), findsOneWidget);
     expect(find.text('This will be saved in Tasks'), findsOneWidget);
+    expect(find.byKey(const Key('smartCallChip')), findsOneWidget);
+    expect(find.text('0100 123 4567'), findsOneWidget);
     expect(h.saveEnabled(tester), isTrue);
     await h.tap(tester, const Key('smartSave'));
-    expect((await h.tasks(tester)).single.title, 'Call Dr Ali 01001234567');
+    final t = (await h.tasks(tester)).single;
+    expect((t.title, t.description), ('Call Dr Ali', '📞 Call: 0100 123 4567'));
     await h.dispose(tester);
   });
 

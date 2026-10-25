@@ -108,21 +108,14 @@ enum SmartIssueType {
 
   /// The end time is not after the start time.
   endBeforeStart,
-
-  // ── Warnings: shown, never block ──
-  /// A phone number was found; it stays in the title (the Call action
-  /// comes in a later phase).
-  callActionNotYetAvailable,
 }
 
 class SmartIssue {
   const SmartIssue(this.type);
   final SmartIssueType type;
 
-  bool get blocking => switch (type) {
-        SmartIssueType.callActionNotYetAvailable => false,
-        _ => true,
-      };
+  /// Every remaining issue blocks saving until it's resolved.
+  bool get blocking => true;
 
   @override
   bool operator ==(Object other) => other is SmartIssue && other.type == type;

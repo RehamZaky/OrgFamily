@@ -111,9 +111,13 @@ void main() {
     G('ادفع القسط بكرة فكرني الساعة ٩',
         reminderCandidates: [hm(9), hm(21)], issues: {SmartIssueType.ambiguousReminderTime}),
 
-    // Phone numbers (kept in the title in Phase 1).
+    // Phone numbers: recognised; the parser keeps them in the draft title
+    // (the confirmation moves a call task's number into its call line).
     G('اتصل ب٠١٠٠١٢٣٤٥٦٧ بكرة', kind: call, phone: '01001234567', date: dt(2026, 10, 21),
-        issues: {SmartIssueType.callActionNotYetAvailable}),
+        issues: <SmartIssueType>{}),
+    // A number alone isn't a call (Phase 2).
+    G('ادفع للسباك ٠١٠٠١٢٣٤٥٦٧ بكرة', kind: SmartTaskKind.payment, phone: '01001234567'),
+    G('٠١٠٠١٢٣٤٥٦٧ بكرة', kind: SmartTaskKind.general, phone: '01001234567'),
   ]);
 
   // Generated: weekdays with the article (anywhere), after يوم, and "الجاي".

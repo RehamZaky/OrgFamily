@@ -16,6 +16,7 @@ import '../../family/providers/family_providers.dart';
 import '../../settings/providers/reminder_providers.dart';
 import '../../tasks/domain/default_reminder.dart';
 import '../../tasks/domain/task_status_calculator.dart';
+import '../call/call_task.dart';
 import '../domain/smart_task_form.dart';
 import '../parser/parse_context.dart';
 import '../parser/smart_task_draft.dart';
@@ -150,7 +151,8 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
 
   Future<void> _saveTask() {
     final save = _form.toSave(_ctx,
-        defaultReminderSetting: ref.read(phoneReminderPreferencesProvider).taskDefault);
+        defaultReminderSetting: ref.read(phoneReminderPreferencesProvider).taskDefault,
+        callLabel: AppLocalizations.of(context)!.callTaskLineLabel);
     return _persist(
       id: _form.id,
       action: FamilyAction.createTask,
@@ -158,6 +160,7 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
       add: () => ref.read(taskRepositoryProvider).addTask(
             id: _form.id,
             title: save.title,
+            description: save.description,
             dueDate: save.dueDate,
             dueTimeMinutes: save.dueTimeMinutes,
             category: save.category,
@@ -313,7 +316,6 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
           l10n.smartIssueRecurrence(_repeatLabel(l10n, _form.recurrence!)),
         SmartIssueType.eventNeedsStartTime => l10n.smartIssueEventNeedsTime,
         SmartIssueType.endBeforeStart => l10n.smartIssueEndBeforeStart,
-        SmartIssueType.callActionNotYetAvailable => l10n.smartIssueCall,
       };
 
   /// The task's time still has to be chosen (AM/PM, or only a part of the day).
@@ -601,7 +603,16 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
       onSelected: (p) => _edit(() => _form.priority = p),
     );
 
+    // Info only: the call line a call task is saved with.
+    final callChip = _chip<Object>(
+      key: const Key('smartCallChip'),
+      icon: Icons.call_outlined,
+      label: l10n.callTaskSwitch,
+      value: _form.callNumbers.isEmpty ? l10n.callAction : _form.callNumbers.map(CallTask.display).join(', '),
+    );
+
     final chips = [
+      if (_form.isCall && !isEvent) callChip,
       dateRow,
       timeRow,
       if (isEvent) endRow,
@@ -714,7 +725,18 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
                           onSelected: (v) {
                             switch (v) {
                               case 'event':
-                                _edit(() => _form.destination = SmartDestination.event);
+                                _edit(() {
+                                  // Events don't carry a call line: numbers go back into the title.
+                                  _form
+                                    ..setCall(false)
+                                    ..destination = SmartDestination.event;
+                                  _title.text = _form.title;
+                                });
+                              case 'call':
+                                _edit(() {
+                                  _form.setCall(!_form.isCall);
+                                  _title.text = _form.title;
+                                });
                               case 'task':
                                 _edit(() => _form.destination = SmartDestination.task);
                               case 'text':
@@ -722,6 +744,8 @@ class _SmartTaskPreviewSheetState extends ConsumerState<SmartTaskPreviewSheet> {
                             }
                           },
                           itemBuilder: (_) => [
+                            if (!isEvent)
+                              _item('smartCallTask', 'call', l10n.callTaskSwitch, selected: _form.isCall),
                             if (_eventsAllowed)
                               isEvent
                                   ? _item('smartSaveAsTask', 'task', l10n.smartSaveAsTask)

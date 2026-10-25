@@ -1,4 +1,5 @@
 import '../../../data/local/tables/events_table.dart';
+import '../call/call_task.dart';
 import '../../../data/local/tables/tasks_table.dart';
 import '../../tasks/domain/default_reminder.dart';
 import '../parser/parse_context.dart';
@@ -35,6 +36,7 @@ class SmartTaskSave {
     required this.dueTimeMinutes,
     required this.category,
     required this.priority,
+    this.description,
     required this.reminderType,
     required this.reminderOffsetMinutes,
     required this.reminderAt,
@@ -44,6 +46,9 @@ class SmartTaskSave {
   final int? dueTimeMinutes;
   final TaskCategory category;
   final TaskPriority priority;
+
+  /// The task's notes: a call task's call line (Phase 2), else null.
+  final String? description;
   final TaskReminderType reminderType;
   final int? reminderOffsetMinutes;
   final DateTime? reminderAt;
@@ -79,8 +84,10 @@ class SmartTaskForm {
         reminderAt = d.reminderTimeMinutes,
         reminderAtCandidates = d.reminderTimeCandidates,
         recurrence = d.recurrence,
-        phone = d.phone,
-        priority = TaskPriority.values.byName(d.priority.name);
+        callNumbers = CallTask.extractPhones(d.originalText),
+        priority = TaskPriority.values.byName(d.priority.name) {
+    if (kind == SmartTaskKind.call && !isEvent) setCall(true);
+  }
 
   /// The new task's id — generated once per confirmation and reused for
   /// every save attempt, so a retry can never create a second task.
@@ -113,7 +120,34 @@ class SmartTaskForm {
   final RecognizedRecurrence? recurrence;
   bool recurrenceAcknowledged = false;
 
-  final String? phone;
+  /// Phone numbers typed in the text (normalised for dialling).
+  final List<String> callNumbers;
+
+  /// A call task (Phase 2): saved with a call line in its notes holding
+  /// [callNumbers], which move out of the title. Recognised from a call
+  /// verb, or chosen in the confirmation. A number alone never sets it.
+  bool isCall = false;
+
+  /// Turns call on (numbers move from the title into the call line) or off
+  /// (they go back into the title, so nothing typed is lost).
+  void setCall(bool on) {
+    if (on == isCall) return;
+    isCall = on;
+    if (callNumbers.isEmpty) return;
+    if (on) {
+      title = CallTask.withoutPhones(title);
+    } else {
+      final missing = [
+        for (final n in callNumbers)
+          if (!CallTask.extractPhones(title).map(CallTask.sameNumberKey).contains(CallTask.sameNumberKey(n))) n,
+      ];
+      if (missing.isNotEmpty) title = '${title.trim()} ${missing.join(' ')}'.trim();
+    }
+  }
+
+  /// The notes a call task is saved with; null for other tasks.
+  String? callNotes({required String label}) =>
+      isCall ? CallTask.withCallLine(null, numbers: callNumbers, label: label) : null;
 
   TaskPriority priority;
 
@@ -210,7 +244,6 @@ class SmartTaskForm {
       }
     }
     if (recurrence != null && !recurrenceAcknowledged) out.add(SmartIssueType.recurrenceNotSaved);
-    if (phone != null) out.add(SmartIssueType.callActionNotYetAvailable);
     return [for (final t in SmartIssueType.values) if (out.contains(t)) SmartIssue(t)];
   }
 
@@ -256,7 +289,14 @@ class SmartTaskForm {
   ///
   /// [reminderMode] previews another reminder choice (the sheet shows what
   /// "your setting" would give) without changing the form.
-  SmartTaskSave toSave(ParseContext ctx, {required int? defaultReminderSetting, ReminderMode? reminderMode}) {
+  ///
+  /// [callLabel] is the word on a call task's call line ("Call", `اتصال`).
+  SmartTaskSave toSave(
+    ParseContext ctx, {
+    required int? defaultReminderSetting,
+    ReminderMode? reminderMode,
+    String callLabel = 'Call',
+  }) {
     final eff = effectiveDate(ctx);
     final due = timeMinutes != null ? _startInstant(ctx) : DateTime(eff.year, eff.month, eff.day);
     TaskReminderType type;
@@ -282,6 +322,7 @@ class SmartTaskForm {
       dueTimeMinutes: timeMinutes,
       category: categoryFor(kind),
       priority: priority,
+      description: callNotes(label: callLabel),
       reminderType: type,
       reminderOffsetMinutes: offset,
       reminderAt: at,

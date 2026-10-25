@@ -2393,10 +2393,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get smartRecurrenceAck => 'احفظها مرة واحدة بدون تكرار';
 
   @override
-  String get smartIssueCall =>
-      'رقم الهاتف سيبقى في العنوان. زر الاتصال سيأتي في تحديث لاحق.';
-
-  @override
   String get smartRepeatDaily => 'كل يوم';
 
   @override
@@ -2489,4 +2485,33 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get smartPreviewTitleEvent => 'راجع الحدث';
+
+  @override
+  String get callTaskLineLabel => 'اتصال';
+
+  @override
+  String get callAction => 'اتصال';
+
+  @override
+  String callActionWithNumber(String number) {
+    return 'اتصال $number';
+  }
+
+  @override
+  String get callCantOpenDialer => 'مش قادر يفتح تطبيق الاتصال';
+
+  @override
+  String get callPickNumber => 'أي رقم؟';
+
+  @override
+  String get callTaskSwitch => 'مهمة اتصال';
+
+  @override
+  String get callTaskSwitchHint => 'يظهر زر اتصال هنا وفي التذكير';
+
+  @override
+  String get callTaskGone => 'المهمة دي مش موجودة';
+
+  @override
+  String get callNotAllowed => 'التذكير ده من عيلة الحساب ده مش مسموحله يفتحها';
 }

@@ -776,7 +776,6 @@
   "smartIssueRepeatedTime": "هذا الوقت يتكرر مرتين في ذلك اليوم بسبب تغيير الساعة. أيهما تقصد؟",
   "smartIssueRecurrence": "الإضافة الذكية بتحفظ ده مرة واحدة حاليًا. التكرار ({repeat}) مش هيتحفظ.",
   "smartRecurrenceAck": "احفظها مرة واحدة بدون تكرار",
-  "smartIssueCall": "رقم الهاتف سيبقى في العنوان. زر الاتصال سيأتي في تحديث لاحق.",
   "smartRepeatDaily": "كل يوم",
   "smartRepeatWeekly": "كل أسبوع",
   "smartRepeatWeeklyOn": "كل {day}",
@@ -804,5 +803,14 @@
   "smartIssueEventNeedsTime": "الحدث محتاج وقت بداية. اختر الوقت.",
   "smartIssueEndBeforeStart": "وقت النهاية لازم يكون بعد وقت البداية.",
   "smartMoreOptions": "خيارات أكتر",
-  "smartPreviewTitleEvent": "راجع الحدث"
+  "smartPreviewTitleEvent": "راجع الحدث",
+  "callTaskLineLabel": "اتصال",
+  "callAction": "اتصال",
+  "callActionWithNumber": "اتصال {number}",
+  "callCantOpenDialer": "مش قادر يفتح تطبيق الاتصال",
+  "callPickNumber": "أي رقم؟",
+  "callTaskSwitch": "مهمة اتصال",
+  "callTaskSwitchHint": "يظهر زر اتصال هنا وفي التذكير",
+  "callTaskGone": "المهمة دي مش موجودة",
+  "callNotAllowed": "التذكير ده من عيلة الحساب ده مش مسموحله يفتحها"
 }

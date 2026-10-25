@@ -1077,7 +1077,6 @@
   "smartIssueRecurrence": "Smart add saves this once for now. The repeat ({repeat}) will not be saved.",
   "@smartIssueRecurrence": {"placeholders": {"repeat": {"type": "String"}}},
   "smartRecurrenceAck": "Save once, without repeating",
-  "smartIssueCall": "The phone number stays in the title. A Call button is coming in a later update.",
   "smartRepeatDaily": "every day",
   "smartRepeatWeekly": "every week",
   "smartRepeatWeeklyOn": "every {day}",
@@ -1109,5 +1108,15 @@
   "smartIssueEventNeedsTime": "An event needs a start time. Pick a time.",
   "smartIssueEndBeforeStart": "The end time must be after the start time.",
   "smartMoreOptions": "More options",
-  "smartPreviewTitleEvent": "Check your event"
+  "smartPreviewTitleEvent": "Check your event",
+  "callTaskLineLabel": "Call",
+  "callAction": "Call",
+  "callActionWithNumber": "Call {number}",
+  "callCantOpenDialer": "Can't open the phone app",
+  "callPickNumber": "Which number?",
+  "callTaskSwitch": "Call task",
+  "callTaskSwitchHint": "Shows a Call button here and on its reminder",
+  "callTaskGone": "This task no longer exists",
+  "callNotAllowed": "This reminder is from a family this account can't open",
+  "@callActionWithNumber": {"placeholders": {"number": {"type": "String"}}}
 }

@@ -99,7 +99,7 @@ class _Run {
 
     // 6. Phone (stays in the title) and kind.
     final phone = detectPhone(s);
-    final kind = detectKind(s, hasPhone: phone != null);
+    final kind = detectKind(s);
 
     // ── Time ──
     PartOfDay? part;
@@ -202,7 +202,6 @@ class _Run {
         : RecognizedRecurrence(rec.kind,
             weekday: rec.weekday, dayOfMonth: rec.dayOfMonth, phrase: recurrencePhrase!);
     if (recognized != null) issues.add(SmartIssueType.recurrenceNotSaved);
-    if (phone != null) issues.add(SmartIssueType.callActionNotYetAvailable);
     // An event: something that happens at a time, with no action word
     // (booking it, calling, buying, paying make it a task).
     var eventNoun = false;

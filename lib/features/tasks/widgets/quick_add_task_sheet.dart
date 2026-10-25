@@ -331,6 +331,7 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
               initialDueDate: DateTime(date.year, date.month, date.day),
               initialPriority: form.priority,
               initialAssigneeId: form.assigneeId,
+              initialNotes: form.callNotes(label: AppLocalizations.of(context)!.callTaskLineLabel),
             ),
           ),
         );

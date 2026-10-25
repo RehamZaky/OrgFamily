@@ -2,10 +2,11 @@ import '../parse_state.dart';
 import '../smart_task_draft.dart';
 
 /// The task kind from its action word: the earliest known word wins
-/// ("call to pay the bill" is a call). A phone number with no action word
-/// makes it a call. Action words stay in the title — they're part of what
-/// the person wants to see ("اتصل بماما").
-SmartTaskKind detectKind(ParseState s, {required bool hasPhone}) {
+/// ("call to pay the bill" is a call). A phone number alone never makes a
+/// call (Phase 2: "Pay the plumber 0100…" is a payment). Action words stay
+/// in the title — they're part of what the person wants to see
+/// ("اتصل بماما").
+SmartTaskKind detectKind(ParseState s) {
   for (var i = 0; i < s.length; i++) {
     final m = s.lex.kinds.match(s.tokens, i);
     if (m != null) {
@@ -13,7 +14,7 @@ SmartTaskKind detectKind(ParseState s, {required bool hasPhone}) {
       return SmartTaskKind.values.byName(m.$1);
     }
   }
-  return hasPhone ? SmartTaskKind.call : SmartTaskKind.general;
+  return SmartTaskKind.general;
 }
 
 final _phoneDigits = RegExp(r'^\+?\d{8,15}$');

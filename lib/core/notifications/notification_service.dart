@@ -4,6 +4,8 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'notification_router.dart';
+
 /// When this phone notifies for an event starting at [startAt], given its
 /// "event reminder" setting ([minutesBefore], null = none) — the one rule
 /// both [NotificationService.scheduleEventReminder] and My reminders use.
@@ -36,10 +38,23 @@ class NotificationService {
   static const _windowsAppUserModelId = 'OrgFamily.FamilyOrganizer';
   static const _windowsGuid = 'a3f1d9e2-6b7c-4e4a-9c3e-2f6b1d8a7c50';
 
+  /// Routes taps (body vs the Call action) — see [NotificationRouter].
+  final router = NotificationRouter();
+
   /// Set by the app shell once the navigator is mounted. Called with
-  /// (`'task'` or `'event'`, entity id) whenever a reminder notification is
-  /// tapped — including the cold-start case, via [handlePendingLaunch].
-  void Function(String type, String id)? onNotificationTapped;
+  /// (`'task'` or `'event'`, entity id) whenever a reminder notification's
+  /// body is tapped — including the cold-start case, via
+  /// [handlePendingLaunch].
+  set onNotificationTapped(void Function(String type, String id)? f) => router.onOpen = f;
+
+  /// Set by the app shell: called with a task id when the **Call** action on
+  /// a call task's reminder is tapped (app running, in the background, or
+  /// started by the tap).
+  set onCallActionTapped(void Function(String taskId)? f) => router.onCall = f;
+
+  /// The Call action's label, in the interface language — set by the app
+  /// shell; used for reminders scheduled from then on.
+  String callActionLabel = 'Call';
 
   Future<void> init() async {
     // Local timezone is re-resolved on every init() call (not just the
@@ -77,7 +92,7 @@ class NotificationService {
           guid: _windowsGuid,
         ),
       ),
-      onDidReceiveNotificationResponse: (response) => _dispatch(response.payload),
+      onDidReceiveNotificationResponse: _dispatch,
     );
     _pluginInitialized = true;
   }
@@ -88,17 +103,40 @@ class NotificationService {
   /// so [onNotificationTapped] has somewhere to navigate to.
   Future<void> handlePendingLaunch() async {
     final details = await _plugin.getNotificationAppLaunchDetails();
-    if (details?.didNotificationLaunchApp == true) {
-      _dispatch(details?.notificationResponse?.payload);
+    final response = details?.notificationResponse;
+    if (details?.didNotificationLaunchApp == true && response != null) {
+      _dispatch(response);
     }
   }
 
-  void _dispatch(String? payload) {
-    if (payload == null) return;
-    final i = payload.indexOf(':');
-    if (i < 0) return;
-    onNotificationTapped?.call(payload.substring(0, i), payload.substring(i + 1));
-  }
+  void _dispatch(NotificationResponse response) => router.route(
+        notificationId: response.id,
+        payload: response.payload,
+        actionId: response.actionId,
+      );
+
+  /// The Android details for a reminder; a call task's carries a **Call**
+  /// action. It opens the app (`showsUserInterface`) because Android 12+
+  /// won't let a notification's background receiver open the dialer, and
+  /// removes the notification once tapped.
+  @visibleForTesting
+  static AndroidNotificationDetails androidDetails({String? callLabel}) => AndroidNotificationDetails(
+        _androidChannelId,
+        _androidChannelName,
+        channelDescription: 'Reminders for due tasks and upcoming events',
+        importance: Importance.defaultImportance,
+        priority: Priority.defaultPriority,
+        actions: callLabel == null
+            ? null
+            : [
+                AndroidNotificationAction(
+                  callNotificationActionId,
+                  callLabel,
+                  showsUserInterface: true,
+                  cancelNotification: true,
+                ),
+              ],
+      );
 
   /// Checks (and if needed, requests) notification permission every time a
   /// reminder is scheduled — rather than caching after the first attempt —
@@ -173,6 +211,7 @@ class NotificationService {
     required String body,
     required DateTime at,
     required String payload,
+    String? callLabel,
   }) async {
     if (!at.isAfter(DateTime.now())) return;
     try {
@@ -185,18 +224,12 @@ class NotificationService {
         scheduledDate: tz.TZDateTime.from(at, tz.local),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         payload: payload,
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            _androidChannelId,
-            _androidChannelName,
-            channelDescription: 'Reminders for due tasks and upcoming events',
-            importance: Importance.defaultImportance,
-            priority: Priority.defaultPriority,
-          ),
-          iOS: DarwinNotificationDetails(),
-          macOS: DarwinNotificationDetails(),
-          linux: LinuxNotificationDetails(),
-          windows: WindowsNotificationDetails(),
+        notificationDetails: NotificationDetails(
+          android: androidDetails(callLabel: callLabel),
+          iOS: const DarwinNotificationDetails(),
+          macOS: const DarwinNotificationDetails(),
+          linux: const LinuxNotificationDetails(),
+          windows: const WindowsNotificationDetails(),
         ),
       );
     } catch (_) {
@@ -221,11 +254,14 @@ class NotificationService {
     }
   }
 
+  /// [callAction]: the task is a call task, so the reminder gets a Call
+  /// button (Smart Tasks Phase 2).
   Future<void> scheduleTaskReminder({
     required String taskId,
     required String title,
     required String body,
     required DateTime dueDate,
+    bool callAction = false,
   }) {
     return _schedule(
       id: _taskNotificationId(taskId),
@@ -233,6 +269,7 @@ class NotificationService {
       body: body,
       at: dueDate,
       payload: 'task:$taskId',
+      callLabel: callAction ? callActionLabel : null,
     );
   }
 

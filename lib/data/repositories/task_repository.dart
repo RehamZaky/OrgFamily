@@ -5,6 +5,7 @@ import '../../core/notifications/notification_service.dart';
 import '../../core/permissions/family_permissions.dart';
 import '../../core/utils/date_format_x.dart';
 import '../../features/tasks/domain/task_status_calculator.dart';
+import '../../features/smart_tasks/call/call_task.dart';
 import '../local/database.dart';
 import '../local/tables/family_members_table.dart';
 import '../local/tables/sync_outbox_table.dart';
@@ -55,6 +56,7 @@ class TaskRepository {
   Future<void> _updateReminder({
     required String id,
     required String title,
+    required String? description,
     required DateTime? dueDate,
     required int? dueTimeMinutes,
     required String? assigneeId,
@@ -76,11 +78,15 @@ class TaskRepository {
       reminderAt: reminderAt,
     ));
     if (notifyAt == null) return;
+    // A call task's reminder reads "📞 …" and gets a Call button (Smart
+    // Tasks Phase 2); other reminders are unchanged.
+    final isCall = CallTask.isCallTask(title, description);
     await _notifications.scheduleTaskReminder(
       taskId: id,
-      title: title,
+      title: CallTask.reminderTitle(title, isCall: isCall),
       body: await _reminderBody(dueTimeMinutes, assigneeId),
       dueDate: notifyAt,
+      callAction: isCall,
     );
   }
 
@@ -100,6 +106,7 @@ class TaskRepository {
         await _updateReminder(
           id: t.id,
           title: t.title,
+          description: t.description,
           dueDate: t.dueDate,
           dueTimeMinutes: t.dueTimeMinutes,
           assigneeId: t.assigneeId,
@@ -186,6 +193,7 @@ class TaskRepository {
     await _updateReminder(
       id: id,
       title: title,
+      description: description,
       dueDate: dueDate,
       dueTimeMinutes: dueTimeMinutes,
       assigneeId: assigneeId,
@@ -224,6 +232,7 @@ class TaskRepository {
     await _updateReminder(
       id: task.id,
       title: task.title,
+      description: task.description,
       dueDate: task.dueDate,
       dueTimeMinutes: task.dueTimeMinutes,
       assigneeId: task.assigneeId,
@@ -305,6 +314,7 @@ class TaskRepository {
       await _updateReminder(
         id: id,
         title: task.title,
+        description: task.description,
         dueDate: task.dueDate,
         dueTimeMinutes: task.dueTimeMinutes,
         assigneeId: task.assigneeId,

@@ -1,10 +1,20 @@
+import 'package:org_family/core/notifications/notification_router.dart';
 import 'package:org_family/core/notifications/notification_service.dart';
 
 /// No-op stand-in for tests — avoids touching real platform notification
 /// channels, which aren't available under `flutter_test`.
 class FakeNotificationService implements NotificationService {
   @override
-  void Function(String type, String id)? onNotificationTapped;
+  final router = NotificationRouter();
+
+  @override
+  set onNotificationTapped(void Function(String type, String id)? f) => router.onOpen = f;
+
+  @override
+  set onCallActionTapped(void Function(String taskId)? f) => router.onCall = f;
+
+  @override
+  String callActionLabel = 'Call';
 
   @override
   Future<void> init() async {}
@@ -30,18 +40,34 @@ class FakeNotificationService implements NotificationService {
   /// Task reminders currently scheduled: task id → when.
   final taskReminders = <String, DateTime>{};
 
+  /// Scheduled task reminders that carry the Call action.
+  final callReminders = <String>{};
+
+  /// The title each scheduled task reminder shows.
+  final taskReminderTitles = <String, String>{};
+
   @override
   Future<void> scheduleTaskReminder({
     required String taskId,
     required String title,
     required String body,
     required DateTime dueDate,
+    bool callAction = false,
   }) async {
     taskReminders[taskId] = dueDate;
+    taskReminderTitles[taskId] = title;
+    if (callAction) {
+      callReminders.add(taskId);
+    } else {
+      callReminders.remove(taskId);
+    }
   }
 
   @override
-  Future<void> cancelTaskReminder(String taskId) async => taskReminders.remove(taskId);
+  Future<void> cancelTaskReminder(String taskId) async {
+    taskReminders.remove(taskId);
+    callReminders.remove(taskId);
+  }
 
   @override
   Future<void> scheduleTaskOverdueFollowup({

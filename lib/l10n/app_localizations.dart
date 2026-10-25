@@ -4147,12 +4147,6 @@ abstract class AppLocalizations {
   /// **'Save once, without repeating'**
   String get smartRecurrenceAck;
 
-  /// No description provided for @smartIssueCall.
-  ///
-  /// In en, this message translates to:
-  /// **'The phone number stays in the title. A Call button is coming in a later update.'**
-  String get smartIssueCall;
-
   /// No description provided for @smartRepeatDaily.
   ///
   /// In en, this message translates to:
@@ -4320,6 +4314,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check your event'**
   String get smartPreviewTitleEvent;
+
+  /// No description provided for @callTaskLineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callTaskLineLabel;
+
+  /// No description provided for @callAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callAction;
+
+  /// No description provided for @callActionWithNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {number}'**
+  String callActionWithNumber(String number);
+
+  /// No description provided for @callCantOpenDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t open the phone app'**
+  String get callCantOpenDialer;
+
+  /// No description provided for @callPickNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Which number?'**
+  String get callPickNumber;
+
+  /// No description provided for @callTaskSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Call task'**
+  String get callTaskSwitch;
+
+  /// No description provided for @callTaskSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a Call button here and on its reminder'**
+  String get callTaskSwitchHint;
+
+  /// No description provided for @callTaskGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This task no longer exists'**
+  String get callTaskGone;
+
+  /// No description provided for @callNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder is from a family this account can\'t open'**
+  String get callNotAllowed;
 }
 
 class _AppLocalizationsDelegate

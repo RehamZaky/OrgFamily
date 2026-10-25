@@ -11,13 +11,15 @@ void main() {
   const parser = SmartTaskParser();
   SmartTaskForm form(String text) => SmartTaskForm.fromDraft(parser.parse(text, refContext()), id: 'id-1');
 
-  test('blocking issues disable saving; warnings do not', () {
+  test('a call task: its number moves from the title into the call line', () {
     final ctx = refContext();
     final f = form('Call Ahmed 01001234567 tomorrow 17:30');
-    final issues = f.validate(ctx);
-    expect(issues.map((i) => i.type), [SmartIssueType.callActionNotYetAvailable]);
-    expect(issues.single.blocking, isFalse);
+    expect(f.validate(ctx), isEmpty);
     expect(f.canSave(ctx), isTrue);
+    expect(f.isCall, isTrue);
+    expect(f.title, 'Call Ahmed');
+    final save = f.toSave(ctx, defaultReminderSetting: 0);
+    expect((save.title, save.description), ('Call Ahmed', '📞 Call: 0100 123 4567'));
 
     final appt = form('Dentist appointment tomorrow at 4 pm');
     expect(appt.validate(ctx), isEmpty);
