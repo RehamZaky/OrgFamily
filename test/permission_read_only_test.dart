@@ -38,7 +38,7 @@ void main() {
 
   testWidgets('read-only copy: refused, with the reason', (tester) async {
     expect(await tryAction(tester, readOnly: true), isFalse);
-    expect(find.textContaining('read-only copy'), findsOneWidget);
+    expect(find.text('No longer a family member.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 10)); // let the snackbar finish
     await tester.pumpAndSettle();
   });
