@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart' hide Expression;
 import 'package:drift/drift.dart' hide Query;
@@ -21,6 +22,16 @@ class SyncEngine {
   SyncEngine(this._db, FirebaseFirestore firestore, List<SyncAdapter> adapters)
       : _firestore = firestore,
         _adapters = {for (final a in adapters) a.entityType: a};
+
+  /// Told after every change pulled from Firestore is written locally
+  /// (entity type, id) — e.g. so task reminders follow changes made on
+  /// another phone. Must only *read* and react: never write back.
+  void Function(SyncEntityType type, String id)? onRemoteApplied;
+
+  Future<void> _applyRemote(SyncAdapter adapter, String id, Map<String, dynamic> data, DateTime updatedAt) async {
+    await adapter.applyRemoteUpsert(id, data, updatedAt);
+    onRemoteApplied?.call(adapter.entityType, id);
+  }
 
   /// A permanently-inert engine — every method is a no-op. For a platform
   /// that never calls `Firebase.initializeApp` at all (desktop, see
@@ -57,6 +68,12 @@ class SyncEngine {
   Timer? _listenerRetryTimer;
   int _listenerRetryAttempt = 0;
   final _accessDenied = StreamController<void>.broadcast();
+  final _rejectionsRecorded = StreamController<void>.broadcast();
+
+  /// Fires each time a refused change has been preserved in
+  /// `sync_rejections` and the family's cloud version restored — the app
+  /// tells the person (see `_recoverRejected`).
+  Stream<void> get rejectionsRecorded => _rejectionsRecorded.stream;
 
   // Reentrancy guard for [drainNow] — see its doc comment for why a plain
   // "already running, do nothing" early-return isn't safe here.
@@ -282,7 +299,7 @@ class SyncEngine {
     if (await _hasPendingLocalWrite(adapter.entityType, id)) return;
     final local = await adapter.getLocalById(id);
     if (local == null || remoteUpdatedAt.isAfter(adapter.updatedAtOf(local))) {
-      await adapter.applyRemoteUpsert(id, data, remoteUpdatedAt);
+      await _applyRemote(adapter, id, data, remoteUpdatedAt);
     }
   }
 
@@ -401,14 +418,14 @@ class SyncEngine {
       if (remoteUpdatedAt == null) continue;
       final local = await adapter.getLocalById(id);
       if (local == null || remoteUpdatedAt.isAfter(adapter.updatedAtOf(local))) {
-        await adapter.applyRemoteUpsert(id, remote, remoteUpdatedAt);
+        await _applyRemote(adapter, id, remote, remoteUpdatedAt);
       }
     }
     // Whatever's left has no local counterpart — pull it.
     for (final entry in remoteDocs.entries) {
       final remoteUpdatedAt = (entry.value['updatedAt'] as Timestamp?)?.toDate();
       if (remoteUpdatedAt == null) continue;
-      await adapter.applyRemoteUpsert(entry.key, entry.value, remoteUpdatedAt);
+      await _applyRemote(adapter, entry.key, entry.value, remoteUpdatedAt);
     }
   }
 
@@ -433,7 +450,7 @@ class SyncEngine {
     if (await _hasPendingLocalWrite(adapter.entityType, familyId)) return;
     final local = await adapter.getLocalById(familyId);
     if (local == null || remoteUpdatedAt.isAfter(adapter.updatedAtOf(local))) {
-      await adapter.applyRemoteUpsert(familyId, remote, remoteUpdatedAt);
+      await _applyRemote(adapter, familyId, remote, remoteUpdatedAt);
     }
   }
 
@@ -657,7 +674,7 @@ class SyncEngine {
           final data = remote.data();
           final remoteUpdatedAt = (data?['updatedAt'] as Timestamp?)?.toDate();
           if (data != null && remoteUpdatedAt != null) {
-            await adapter.applyRemoteUpsert(entityId, data, remoteUpdatedAt);
+            await _applyRemote(adapter, entityId, data, remoteUpdatedAt);
           }
           await (_db.delete(_db.syncOutbox)..where(rowsOf)).go();
           // The held change was replaced by the cloud's version, so the held
@@ -748,11 +765,27 @@ class SyncEngine {
           ..where((o) =>
               o.familyId.equals(familyId) &
               o.originUid.equals(uid) &
-              o.status.isInValues([SyncOutboxStatus.pending, SyncOutboxStatus.retrying]) &
+              o.status.isInValues([
+                SyncOutboxStatus.pending,
+                SyncOutboxStatus.retrying,
+                SyncOutboxStatus.rejected,
+              ]) &
               (o.nextRetryAt.isNull() | o.nextRetryAt.isSmallerOrEqualValue(now)))
           ..orderBy([(o) => OrderingTerm.asc(o.id)]))
         .get();
     for (final row in rows) {
+      // A refusal earlier in this pass may already have taken this row
+      // with it (every queued change to the same entity is preserved and
+      // dropped together) — never push a row that's gone.
+      final current = await (_db.select(_db.syncOutbox)..where((o) => o.id.equals(row.id)))
+          .getSingleOrNull();
+      if (current == null) continue;
+      if (current.status == SyncOutboxStatus.rejected) {
+        // Never pushed again; only its recovery (a read) is retried.
+        if (_session != session) return;
+        await _recoverRejected(current);
+        continue;
+      }
       // Mirrors _runInitialReconciliationIfNeeded's per-adapter guard — a
       // sign-out, account switch or family switch mid-drain must stop this
       // loop from pushing the previous session's backlog under whoever is
@@ -847,7 +880,7 @@ class SyncEngine {
               ..limit(1))
             .get();
         if (changedSince.isEmpty) {
-          await adapter.applyRemoteUpsert(row.entityId, resolved ?? data, resolvedUpdatedAt);
+          await _applyRemote(adapter, row.entityId, resolved ?? data, resolvedUpdatedAt);
         }
         await _removeOutboxRow(row.id);
       });
@@ -861,10 +894,133 @@ class SyncEngine {
         try {
           if (await _adoptStored(adapter, row)) return;
         } catch (_) {}
+        // An entry the cloud won't take (e.g. about a change it refused):
+        // it describes a change, it isn't one, so it's dropped rather than
+        // left failing. The person's change itself is handled below.
+        _accessDenied.add(null);
+        await _db.transaction(() async {
+          await _removeOutboxRow(row.id);
+          await (_db.delete(_db.familyActivities)
+                ..where((a) => a.id.equals(row.entityId) & a.occurredAt.isNull()))
+              .go();
+        });
+        return;
+      }
+      if (e is FirebaseException && e.code == 'permission-denied') {
+        // Refused for good while (as far as this phone knows) still a
+        // member: never pushed again. Re-checking membership runs in
+        // parallel (accessDenied) — if the account was removed, the
+        // recovery read below is refused too and nothing is touched.
+        _accessDenied.add(null);
+        await (_db.update(_db.syncOutbox)..where((o) => o.id.equals(row.id))).write(
+          SyncOutboxCompanion(
+            status: const Value(SyncOutboxStatus.rejected),
+            attemptCount: Value(row.attemptCount + 1),
+            nextRetryAt: const Value(null),
+            lastErrorCode: Value(e.code),
+            lastErrorMessage: Value(e.toString()),
+            lastAttemptAt: Value(DateTime.now()),
+          ),
+        );
+        await _recoverRejected(row);
+        return;
       }
       await _recordFailure(row, e);
     }
   }
+
+  /// Finishes a refused change ([SyncOutboxStatus.rejected]) without ever
+  /// writing to the cloud:
+  /// 1. reads the family's current cloud version from the server — if
+  ///    that's refused too (the account was removed) or impossible
+  ///    (offline), nothing changes and a later drain tries again;
+  /// 2. in one transaction: preserves this phone's version — every queued
+  ///    edit to the entity by the same account included — in
+  ///    `sync_rejections`, drops those queued edits (and the unsent
+  ///    activity entries describing them), and puts the cloud version back
+  ///    on this phone. Only ever the version the server holds now, so a
+  ///    newer edit made elsewhere is never overwritten. If the cloud has no
+  ///    version at all (a new item it refused), the phone's copy stays,
+  ///    local only.
+  Future<void> _recoverRejected(SyncOutboxData row) async {
+    final adapter = _adapters[row.entityType];
+    if (adapter == null || _firestore == null) return;
+    Map<String, dynamic>? stored;
+    DateTime? storedUpdatedAt;
+    try {
+      final snap = await _firestore
+          .collection(adapter.collectionPath(row.familyId))
+          .doc(row.entityId)
+          .get(const GetOptions(source: Source.server));
+      stored = snap.data();
+      storedUpdatedAt = (stored?['updatedAt'] as Timestamp?)?.toDate();
+    } catch (_) {
+      return;
+    }
+    var recorded = false;
+    // All or nothing: if anything here fails, the transaction rolls back,
+    // the change stays `rejected` exactly as it was, and a later drain
+    // tries the recovery again — it never stops the rest of the queue.
+    try {
+      await _db.transaction(() async {
+      Expression<bool> sameChange($SyncOutboxTable o) =>
+          o.familyId.equals(row.familyId) &
+          o.entityType.equalsValue(row.entityType) &
+          o.entityId.equals(row.entityId) &
+          (row.originUid == null ? o.originUid.isNull() : o.originUid.equals(row.originUid!));
+      final queued = await (_db.select(_db.syncOutbox)..where(sameChange)).get();
+      if (!queued.any((q) => q.id == row.id)) return; // already recovered
+      final local = await adapter.getLocalById(row.entityId);
+      await _db.into(_db.syncRejections).insert(SyncRejectionsCompanion.insert(
+            familyId: row.familyId,
+            entityType: row.entityType,
+            entityId: row.entityId,
+            originUid: Value(row.originUid),
+            fieldsJson: Value(local == null ? null : jsonEncode(_jsonSafe(adapter.toFirestoreFields(local)))),
+            cloudRestored: stored != null && storedUpdatedAt != null,
+            errorCode: row.lastErrorCode ?? 'permission-denied',
+            rejectedAt: DateTime.now(),
+          ));
+      await (_db.delete(_db.syncOutbox)..where(sameChange)).go();
+      // Unsent entries describing the refused change ("Haitham renamed …")
+      // must not upload as if it had happened.
+      final entries = await (_db.select(_db.familyActivities)
+            ..where((a) =>
+                a.entityType.equals(row.entityType.name) &
+                a.entityId.equals(row.entityId) &
+                a.occurredAt.isNull()))
+          .map((a) => a.id)
+          .get();
+      if (entries.isNotEmpty) {
+        await (_db.delete(_db.syncOutbox)
+              ..where((o) =>
+                  o.familyId.equals(row.familyId) &
+                  o.entityType.equalsValue(SyncEntityType.activity) &
+                  o.entityId.isIn(entries)))
+            .go();
+        await (_db.delete(_db.familyActivities)..where((a) => a.id.isIn(entries))).go();
+      }
+      if (stored != null && storedUpdatedAt != null) {
+        // Through the hook, so reminders follow the restored version.
+        await _applyRemote(adapter, row.entityId, stored, storedUpdatedAt);
+      }
+      recorded = true;
+      });
+    } catch (_) {
+      return;
+    }
+    if (recorded) _rejectionsRecorded.add(null);
+  }
+
+  /// Firestore field values as plain JSON (dates as ISO-8601 strings).
+  static Object? _jsonSafe(Object? v) => switch (v) {
+        null || String() || num() || bool() => v,
+        DateTime() => v.toIso8601String(),
+        Timestamp() => v.toDate().toIso8601String(),
+        Map() => {for (final e in v.entries) '${e.key}': _jsonSafe(e.value)},
+        Iterable() => v.map(_jsonSafe).toList(),
+        _ => v.toString(),
+      };
 
   /// Replaces the local row with the stored cloud document and drops the
   /// queued push, if the document exists. Reads from the server.
@@ -876,7 +1032,7 @@ class SyncEngine {
     final stored = snap.data();
     final storedUpdatedAt = (stored?['updatedAt'] as Timestamp?)?.toDate();
     if (stored == null || storedUpdatedAt == null) return false;
-    await adapter.applyRemoteUpsert(row.entityId, stored, storedUpdatedAt);
+    await _applyRemote(adapter, row.entityId, stored, storedUpdatedAt);
     await _removeOutboxRow(row.id);
     return true;
   }

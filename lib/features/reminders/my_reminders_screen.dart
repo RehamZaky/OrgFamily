@@ -16,6 +16,7 @@ import '../family/providers/family_providers.dart';
 import '../family/screens/my_responsibilities_screen.dart';
 import '../settings/screens/settings_screen.dart';
 import '../settings/widgets/settings_group.dart';
+import '../tasks/domain/precise_reminders.dart';
 import '../tasks/screens/task_form_screen.dart';
 import 'planned_reminders.dart';
 import 'reminder_list_providers.dart';
@@ -45,7 +46,11 @@ class _MyRemindersScreenState extends ConsumerState<MyRemindersScreen> {
     _tick = Timer.periodic(const Duration(minutes: 1), (_) => setState(() {}));
     // Notifications may have been switched on in the phone's settings.
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(notificationPermissionProvider),
+      onResume: () {
+        ref.invalidate(notificationPermissionProvider);
+        // Back from the phone's precise-alarm screen.
+        ref.invalidate(exactAlarmCapabilityProvider);
+      },
     );
   }
 
@@ -60,6 +65,13 @@ class _MyRemindersScreenState extends ConsumerState<MyRemindersScreen> {
     await ref.read(notificationServiceProvider).requestNotificationPermission();
     setState(() => _askedPermission = true);
     ref.invalidate(notificationPermissionProvider);
+  }
+
+  /// Only from the card's button: opens the phone's own screen for
+  /// precise alarms. RootScaffold re-schedules on return if it changed.
+  Future<void> _enablePrecise() async {
+    await ref.read(notificationServiceProvider).requestExactAlarmPermission();
+    ref.invalidate(exactAlarmCapabilityProvider);
   }
 
   void _open(PlannedReminder r) async {
@@ -85,6 +97,7 @@ class _MyRemindersScreenState extends ConsumerState<MyRemindersScreen> {
     final l10n = AppLocalizations.of(context)!;
     final inputs = ref.watch(phoneReminderInputsProvider);
     final permission = ref.watch(notificationPermissionProvider).valueOrNull;
+    final exactAllowed = ref.watch(exactAlarmCapabilityProvider).valueOrNull;
     final members = ref.watch(familyMembersProvider).valueOrNull ?? const <FamilyMember>[];
     final namesById = {for (final m in members) m.id: m.name};
     // The texts the notifications themselves are written in.
@@ -94,7 +107,20 @@ class _MyRemindersScreenState extends ConsumerState<MyRemindersScreen> {
         ? planPhoneReminders(inputs.requireValue, now: DateTime.now(), l10n: notificationL10n)
         : const <PlannedReminder>[];
     final shown = _everyone ? all : [for (final r in all) if (r.isMine) r];
+    // Family assigned reminders: what was due before this phone caught up,
+    // and assignees whose reminders can't ring anywhere.
+    final missed = inputs.hasValue
+        ? missedTaskReminders(inputs.requireValue, now: DateTime.now())
+        : const <PlannedReminder>[];
+    final unlinked = inputs.hasValue ? unlinkedAssigneeNames(inputs.requireValue) : const <String>[];
     final groups = groupRemindersByDay(shown);
+    final showPrecise = permission != false &&
+        inputs.hasValue &&
+        showPreciseRemindersCard(
+          exactAllowed: exactAllowed,
+          hasUpcomingReminders: all.isNotEmpty ||
+              hasUpcomingPhoneReminders(inputs.requireValue, now: DateTime.now(), l10n: notificationL10n),
+        );
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.remindersTitle)),
@@ -104,6 +130,46 @@ class _MyRemindersScreenState extends ConsumerState<MyRemindersScreen> {
           if (permission == false) ...[
             _PermissionWarning(askedAlready: _askedPermission, onAllow: _allow),
             const SizedBox(height: 12),
+          ],
+          if (showPrecise) ...[
+            _PreciseRemindersCard(onEnable: _enablePrecise),
+            const SizedBox(height: 12),
+          ],
+          if (unlinked.isNotEmpty) ...[
+            _UnlinkedWarning(
+              names: unlinked.join(l10n.localeName.startsWith('ar') ? '، ' : ', '),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (missed.isNotEmpty) ...[
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
+              child: Text(
+                l10n.remindersMissedTitle,
+                key: const Key('remindersMissed'),
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.colors.danger),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+              child: Text(
+                l10n.remindersMissedHint,
+                style: TextStyle(fontSize: 12, color: context.colors.textSecondary),
+              ),
+            ),
+            Card(
+              margin: EdgeInsets.zero,
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  for (var i = 0; i < missed.length; i++) ...[
+                    if (i > 0) Divider(height: 1, indent: 14, endIndent: 14, color: context.colors.border),
+                    _ReminderRow(reminder: missed[i], who: null, onTap: () => _open(missed[i])),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
           ],
           SegmentedButton<bool>(
             style: settingsSegmentedStyle(),
@@ -285,6 +351,87 @@ class _PermissionWarning extends StatelessWidget {
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton(onPressed: onAllow, child: Text(l10n.remindersPermissionAllow)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Precise alarms are off: reminders may arrive up to an hour late. The
+/// button is the only way the app ever asks for precise access.
+class _PreciseRemindersCard extends StatelessWidget {
+  const _PreciseRemindersCard({required this.onEnable});
+
+  final VoidCallback onEnable;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.colors;
+    return Card(
+      key: const Key('preciseRemindersCard'),
+      margin: EdgeInsets.zero,
+      color: colors.warning.withValues(alpha: 0.12),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(Icons.alarm, color: colors.warning),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    l10n.remindersPreciseOff,
+                    style: TextStyle(color: colors.textPrimary, height: 1.3),
+                  ),
+                ),
+              ],
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                key: const Key('enablePreciseReminders'),
+                onPressed: onEnable,
+                child: Text(l10n.remindersPreciseAction),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Assignees without a linked account: their task reminders ring nowhere.
+class _UnlinkedWarning extends StatelessWidget {
+  const _UnlinkedWarning({required this.names});
+
+  final String names;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Card(
+      key: const Key('remindersUnlinked'),
+      margin: EdgeInsets.zero,
+      color: colors.danger.withValues(alpha: 0.10),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.person_off_outlined, color: colors.danger),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                AppLocalizations.of(context)!.remindersUnlinkedWarning(names),
+                style: TextStyle(color: colors.textPrimary, height: 1.3),
+              ),
             ),
           ],
         ),

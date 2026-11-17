@@ -27,6 +27,14 @@ enum SyncOutboxStatus {
   /// drained automatically: a member has to choose to upload it or keep it
   /// local-only — see `SyncEngine.uploadHeld`/`discardHeld`.
   held,
+
+  /// Firestore refused this change for good (permission-denied) while the
+  /// account is still a member. Never pushed again — not automatically,
+  /// not by "Retry". The engine only finishes the recovery: it preserves
+  /// this phone's version in `sync_rejections` and restores the family's
+  /// cloud version (a read, retried when offline). See
+  /// `SyncEngine._recoverRejected`.
+  rejected,
 }
 
 /// A durable record of "this local write still needs to reach Firestore,"

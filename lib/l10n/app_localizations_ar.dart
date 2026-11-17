@@ -2514,4 +2514,334 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get callNotAllowed => 'التذكير ده من عيلة الحساب ده مش مسموحله يفتحها';
+
+  @override
+  String get notificationPromptTitle => 'تشغيل التذكيرات؟';
+
+  @override
+  String get notificationPromptBody =>
+      'عندك مهام ليها تذكيرات، بس إشعارات OrgFamily مقفولة على الموبايل ده، فمش هتوصلك.';
+
+  @override
+  String get notificationPromptOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get notificationPromptNotNow => 'مش دلوقتي';
+
+  @override
+  String get remindersMissedTitle => 'تذكيرات فاتت';
+
+  @override
+  String get remindersMissedHint =>
+      'دي كان ميعادها والموبايل ده مكانش متحدّث. مش هترن دلوقتي.';
+
+  @override
+  String remindersUnlinkedWarning(String names) {
+    return '$names مش داخل بحسابه على موبايله، فتذكيرات مهامه مش هترن عند حد. اطلب منه ينضم للعيلة بدعوة.';
+  }
+
+  @override
+  String get remindersPreciseOff =>
+      'التذكيرات ممكن توصل متأخرة لحد ساعة. شغّل التذكيرات الدقيقة علشان ترن في ميعادها.';
+
+  @override
+  String get remindersPreciseAction => 'تشغيل التذكيرات الدقيقة';
+
+  @override
+  String get overdueShow => 'اعرض المهام المتأخرة';
+
+  @override
+  String get overdueHide => 'اخفِ المهام المتأخرة';
+
+  @override
+  String get overdueManage => 'إدارة المهام المتأخرة';
+
+  @override
+  String get overdueRescheduleAll => 'إعادة جدولة الكل';
+
+  @override
+  String get overdueRemoveDueDates => 'إزالة المواعيد';
+
+  @override
+  String get overdueDeleteAll => 'حذف الكل';
+
+  @override
+  String get overdueRescheduleTitle => 'إعادة جدولة المهام المتأخرة';
+
+  @override
+  String overdueRescheduleBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انقل $count مهمة متأخرة إلى:',
+      many: 'انقل $count مهمة متأخرة إلى:',
+      few: 'انقل $count مهام متأخرة إلى:',
+      two: 'انقل مهمتين متأخرتين إلى:',
+      one: 'انقل مهمة متأخرة واحدة إلى:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueKeepEachTime => 'احتفظ بوقت كل مهمة';
+
+  @override
+  String get overdueSetTime => 'حدد وقت';
+
+  @override
+  String overdueSwitchFixedReminders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      many:
+          '$count مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      few:
+          '$count مهام ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      two: 'مهمتين ليهم تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      one:
+          'مهمة واحدة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueFixedRemindersLocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      many:
+          '$count مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      few:
+          '$count مهام ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      two: 'مهمتين ليهم تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      one:
+          'مهمة واحدة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueStillOverdue =>
+      'في مهام هتفضل متأخرة في الوقت ده. اختار تاريخ أو وقت بعد كده.';
+
+  @override
+  String get overdueRescheduleAction => 'إعادة جدولة';
+
+  @override
+  String get overdueRemoveDatesTitle => 'إزالة المواعيد؟';
+
+  @override
+  String overdueRemoveDatesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      many:
+          '$count مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      few:
+          '$count مهام متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      two:
+          'مهمتين متأخرتين هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      one:
+          'مهمة متأخرة واحدة هتفضل في قائمة مهامك من غير ميعاد، وتذكيرها هيتلغي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueRemoveDatesAction => 'إزالة المواعيد';
+
+  @override
+  String get overdueDeleteTitle => 'حذف المهام المتأخرة؟';
+
+  @override
+  String overdueDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      many: '$count مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      few: '$count مهام متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      two: 'مهمتين متأخرتين هيتحذفوا عند كل العيلة. مش هتقدر ترجّعهم.',
+      one: 'مهمة متأخرة واحدة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      many: '$count مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      few: '$count مهام متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      two: 'مهمتين متكررتين هيفضلوا زي ما هم — افتحهم لو عايز تغيّر التكرار.',
+      one: 'مهمة متكررة واحدة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptNotAllowed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      many: '$count مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      few: '$count مهام مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      two: 'مهمتين مش مسموح لك تغيّرهم هيفضلوا زي ما هم.',
+      one: 'مهمة واحدة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRescheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتعاد جدولة $count مهمة',
+      many: 'اتعاد جدولة $count مهمة',
+      few: 'اتعاد جدولة $count مهام',
+      two: 'اتعاد جدولة مهمتين',
+      one: 'اتعاد جدولة مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneUndated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتشال الميعاد من $count مهمة',
+      many: 'اتشال الميعاد من $count مهمة',
+      few: 'اتشال الميعاد من $count مهام',
+      two: 'اتشال الميعاد من مهمتين',
+      one: 'اتشال الميعاد من مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتحذفت $count مهمة',
+      many: 'اتحذفت $count مهمة',
+      few: 'اتحذفت $count مهام',
+      two: 'اتحذفت مهمتين',
+      one: 'اتحذفت مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      many: '$count مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      few: '$count مهام اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      two: 'مهمتين اتسابوا — اتغيروا في نفس الوقت أو مش مسموح',
+      one: 'مهمة واحدة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRemindersKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تذكير ثابت فضل زي ما هو',
+      many: '$count تذكير ثابت فضل زي ما هو',
+      few: '$count تذكيرات ثابتة فضلت زي ما هي',
+      two: 'تذكيرين ثابتين فضلوا زي ما هم',
+      one: 'تذكير ثابت واحد فضل زي ما هو',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueDoneRemindersFailed =>
+      'اتحفظ، بس في تذكيرات ماتحدّثتش. هتتظبط أول ما تفتح OrgFamily تاني.';
+
+  @override
+  String get overdueNothingChanged =>
+      'ماتغيرش حاجة — المهام دي اتحدّثت قبل كده.';
+
+  @override
+  String get taskEditNotAllowed =>
+      'يمكن فقط لمنشئ المهمة أو المكلَّف بها أو المالك تعديل هذه المهمة.';
+
+  @override
+  String get taskDeleteNotAllowed =>
+      'يمكن فقط لمنشئ المهمة أو المالك حذف هذه المهمة.';
+
+  @override
+  String removeMemberOffline(String name) {
+    return 'تعذّرت إزالة $name الآن. تحقّق من الاتصال وحاول مرة أخرى.';
+  }
+
+  @override
+  String get familyReadOnlyCopy => 'لم تعد عضوًا في العائلة.';
+
+  @override
+  String get familyRemovedTitle => 'تمت الإزالة من العائلة';
+
+  @override
+  String get familyRemovedBody =>
+      'قام مالك العائلة بإزالة حسابك. يحتفظ هاتفك بنسخة للقراءة فقط من بيانات العائلة، ولم يعد يزامنها. للانضمام مرة أخرى، اطلب من المالك دعوة جديدة.';
+
+  @override
+  String syncRejectedRow(int count) {
+    return 'تغييرات لم تُقبل: $count';
+  }
+
+  @override
+  String get syncRejectedHint =>
+      'تمت استعادة نسخة العائلة. ما أدخلته محفوظ هنا.';
+
+  @override
+  String get syncRejectedSnack =>
+      'لم تقبل العائلة أحد التغييرات. راجع الإعدادات › المزامنة السحابية.';
+
+  @override
+  String get syncRejectedTitle => 'تغييرات لم تُقبل';
+
+  @override
+  String get syncRejectedIntro =>
+      'رفضت سحابة العائلة هذه التغييرات لأن هذا الحساب غير مسموح له بإجرائها. لم يُستبدل شيء، وما أدخلته محفوظ أدناه.';
+
+  @override
+  String get syncRejectedRestored => 'عادت نسخة العائلة إلى هذا الهاتف.';
+
+  @override
+  String get syncRejectedNotAdded =>
+      'لم يُضف إلى العائلة. يبقى على هذا الهاتف فقط.';
+
+  @override
+  String get syncRejectedItem => 'تغيير';
+
+  @override
+  String get syncRejectedNone => 'لا يوجد شيء آخر للمراجعة.';
+
+  @override
+  String get syncRejectedDismiss => 'تجاهل';
+
+  @override
+  String get syncRejectedSaveAsTask => 'حفظ كمهمة خاصة بي';
+
+  @override
+  String get syncRejectedSaved => 'تم الحفظ كمهمة جديدة خاصة بك.';
 }

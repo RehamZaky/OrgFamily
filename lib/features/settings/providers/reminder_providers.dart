@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../tasks/domain/reminder_recipient.dart';
 import '../../../data/local/tables/family_members_table.dart';
 import '../../../core/preferences/app_preferences.dart';
 import '../../../data/local/database.dart';
@@ -19,9 +20,32 @@ final signedInUidProvider = Provider<String?>((ref) {
 /// on a shared family device would be an explicit option (and V3's child
 /// devices have their own).
 final reminderOwnerProvider = Provider<FamilyMember?>((ref) {
+  // Removed from the family (read-only copy): this phone reminds nobody.
+  if (ref.watch(familyReadOnlyProvider)) return null;
   if (ref.watch(signedInUidProvider) != null) return ref.watch(authenticatedMemberProvider);
   final members = ref.watch(familyMembersProvider).valueOrNull ?? const <FamilyMember>[];
   return members.where((m) => m.role == FamilyRole.owner).firstOrNull;
+});
+
+/// Whose **task** reminders this phone keeps (family assigned reminders):
+/// the member linked to the signed-in account — never the acting profile.
+/// Unknown while sign-in or the family is still loading; nobody when a
+/// cloud-linked family has no one signed in here; everyone in a family
+/// kept only on this phone. See `resolveReminderPerson`.
+final taskReminderPersonProvider = Provider<ReminderPerson>((ref) {
+  // Removed from the family (read-only copy): no task reminders here — the
+  // change of person makes the reconciler cancel every one (RootScaffold).
+  if (ref.watch(familyReadOnlyProvider)) return const PersonNone();
+  final auth = ref.watch(authStateProvider);
+  final members = ref.watch(familyMembersProvider);
+  final profile = ref.watch(familyProfileStreamProvider);
+  return resolveReminderPerson(
+    authLoaded: auth.hasValue || auth.hasError,
+    familyLoaded: members.hasValue && (profile.hasValue || profile.hasError),
+    signedInUid: auth.valueOrNull?.uid,
+    members: members.valueOrNull ?? const <FamilyMember>[],
+    familyLinkedToCloud: profile.valueOrNull?.familyId != null,
+  );
 });
 
 /// This phone's reminder choices — [reminderOwnerProvider]'s.

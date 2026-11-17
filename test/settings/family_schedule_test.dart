@@ -191,8 +191,11 @@ void main() {
     await kareem.settings.save(_mondayToFriday, signedInUid: _ownerUid);
     await _settle();
     final row = (await kareem.outbox()).single;
-    expect(row.status, SyncOutboxStatus.failed);
-    await kareem.engine.drainNow(); // automatic drains skip failed rows
+    // P0 phase E: refused for good — never pushed again; only its recovery
+    // (which can't finish here: this fake can't encode the change) waits.
+    expect(row.status, SyncOutboxStatus.rejected);
+    expect(await kareem.schedule(), _mondayToFriday, reason: 'nothing lost while recovery waits');
+    await kareem.engine.drainNow(); // drains never re-push a refused write
     await _settle();
     expect((await kareem.outbox()).single.attemptCount, row.attemptCount);
   });

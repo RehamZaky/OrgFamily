@@ -86,6 +86,23 @@ class AppPreferences {
     );
   }
 
+  /// Whether the one-time "notifications are off" prompt was already shown
+  /// to [memberId] on this phone (family assigned reminders).
+  bool notificationPromptShown(String memberId) => _has('notificationPrompt.$memberId');
+
+  void markNotificationPromptShown(String memberId) => _setString('notificationPrompt.$memberId', '1');
+
+  /// The precise-alarm capability reminders were last scheduled with on this
+  /// phone (null: never recorded — the inexact mode of earlier builds).
+  bool? get preciseRemindersLastKnown => switch (_getString('preciseReminders')) {
+        '1' => true,
+        '0' => false,
+        _ => null,
+      };
+
+  set preciseRemindersLastKnown(bool? value) =>
+      _setString('preciseReminders', value == null ? null : (value ? '1' : '0'));
+
   void setReminders(String? memberId, ReminderPreferences r) {
     final k = _reminderKey(memberId);
     // -1 stores "none", so it's distinguishable from "never set".

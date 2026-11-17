@@ -161,11 +161,19 @@ service cloud.firestore {
       // used to stash arbitrary data on a world-readable-by-code doc, and
       // keys().hasOnly stops any other field riding along for the same
       // reason.
+      //
+      // P0 proposal: memberId (optional) binds the invite to one existing
+      // profile — the only unlinked profile its joiner may then claim (see
+      // members/{memberId}). Only the family's Owner may bind an invite.
       allow create: if isSignedIn()
         && request.resource.data.keys().hasOnly(
-             ['familyId', 'createdByUid', 'expiresAt', 'usedByUid', 'usedAt', 'inviterName'])
+             ['familyId', 'createdByUid', 'expiresAt', 'usedByUid', 'usedAt', 'inviterName', 'memberId'])
         && request.resource.data.createdByUid == request.auth.uid
         && request.resource.data.usedByUid == null
+        && (!('memberId' in request.resource.data)
+            || (request.resource.data.memberId is string
+                && request.resource.data.memberId.size() <= 128
+                && isFamilyOwner(request.resource.data.familyId)))
         && request.resource.data.expiresAt is timestamp
         && request.resource.data.expiresAt > request.time
         && request.resource.data.expiresAt <= request.time + duration.value(169, 'h')
@@ -252,15 +260,183 @@ service cloud.firestore {
           && request.auth.uid == uid
           && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.usedByUid == request.auth.uid
           && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.familyId == familyId;
-        allow update, delete: if false;
+        // P0 proposal: the Owner can revoke a joined adult (removes their
+        // access to everything below). Nobody else can; nothing is edited.
+        allow update: if false;
+        allow delete: if isFamilyOwner(familyId) && uid != request.auth.uid;
+      }
+
+      // ── P0 proposal: member profiles ──────────────────────────────────
+      // A profile's role and linkedUid decide what the app lets its
+      // account do, so they're identity data, not content:
+      //  - Only the Owner account (family.ownerUid — immutable, trusted)
+      //    manages profiles: add, edit, role changes, soft delete.
+      //  - The "owner" role belongs only to the profile linked to
+      //    family.ownerUid (or one not linked yet); a child is never linked.
+      //  - Any other member account may only (a) create its own new adult
+      //    profile when joining, (b) claim the one unlinked profile its
+      //    invite was bound to, (c) edit cosmetic fields of its own
+      //    profile. Never another profile, a role, or a link.
+      //  - No hard deletes; removal is the deletedAt tombstone.
+      function memberFields() {
+        return ['name', 'avatarEmoji', 'colorValue', 'role', 'birthday', 'grade',
+                'school', 'notes', 'linkedUid', 'createdAt', 'deletedAt', 'updatedAt'];
+      }
+
+      function isMemberShape(d) {
+        return d.keys().hasOnly(memberFields())
+          && d.keys().hasAll(['name', 'role'])
+          && d.name is string && d.name.size() <= 100
+          && d.role in ['owner', 'adult', 'child']
+          && (d.get('linkedUid', null) == null || d.linkedUid is string)
+          && (d.role != 'child' || d.get('linkedUid', null) == null);
+      }
+
+      function ownerRoleIsTrusted(familyId, d) {
+        return d.role != 'owner'
+          || d.get('linkedUid', null) in [null, get(/databases/$(database)/documents/families/$(familyId)).data.ownerUid];
+      }
+
+      function unchanged(keys) {
+        return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys);
+      }
+
+      // The profile this account's invite was bound to (null if unbound).
+      function boundMemberId(familyId) {
+        let joined = /databases/$(database)/documents/families/$(familyId)/joinedUids/$(request.auth.uid);
+        return exists(joined)
+          ? get(/databases/$(database)/documents/invites/$(get(joined).data.inviteCode)).data.get('memberId', null)
+          : null;
       }
 
       match /members/{memberId} {
-        allow read, write: if isFamilyMember(familyId);
+        allow read: if isFamilyMember(familyId);
+
+        allow create: if isFamilyMember(familyId)
+          && isMemberShape(request.resource.data)
+          && ownerRoleIsTrusted(familyId, request.resource.data)
+          && (
+            // The Owner adds anyone; may link only their own account.
+            (isFamilyOwner(familyId)
+              && request.resource.data.get('linkedUid', null) in [null, request.auth.uid])
+            // A joining adult sets up their own profile.
+            || (request.resource.data.get('linkedUid', null) == request.auth.uid
+              && request.resource.data.role == 'adult'
+              && request.resource.data.get('deletedAt', null) == null)
+          );
+
+        allow update: if isFamilyMember(familyId)
+          && isMemberShape(request.resource.data)
+          && ownerRoleIsTrusted(familyId, request.resource.data)
+          && (
+            // The Owner manages profiles, but can't hand a profile to
+            // another account: a link may only be kept, removed, or be
+            // the Owner's own.
+            (isFamilyOwner(familyId)
+              && (unchanged(['linkedUid'])
+                  || request.resource.data.get('linkedUid', null) in [null, request.auth.uid]))
+            // Claiming the profile this account's invite was bound to.
+            || (resource.data.get('linkedUid', null) == null
+              && request.resource.data.get('linkedUid', null) == request.auth.uid
+              && resource.data.role == 'adult'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['linkedUid', 'updatedAt'])
+              && boundMemberId(familyId) == memberId)
+            // Editing your own profile's cosmetic fields.
+            || (resource.data.get('linkedUid', null) == request.auth.uid
+              && unchanged(['role', 'linkedUid', 'createdAt', 'deletedAt']))
+          );
+
+        allow delete: if false;
+      }
+
+      // ── P0: tasks (decisions of 2026-11-15, docs/security) ─────────────
+      // createdByUid is the creating *account* (Option A: a field in the
+      // task). createdByMemberId is a profile the phone picks, so it proves
+      // nothing on its own and is only kept immutable.
+      //  - Create: createdByUid is the writer's own account, or the account
+      //    linked to the task's creator profile (a recurring series' next
+      //    occurrence keeps its creator — this grants the writer nothing).
+      //    Only the Owner may upload a task with no creator account (a
+      //    family's first upload of tasks made before it synced).
+      //  - Edit content (title, dates, assignee, reminders…): the Owner, the
+      //    creating account, or the account linked to the assignee profile.
+      //  - Tick done / not done: any member (children have no accounts and
+      //    tick on a parent's phone).
+      //  - Delete or restore (deletedAt): the Owner or the creating account.
+      //  - createdByUid never changes, except the Owner's backfill of an
+      //    older task from its creator profile's link.
+      function taskFields() {
+        return ['title', 'description', 'dueDate', 'dueTimeMinutes', 'priority', 'category',
+                'assigneeId', 'createdByMemberId', 'createdByUid', 'isCompleted', 'completedAt',
+                'completedByMemberId', 'recurrence', 'reminderType', 'reminderOffsetMinutes',
+                'reminderAt', 'createdAt', 'deletedAt', 'updatedAt'];
+      }
+
+      function isTaskShape(d) {
+        return d.keys().hasOnly(taskFields())
+          && d.keys().hasAll(['title'])
+          && d.title is string && d.title.size() <= 1000
+          && (d.get('createdByUid', null) == null || d.createdByUid is string);
+      }
+
+      function memberPath(familyId, memberId) {
+        return /databases/$(database)/documents/families/$(familyId)/members/$(memberId);
+      }
+
+      // Whether profile [memberId] is linked to account [uid].
+      function isLinkedTo(familyId, memberId, uid) {
+        return memberId is string && memberId != '' && uid is string
+          && exists(memberPath(familyId, memberId))
+          && get(memberPath(familyId, memberId)).data.get('linkedUid', null) == uid;
+      }
+
+      function mayCreateTask(familyId, d) {
+        return d.get('createdByUid', null) == request.auth.uid
+          || (d.get('createdByUid', null) == null && isFamilyOwner(familyId))
+          || isLinkedTo(familyId, d.get('createdByMemberId', null), d.get('createdByUid', null));
+      }
+
+      function isCompletionOnly() {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['isCompleted', 'completedAt', 'completedByMemberId', 'updatedAt']);
+      }
+
+      function mayEditTask(familyId) {
+        return isFamilyOwner(familyId)
+          || resource.data.get('createdByUid', null) == request.auth.uid
+          || isLinkedTo(familyId, resource.data.get('assigneeId', null), request.auth.uid);
+      }
+
+      function mayDeleteTask(familyId) {
+        return isFamilyOwner(familyId)
+          || resource.data.get('createdByUid', null) == request.auth.uid;
+      }
+
+      // The Owner filling in an older task's createdByUid with the account
+      // linked to its creator profile (profiles' links are protected above).
+      function isOwnerBackfill(familyId) {
+        return isFamilyOwner(familyId)
+          && resource.data.get('createdByUid', null) == null
+          && isLinkedTo(familyId, resource.data.get('createdByMemberId', null),
+                        request.resource.data.get('createdByUid', null));
       }
 
       match /tasks/{taskId} {
-        allow read, write: if isFamilyMember(familyId);
+        allow read: if isFamilyMember(familyId);
+
+        allow create: if isFamilyMember(familyId)
+          && isTaskShape(request.resource.data)
+          && mayCreateTask(familyId, request.resource.data);
+
+        allow update: if isFamilyMember(familyId)
+          && isTaskShape(request.resource.data)
+          && unchanged(['createdByMemberId', 'createdAt'])
+          && (unchanged(['createdByUid']) || isOwnerBackfill(familyId))
+          && (unchanged(['deletedAt']) || mayDeleteTask(familyId))
+          && (isCompletionOnly() || mayEditTask(familyId));
+
+        // Tombstones only (sync needs them); no hard deletes.
+        allow delete: if false;
       }
 
       match /events/{eventId} {

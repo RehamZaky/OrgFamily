@@ -4368,6 +4368,336 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This reminder is from a family this account can\'t open'**
   String get callNotAllowed;
+
+  /// No description provided for @notificationPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders?'**
+  String get notificationPromptTitle;
+
+  /// No description provided for @notificationPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have tasks with reminders, but notifications are off for OrgFamily on this phone, so they won\'t ring.'**
+  String get notificationPromptBody;
+
+  /// No description provided for @notificationPromptOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationPromptOpenSettings;
+
+  /// No description provided for @notificationPromptNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationPromptNotNow;
+
+  /// No description provided for @remindersMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed reminders'**
+  String get remindersMissedTitle;
+
+  /// No description provided for @remindersMissedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These were due while this phone wasn\'t up to date. They won\'t ring now.'**
+  String get remindersMissedHint;
+
+  /// No description provided for @remindersUnlinkedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} isn\'t signed in on their own phone, so their task reminders won\'t ring anywhere. Ask them to join the family with an invite.'**
+  String remindersUnlinkedWarning(String names);
+
+  /// No description provided for @remindersPreciseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may arrive up to an hour late. Turn on precise reminders so they ring on time.'**
+  String get remindersPreciseOff;
+
+  /// No description provided for @remindersPreciseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable precise reminders'**
+  String get remindersPreciseAction;
+
+  /// No description provided for @overdueShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show overdue tasks'**
+  String get overdueShow;
+
+  /// No description provided for @overdueHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide overdue tasks'**
+  String get overdueHide;
+
+  /// No description provided for @overdueManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage overdue tasks'**
+  String get overdueManage;
+
+  /// No description provided for @overdueRescheduleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule all'**
+  String get overdueRescheduleAll;
+
+  /// No description provided for @overdueRemoveDueDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due dates'**
+  String get overdueRemoveDueDates;
+
+  /// No description provided for @overdueDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get overdueDeleteAll;
+
+  /// No description provided for @overdueRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule overdue tasks'**
+  String get overdueRescheduleTitle;
+
+  /// No description provided for @overdueRescheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Move 1 overdue task to:} other{Move {count} overdue tasks to:}}'**
+  String overdueRescheduleBody(int count);
+
+  /// No description provided for @overdueKeepEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each task’s time'**
+  String get overdueKeepEachTime;
+
+  /// No description provided for @overdueSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get overdueSetTime;
+
+  /// No description provided for @overdueSwitchFixedReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task has a fixed-time reminder that has passed. Remind at the new due time instead} other{{count} tasks have fixed-time reminders that have passed. Remind at the new due time instead}}'**
+  String overdueSwitchFixedReminders(int count);
+
+  /// No description provided for @overdueFixedRemindersLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task has a fixed-time reminder that has passed. You can’t change it, so it won’t ring.} other{{count} tasks have fixed-time reminders that have passed. You can’t change them, so they won’t ring.}}'**
+  String overdueFixedRemindersLocked(int count);
+
+  /// No description provided for @overdueStillOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Some tasks would still be overdue then. Pick a later date or time.'**
+  String get overdueStillOverdue;
+
+  /// No description provided for @overdueRescheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get overdueRescheduleAction;
+
+  /// No description provided for @overdueRemoveDatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due dates?'**
+  String get overdueRemoveDatesTitle;
+
+  /// No description provided for @overdueRemoveDatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 overdue task stays in your task list without a due date. Its reminder is cancelled.} other{{count} overdue tasks stay in your task list without a due date. Their reminders are cancelled.}}'**
+  String overdueRemoveDatesBody(int count);
+
+  /// No description provided for @overdueRemoveDatesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove dates'**
+  String get overdueRemoveDatesAction;
+
+  /// No description provided for @overdueDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete overdue tasks?'**
+  String get overdueDeleteTitle;
+
+  /// No description provided for @overdueDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 overdue task will be deleted for the whole family. This can’t be undone.} other{{count} overdue tasks will be deleted for the whole family. This can’t be undone.}}'**
+  String overdueDeleteBody(int count);
+
+  /// No description provided for @overdueKeptRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 repeating task is kept — open it to change the series.} other{{count} repeating tasks are kept — open them to change the series.}}'**
+  String overdueKeptRecurring(int count);
+
+  /// No description provided for @overdueKeptNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task you can’t change is kept.} other{{count} tasks you can’t change are kept.}}'**
+  String overdueKeptNotAllowed(int count);
+
+  /// No description provided for @overdueDoneRescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task rescheduled} other{{count} tasks rescheduled}}'**
+  String overdueDoneRescheduled(int count);
+
+  /// No description provided for @overdueDoneUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task kept without a due date} other{{count} tasks kept without a due date}}'**
+  String overdueDoneUndated(int count);
+
+  /// No description provided for @overdueDoneDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task deleted} other{{count} tasks deleted}}'**
+  String overdueDoneDeleted(int count);
+
+  /// No description provided for @overdueDoneSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 skipped — changed meanwhile or not allowed} other{{count} skipped — changed meanwhile or not allowed}}'**
+  String overdueDoneSkipped(int count);
+
+  /// No description provided for @overdueDoneRemindersKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 fixed-time reminder kept as it was} other{{count} fixed-time reminders kept as they were}}'**
+  String overdueDoneRemindersKept(int count);
+
+  /// No description provided for @overdueDoneRemindersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but some reminders couldn’t be updated. They’ll be fixed when OrgFamily next opens.'**
+  String get overdueDoneRemindersFailed;
+
+  /// No description provided for @overdueNothingChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed — these tasks were already updated.'**
+  String get overdueNothingChanged;
+
+  /// No description provided for @taskEditNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the task\'s creator, the person it\'s assigned to or the Owner can change this task.'**
+  String get taskEditNotAllowed;
+
+  /// No description provided for @taskDeleteNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the task\'s creator or the Owner can delete this task.'**
+  String get taskDeleteNotAllowed;
+
+  /// No description provided for @removeMemberOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove {name} right now. Check the connection and try again.'**
+  String removeMemberOffline(String name);
+
+  /// No description provided for @familyReadOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a family member.'**
+  String get familyReadOnlyCopy;
+
+  /// No description provided for @familyRemovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the family'**
+  String get familyRemovedTitle;
+
+  /// No description provided for @familyRemovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s Owner removed your account. Your phone keeps a read-only copy of the family\'s data, and it no longer syncs. To join again, ask the Owner for a new invite.'**
+  String get familyRemovedBody;
+
+  /// No description provided for @syncRejectedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not accepted: {count}'**
+  String syncRejectedRow(int count);
+
+  /// No description provided for @syncRejectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s version was restored. What you entered is kept here.'**
+  String get syncRejectedHint;
+
+  /// No description provided for @syncRejectedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'A change wasn\'t accepted by the family. See Settings › Cloud sync.'**
+  String get syncRejectedSnack;
+
+  /// No description provided for @syncRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not accepted'**
+  String get syncRejectedTitle;
+
+  /// No description provided for @syncRejectedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s cloud refused these changes because this account isn\'t allowed to make them. Nothing was overwritten, and what you entered is saved below.'**
+  String get syncRejectedIntro;
+
+  /// No description provided for @syncRejectedRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s version is back on this phone.'**
+  String get syncRejectedRestored;
+
+  /// No description provided for @syncRejectedNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added to the family. It stays only on this phone.'**
+  String get syncRejectedNotAdded;
+
+  /// No description provided for @syncRejectedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'A change'**
+  String get syncRejectedItem;
+
+  /// No description provided for @syncRejectedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to review.'**
+  String get syncRejectedNone;
+
+  /// No description provided for @syncRejectedDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get syncRejectedDismiss;
+
+  /// No description provided for @syncRejectedSaveAsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as my own task'**
+  String get syncRejectedSaveAsTask;
+
+  /// No description provided for @syncRejectedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as your own new task.'**
+  String get syncRejectedSaved;
 }
 
 class _AppLocalizationsDelegate

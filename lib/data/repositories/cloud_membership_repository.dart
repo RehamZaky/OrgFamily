@@ -36,6 +36,16 @@ class CloudMembershipRepository {
     }
   }
 
+  /// The Owner removing a joined account [uid] from [familyId]: deletes
+  /// its `joinedUids/{uid}` grant, which ends its access to everything in
+  /// the family (firestore.rules lets only the Owner do this, and never for
+  /// their own account). Waits for the server, so the caller knows the
+  /// access is really gone before it removes the profile; throws if offline.
+  Future<void> revoke(String familyId, String uid) async {
+    final ref = _familyDoc(familyId).collection('joinedUids').doc(uid);
+    await ref.delete().timeout(const Duration(seconds: 15));
+  }
+
   /// The family [uid] currently belongs to, and its owner — how a member
   /// signing in on a new device finds their family without another invite.
   /// Starts from the `users/{uid}` record `SyncEngine` keeps while that

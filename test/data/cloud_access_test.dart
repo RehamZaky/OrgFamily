@@ -141,6 +141,46 @@ void main() {
     expect(familyId, 'fam-1');
   });
 
+  group('P0: a removed phone cannot sync again', () {
+    Future<void> removed() async {
+      await profiles.recordJoin(familyId: 'fam-1', uid: 'joiner');
+      await profiles.markRemoved();
+    }
+
+    test('after a restart, offline (Firestore cannot be asked): no sync', () async {
+      await removed();
+      membership.status = MembershipStatus.unknown;
+      final c = await containerFor('joiner');
+      expect(c.read(activeSyncFamilyIdProvider), isNull);
+      expect(c.read(familyReadOnlyProvider), isTrue);
+      expect(c.read(cloudAccessProvider), CloudAccess.notMember, reason: 'Settings offers Join family');
+    });
+
+    test('after a restart, online: Firestore still says no — no sync', () async {
+      await removed();
+      membership.status = MembershipStatus.notMember;
+      final c = await containerFor('joiner');
+      expect(c.read(cloudAccessProvider), CloudAccess.notMember);
+      expect(c.read(activeSyncFamilyIdProvider), isNull);
+    });
+
+    test('nothing queued while removed ever drains under that account', () async {
+      await removed();
+      membership.status = MembershipStatus.unknown;
+      final c = await containerFor('joiner');
+      expect(c.read(activeSyncProvider), isNull, reason: 'SyncEngine is never started');
+    });
+
+    test('joining again with a new invite (markJoined) lets it sync again', () async {
+      await removed();
+      await profiles.markJoined('joiner');
+      membership.status = MembershipStatus.member;
+      final c = await containerFor('joiner');
+      expect(c.read(familyReadOnlyProvider), isFalse);
+      expect(c.read(activeSyncFamilyIdProvider), 'fam-1');
+    });
+  });
+
   test('a revoked grant overrides the cached join and clears it', () async {
     await profiles.recordJoin(familyId: 'fam-1', uid: 'joiner');
     membership.status = MembershipStatus.notMember;
@@ -148,6 +188,33 @@ void main() {
     expect(access, CloudAccess.notMember);
     expect(familyId, isNull);
     expect((await profiles.watchProfile().first)!.joinedUid, isNull);
+  });
+
+  test('P0: a removed account keeps a read-only copy; one that never joined does not', () async {
+    await profiles.recordJoin(familyId: 'fam-1', uid: 'joiner');
+    membership.status = MembershipStatus.notMember;
+    final removed = await containerFor('joiner');
+    expect((await profiles.watchProfile().first)!.removedAt, isNotNull);
+    await settle();
+    expect(removed.read(familyReadOnlyProvider), isTrue);
+  });
+
+  test("P0: another account that never joined is refused but isn't 'removed'", () async {
+    await profiles.recordLink(uid: 'owner', isOwner: true);
+    membership.status = MembershipStatus.notMember;
+    final c = await containerFor('second-adult');
+    expect(c.read(cloudAccessProvider), CloudAccess.notMember);
+    expect(c.read(familyReadOnlyProvider), isFalse);
+  });
+
+  test('P0: joining again with a new invite ends the read-only copy', () async {
+    await profiles.recordJoin(familyId: 'fam-1', uid: 'joiner');
+    await profiles.markRemoved();
+    expect((await profiles.watchProfile().first)!.removedAt, isNotNull);
+    await profiles.markJoined('joiner');
+    final p = (await profiles.watchProfile().first)!;
+    expect(p.removedAt, isNull);
+    expect(p.joinedUid, 'joiner');
   });
 
   test('a denial while syncing re-checks membership and stops sync if revoked', () async {

@@ -2463,4 +2463,294 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get callNotAllowed =>
       'This reminder is from a family this account can\'t open';
+
+  @override
+  String get notificationPromptTitle => 'Turn on reminders?';
+
+  @override
+  String get notificationPromptBody =>
+      'You have tasks with reminders, but notifications are off for OrgFamily on this phone, so they won\'t ring.';
+
+  @override
+  String get notificationPromptOpenSettings => 'Open settings';
+
+  @override
+  String get notificationPromptNotNow => 'Not now';
+
+  @override
+  String get remindersMissedTitle => 'Missed reminders';
+
+  @override
+  String get remindersMissedHint =>
+      'These were due while this phone wasn\'t up to date. They won\'t ring now.';
+
+  @override
+  String remindersUnlinkedWarning(String names) {
+    return '$names isn\'t signed in on their own phone, so their task reminders won\'t ring anywhere. Ask them to join the family with an invite.';
+  }
+
+  @override
+  String get remindersPreciseOff =>
+      'Reminders may arrive up to an hour late. Turn on precise reminders so they ring on time.';
+
+  @override
+  String get remindersPreciseAction => 'Enable precise reminders';
+
+  @override
+  String get overdueShow => 'Show overdue tasks';
+
+  @override
+  String get overdueHide => 'Hide overdue tasks';
+
+  @override
+  String get overdueManage => 'Manage overdue tasks';
+
+  @override
+  String get overdueRescheduleAll => 'Reschedule all';
+
+  @override
+  String get overdueRemoveDueDates => 'Remove due dates';
+
+  @override
+  String get overdueDeleteAll => 'Delete all';
+
+  @override
+  String get overdueRescheduleTitle => 'Reschedule overdue tasks';
+
+  @override
+  String overdueRescheduleBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count overdue tasks to:',
+      one: 'Move 1 overdue task to:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueKeepEachTime => 'Keep each task’s time';
+
+  @override
+  String get overdueSetTime => 'Set a time';
+
+  @override
+  String overdueSwitchFixedReminders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tasks have fixed-time reminders that have passed. Remind at the new due time instead',
+      one:
+          '1 task has a fixed-time reminder that has passed. Remind at the new due time instead',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueFixedRemindersLocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tasks have fixed-time reminders that have passed. You can’t change them, so they won’t ring.',
+      one:
+          '1 task has a fixed-time reminder that has passed. You can’t change it, so it won’t ring.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueStillOverdue =>
+      'Some tasks would still be overdue then. Pick a later date or time.';
+
+  @override
+  String get overdueRescheduleAction => 'Reschedule';
+
+  @override
+  String get overdueRemoveDatesTitle => 'Remove due dates?';
+
+  @override
+  String overdueRemoveDatesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count overdue tasks stay in your task list without a due date. Their reminders are cancelled.',
+      one:
+          '1 overdue task stays in your task list without a due date. Its reminder is cancelled.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueRemoveDatesAction => 'Remove dates';
+
+  @override
+  String get overdueDeleteTitle => 'Delete overdue tasks?';
+
+  @override
+  String overdueDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count overdue tasks will be deleted for the whole family. This can’t be undone.',
+      one:
+          '1 overdue task will be deleted for the whole family. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count repeating tasks are kept — open them to change the series.',
+      one: '1 repeating task is kept — open it to change the series.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptNotAllowed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks you can’t change are kept.',
+      one: '1 task you can’t change is kept.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRescheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks rescheduled',
+      one: '1 task rescheduled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneUndated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks kept without a due date',
+      one: '1 task kept without a due date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks deleted',
+      one: '1 task deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skipped — changed meanwhile or not allowed',
+      one: '1 skipped — changed meanwhile or not allowed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRemindersKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fixed-time reminders kept as they were',
+      one: '1 fixed-time reminder kept as it was',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueDoneRemindersFailed =>
+      'Saved, but some reminders couldn’t be updated. They’ll be fixed when OrgFamily next opens.';
+
+  @override
+  String get overdueNothingChanged =>
+      'Nothing changed — these tasks were already updated.';
+
+  @override
+  String get taskEditNotAllowed =>
+      'Only the task\'s creator, the person it\'s assigned to or the Owner can change this task.';
+
+  @override
+  String get taskDeleteNotAllowed =>
+      'Only the task\'s creator or the Owner can delete this task.';
+
+  @override
+  String removeMemberOffline(String name) {
+    return 'Couldn\'t remove $name right now. Check the connection and try again.';
+  }
+
+  @override
+  String get familyReadOnlyCopy => 'No longer a family member.';
+
+  @override
+  String get familyRemovedTitle => 'Removed from the family';
+
+  @override
+  String get familyRemovedBody =>
+      'The family\'s Owner removed your account. Your phone keeps a read-only copy of the family\'s data, and it no longer syncs. To join again, ask the Owner for a new invite.';
+
+  @override
+  String syncRejectedRow(int count) {
+    return 'Changes not accepted: $count';
+  }
+
+  @override
+  String get syncRejectedHint =>
+      'The family\'s version was restored. What you entered is kept here.';
+
+  @override
+  String get syncRejectedSnack =>
+      'A change wasn\'t accepted by the family. See Settings › Cloud sync.';
+
+  @override
+  String get syncRejectedTitle => 'Changes not accepted';
+
+  @override
+  String get syncRejectedIntro =>
+      'The family\'s cloud refused these changes because this account isn\'t allowed to make them. Nothing was overwritten, and what you entered is saved below.';
+
+  @override
+  String get syncRejectedRestored =>
+      'The family\'s version is back on this phone.';
+
+  @override
+  String get syncRejectedNotAdded =>
+      'Not added to the family. It stays only on this phone.';
+
+  @override
+  String get syncRejectedItem => 'A change';
+
+  @override
+  String get syncRejectedNone => 'Nothing left to review.';
+
+  @override
+  String get syncRejectedDismiss => 'Dismiss';
+
+  @override
+  String get syncRejectedSaveAsTask => 'Save as my own task';
+
+  @override
+  String get syncRejectedSaved => 'Saved as your own new task.';
 }

@@ -30,12 +30,12 @@ class AppDrawer extends ConsumerWidget {
   static const drawerWidthFraction = 0.80;
   static const drawerMaxWidth = 304.0;
 
-  /// The drawer's "Switch profile" sheet — a soft, unprotected picker (see
-  /// actingMemberProvider's doc comment): anyone can tap back to Owner,
-  /// this just changes who the app treats as "you" for greetings and
-  /// permission checks while it's set.
+  /// The drawer's "Switch profile" sheet: changes who the app treats as
+  /// "you" for greetings and permission checks. Signed in, it offers only
+  /// your own profile and profiles with no account other than the Owner's
+  /// (see canActAs), so nobody can switch into another account's rights.
   Future<void> _pickProfile(BuildContext context, WidgetRef ref) async {
-    final members = ref.read(familyMembersProvider).valueOrNull ?? [];
+    final members = ref.read(switchableMembersProvider);
     if (members.isEmpty) return;
     final currentId = ref.read(actingMemberProvider)?.id;
     final l10n = AppLocalizations.of(context)!;

@@ -31,6 +31,7 @@ class TaskFormScreen extends ConsumerStatefulWidget {
     this.existing,
     this.initialTitle,
     this.initialDueDate,
+    this.initialDueTimeMinutes,
     this.initialPriority,
     this.initialAssigneeId,
     this.initialReminderType,
@@ -47,6 +48,10 @@ class TaskFormScreen extends ConsumerStatefulWidget {
   /// [existing] is set.
   final String? initialTitle;
   final DateTime? initialDueDate;
+
+  /// The due time, minutes after midnight (Smart add's "Edit details"
+  /// passes the time it understood). Ignored when [existing] is set.
+  final int? initialDueTimeMinutes;
   final TaskPriority? initialPriority;
   final String? initialAssigneeId;
   final TaskReminderType? initialReminderType;
@@ -135,7 +140,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     _dueDate = initialDue == null
         ? null
         : DateTime(initialDue.year, initialDue.month, initialDue.day);
-    _dueTimeMinutes = e?.dueTimeMinutes;
+    _dueTimeMinutes = e != null ? e.dueTimeMinutes : (_dueDate == null ? null : widget.initialDueTimeMinutes);
     _priority = e?.priority ?? widget.initialPriority ?? TaskPriority.normal;
     _category = e?.category ?? TaskCategory.other;
     _recurrence = e?.recurrence ?? TaskRecurrence.none;
@@ -373,6 +378,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       final requiredAction =
           taskUpdateAction(widget.existing!, updated, actingMemberId);
       if (!checkPermission(context, ref, requiredAction)) return;
+      if (!checkTaskEdit(context, ref, widget.existing!)) return;
       await repo.updateTask(
         updated,
         actingRole: actingRole,
@@ -388,6 +394,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final members = ref.watch(familyMembersProvider).valueOrNull ?? [];
     final assignee = members.where((m) => m.id == _assigneeId).firstOrNull;
     final isEditing = widget.existing != null;
+    // Someone who may not change this task can still open and read it.
+    final locked = isEditing && !taskEditAllowed(ref, widget.existing!);
 
     return Scaffold(
       appBar: AppBar(
@@ -403,6 +411,19 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
+          if (locked) ...[
+            Row(
+              children: [
+                Icon(Icons.lock_outline, size: 18, color: context.colors.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.taskEditNotAllowed,
+                      style: TextStyle(color: context.colors.textSecondary)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(l10n.taskFormQuestion,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 8),

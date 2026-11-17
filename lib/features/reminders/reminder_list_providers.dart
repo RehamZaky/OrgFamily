@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/local/database.dart';
 import '../../data/providers.dart';
 import '../../data/repositories/family_settings_repository.dart';
 import '../calendar/providers/event_providers.dart';
+import '../family/providers/family_providers.dart';
 import '../family/providers/responsibility_providers.dart';
 import '../settings/providers/reminder_providers.dart';
 import '../tasks/providers/task_providers.dart';
@@ -22,6 +24,8 @@ final phoneReminderInputsProvider = Provider.autoDispose<AsyncValue<PhoneReminde
       ? const AsyncData(<Responsibility>[])
       : ref.watch(responsibilitiesForMemberProvider(owner.id));
   final schedule = ref.watch(familyScheduleProvider);
+  final person = ref.watch(taskReminderPersonProvider);
+  final members = ref.watch(familyMembersProvider).valueOrNull ?? const <FamilyMember>[];
   for (final AsyncValue<Object?> v in [tasks, events, eventMembers, chores, schedule]) {
     if (v case AsyncError(:final error, :final stackTrace)) return AsyncError(error, stackTrace);
   }
@@ -37,6 +41,8 @@ final phoneReminderInputsProvider = Provider.autoDispose<AsyncValue<PhoneReminde
     dailyAtMinutes: prefs.dailyAtMinutes,
     ownerResponsibilities: chores.requireValue,
     schoolDays: (schedule.valueOrNull ?? FamilySchedule.defaults).schoolWeekdays,
+    person: person,
+    members: {for (final m in members) m.id: m},
   ));
 });
 
@@ -44,4 +50,12 @@ final phoneReminderInputsProvider = Provider.autoDispose<AsyncValue<PhoneReminde
 /// again when My reminders opens, returns to the foreground, or asks.
 final notificationPermissionProvider = FutureProvider.autoDispose<bool?>((ref) {
   return ref.watch(notificationServiceProvider).notificationsEnabled();
+});
+
+/// Whether this phone lets reminders ring on time (precise alarms); null
+/// off Android, where there's nothing to switch on. Read again when My
+/// reminders opens or returns to the foreground. Only reads — never asks.
+final exactAlarmCapabilityProvider = FutureProvider.autoDispose<bool?>((ref) async {
+  if (defaultTargetPlatform != TargetPlatform.android) return null;
+  return ref.watch(notificationServiceProvider).canScheduleExactAlarms();
 });

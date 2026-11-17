@@ -28,8 +28,11 @@ void main() async {
   container.read(activeMemberIdProvider.notifier).state = pick.memberId;
   container.read(activeMemberPickUidProvider.notifier).state = pick.uid;
   await container.read(notificationServiceProvider).init();
+  // Precise reminders: read before anything is scheduled this run.
+  await container.read(notificationServiceProvider).refreshExactAlarmCapability();
+  // Task reminders are reconciled by RootScaffold on every start, once
+  // this phone's person is known (family assigned reminders).
   if (await hasRebootedSinceLastCheck()) {
-    await container.read(taskRepositoryProvider).resyncReminders();
     await container.read(eventRepositoryProvider).resyncReminders();
   }
   await container.read(shoppingRepositoryProvider).seedDefaultCategoriesIfEmpty();

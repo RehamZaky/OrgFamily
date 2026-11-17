@@ -137,6 +137,45 @@ void main() {
     expect(c.read(activeRoleProvider), FamilyRole.owner);
   });
 
+  group("P0: switching profile never borrows another account's rights", () {
+    final unlinkedAdult = _member('reem', FamilyRole.adult);
+    final unlinkedOwner = _member('old-owner', FamilyRole.owner);
+    final all = [_kareem, _mariam, _omar, unlinkedAdult, unlinkedOwner];
+
+    test("Mariam's saved pick of the Owner is ignored: she stays Mariam, an Adult", () async {
+      final c = await resolve(signedIn: _mariamUid, pickId: 'kareem', pickUid: _mariamUid);
+      expect(actingId(c), 'mariam');
+      expect(c.read(activeRoleProvider), FamilyRole.adult);
+    });
+
+    test("nobody acts as another account's profile, not even the Owner", () async {
+      final c = await resolve(signedIn: _kareemUid, pickId: 'mariam', pickUid: _kareemUid);
+      expect(actingId(c), 'kareem');
+    });
+
+    test('children and adults without an account can still be picked (shared phone)', () async {
+      expect(actingId(await resolve(signedIn: _mariamUid, pickId: 'omar', pickUid: _mariamUid)), 'omar');
+      expect(
+        actingId(await resolve(signedIn: _mariamUid, members: all, pickId: 'reem', pickUid: _mariamUid)),
+        'reem',
+      );
+    });
+
+    test('an Owner profile without an account cannot be picked', () async {
+      final c = await resolve(signedIn: _mariamUid, members: all, pickId: 'old-owner', pickUid: _mariamUid);
+      expect(actingId(c), 'mariam');
+    });
+
+    test('the Switch profile list: own profile plus no-account non-Owner profiles', () async {
+      final mariam = await resolve(signedIn: _mariamUid, members: all);
+      expect(mariam.read(switchableMembersProvider).map((m) => m.id), ['mariam', 'omar', 'reem']);
+      final kareem = await resolve(signedIn: _kareemUid, members: all);
+      expect(kareem.read(switchableMembersProvider).map((m) => m.id), ['kareem', 'omar', 'reem']);
+      final signedOut = await resolve(members: all);
+      expect(signedOut.read(switchableMembersProvider).length, all.length, reason: 'local-only family');
+    });
+  });
+
   testWidgets('setActiveMember records the account it was picked under, and it persists',
       (tester) async {
     SharedPreferences.setMockInitialValues({});

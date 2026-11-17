@@ -20,6 +20,7 @@ import 'reminder_picker_sheet.dart';
 import '../../settings/providers/reminder_providers.dart';
 import '../../calendar/screens/event_form_screen.dart';
 import '../../../data/local/tables/events_table.dart';
+import '../../smart_tasks/domain/smart_task_form.dart';
 import '../../smart_tasks/parser/parse_context.dart';
 import '../../smart_tasks/parser/smart_task_draft.dart';
 import '../../smart_tasks/parser/smart_task_parser.dart';
@@ -323,14 +324,21 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
         );
       case SmartPreviewEditDetails(:final form):
         final date = form.effectiveDate(ctx);
+        // The time and reminder understood in Smart add carry over too.
+        final reminder = smartReminderForEditor(form, date: DateTime(date.year, date.month, date.day));
         Navigator.of(context).pop();
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => TaskFormScreen(
               initialTitle: form.title.trim().isEmpty ? text : form.title.trim(),
               initialDueDate: DateTime(date.year, date.month, date.day),
+              initialDueTimeMinutes: form.timeMinutes,
               initialPriority: form.priority,
               initialAssigneeId: form.assigneeId,
+              initialReminderType: reminder?.type,
+              initialReminderOffsetMinutes: reminder?.offsetMinutes,
+              initialReminderAt: reminder?.at,
+              initialReminderIsDefault: reminder == null,
               initialNotes: form.callNotes(label: AppLocalizations.of(context)!.callTaskLineLabel),
             ),
           ),

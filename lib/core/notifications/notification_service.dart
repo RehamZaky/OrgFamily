@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
@@ -55,6 +56,58 @@ class NotificationService {
   /// The Call action's label, in the interface language — set by the app
   /// shell; used for reminders scheduled from then on.
   String callActionLabel = 'Call';
+
+  bool _exactAlarms = false;
+
+  /// Whether reminders are being scheduled as precise (exact) alarms — the
+  /// last value read by [refreshExactAlarmCapability].
+  bool get exactAlarmsAllowed => _exactAlarms;
+
+  /// Set by the app shell: called when Android refused a precise alarm
+  /// (access was turned off while the app thought it was on), so every
+  /// reminder can be rebuilt in the inexact mode and the change remembered.
+  void Function()? onExactAlarmsLost;
+
+  /// The schedule mode for [exact] capability: on time when the phone
+  /// allows it, otherwise Android's inexact delivery (may be late).
+  @visibleForTesting
+  static AndroidScheduleMode scheduleModeFor({required bool exact}) =>
+      exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle;
+
+  /// Whether this phone lets the app set precise alarms right now (Android
+  /// 12+: the user-granted "Alarms & reminders" access). False elsewhere.
+  Future<bool> canScheduleExactAlarms() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      await init();
+      return await _plugin
+              .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+              ?.canScheduleExactNotifications() ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Re-reads [canScheduleExactAlarms]; true when it changed.
+  Future<bool> refreshExactAlarmCapability() async {
+    final now = await canScheduleExactAlarms();
+    final changed = now != _exactAlarms;
+    _exactAlarms = now;
+    return changed;
+  }
+
+  /// Opens this phone's own screen for granting precise alarms to the app
+  /// (the path differs by manufacturer). Only ever from a person's tap.
+  Future<void> requestExactAlarmPermission() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await init();
+      await _plugin
+          .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+          ?.requestExactAlarmsPermission();
+    } catch (_) {}
+  }
 
   Future<void> init() async {
     // Local timezone is re-resolved on every init() call (not just the
@@ -212,33 +265,90 @@ class NotificationService {
     required DateTime at,
     required String payload,
     String? callLabel,
+    bool askPermission = true,
   }) async {
     if (!at.isAfter(DateTime.now())) return;
     try {
       await init();
-      await _ensurePermission();
-      await _plugin.zonedSchedule(
+      // Never from a background path (a synced change): only a person's own
+      // action may bring up the permission dialog.
+      if (askPermission) await _ensurePermission();
+      await _zonedSchedule(
+        exact: _exactAlarms,
         id: id,
         title: title,
         body: body,
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        at: at,
         payload: payload,
-        notificationDetails: NotificationDetails(
-          android: androidDetails(callLabel: callLabel),
-          iOS: const DarwinNotificationDetails(),
-          macOS: const DarwinNotificationDetails(),
-          linux: const LinuxNotificationDetails(),
-          windows: const WindowsNotificationDetails(),
-        ),
+        callLabel: callLabel,
       );
-    } catch (_) {
+    } catch (e) {
+      // Logged by kind only — never the title, body or ids.
+      debugPrint('Reminder not scheduled: ${e is PlatformException ? e.code : e.runtimeType}');
       // Best-effort, like the timezone resolution above: the task/event
       // itself is already saved by the time this runs (see
       // TaskRepository/EventRepository — the DB write happens first), so a
       // plugin/permission hiccup here must not surface as a save failure
       // and leave the caller's form stuck open re-throwing on every retry.
     }
+  }
+
+  /// The error the plugin raises when Android refuses a precise alarm
+  /// because "Alarms & reminders" access is off
+  /// (`FlutterLocalNotificationsPlugin.EXACT_ALARMS_PERMISSION_ERROR_CODE`).
+  /// Only this error switches reminders to inexact; any other error is a
+  /// different problem and is not hidden behind the fallback.
+  @visibleForTesting
+  static bool isExactAlarmPermissionError(Object error) =>
+      error is PlatformException && error.code == 'exact_alarms_not_permitted';
+
+  /// Schedules with the precise mode when allowed. If Android refuses the
+  /// precise alarm because access was turned off, this reminder is set
+  /// inexact, the capability is recorded as off, and [onExactAlarmsLost]
+  /// lets the app rebuild the other reminders in the inexact mode.
+  Future<void> _zonedSchedule({
+    required bool exact,
+    required int id,
+    required String title,
+    required String body,
+    required DateTime at,
+    required String payload,
+    String? callLabel,
+  }) async {
+    try {
+      await _zonedScheduleWith(scheduleModeFor(exact: exact), id, title, body, at, payload, callLabel);
+    } catch (e) {
+      if (!exact || !isExactAlarmPermissionError(e)) rethrow;
+      _exactAlarms = false;
+      await _zonedScheduleWith(scheduleModeFor(exact: false), id, title, body, at, payload, callLabel);
+      onExactAlarmsLost?.call();
+    }
+  }
+
+  Future<void> _zonedScheduleWith(
+    AndroidScheduleMode mode,
+    int id,
+    String title,
+    String body,
+    DateTime at,
+    String payload,
+    String? callLabel,
+  ) async {
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      scheduledDate: tz.TZDateTime.from(at, tz.local),
+      androidScheduleMode: mode,
+      payload: payload,
+      notificationDetails: NotificationDetails(
+        android: androidDetails(callLabel: callLabel),
+        iOS: const DarwinNotificationDetails(),
+        macOS: const DarwinNotificationDetails(),
+        linux: const LinuxNotificationDetails(),
+        windows: const WindowsNotificationDetails(),
+      ),
+    );
   }
 
   Future<void> _cancel(int id) async {
@@ -255,13 +365,15 @@ class NotificationService {
   }
 
   /// [callAction]: the task is a call task, so the reminder gets a Call
-  /// button (Smart Tasks Phase 2).
+  /// button (Smart Tasks Phase 2). [askPermission] false: never show the
+  /// permission dialog (changes arriving by sync).
   Future<void> scheduleTaskReminder({
     required String taskId,
     required String title,
     required String body,
     required DateTime dueDate,
     bool callAction = false,
+    bool askPermission = true,
   }) {
     return _schedule(
       id: _taskNotificationId(taskId),
@@ -270,7 +382,36 @@ class NotificationService {
       at: dueDate,
       payload: 'task:$taskId',
       callLabel: callAction ? callActionLabel : null,
+      askPermission: askPermission,
     );
+  }
+
+  /// Task ids that have a reminder scheduled on this phone right now (read
+  /// from the plugin, so it includes reminders left by an earlier account
+  /// or app version). Empty if they can't be read.
+  Future<Set<String>> pendingTaskReminderIds() async {
+    try {
+      await init();
+      final pending = await _plugin.pendingNotificationRequests();
+      return {
+        for (final p in pending)
+          if (p.payload != null && p.payload!.startsWith('task:')) p.payload!.substring(5),
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  static const _settingsChannel = MethodChannel('org_family/notification_settings');
+
+  /// Opens this app's notification settings (Android). False if it couldn't.
+  Future<bool> openNotificationSettings() async {
+    if (defaultTargetPlatform != TargetPlatform.android) return false;
+    try {
+      return await _settingsChannel.invokeMethod<bool>('open') ?? false;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> cancelTaskReminder(String taskId) =>

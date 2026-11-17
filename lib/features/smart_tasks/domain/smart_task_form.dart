@@ -329,3 +329,27 @@ class SmartTaskForm {
     );
   }
 }
+
+/// The reminder chosen in a Smart Task confirmation, for the full task
+/// form ("Edit details"); null = the phone's default setting (applied by
+/// the form against the due time). A choice that isn't complete yet (an
+/// "at" time still to be picked) also falls back to the default.
+({TaskReminderType type, int? offsetMinutes, DateTime? at})? smartReminderForEditor(
+  SmartTaskForm form, {
+  required DateTime date,
+}) {
+  switch (form.reminderMode) {
+    case ReminderMode.asDefault:
+      return null;
+    case ReminderMode.none:
+      return (type: TaskReminderType.none, offsetMinutes: null, at: null);
+    case ReminderMode.before:
+      final before = form.reminderBefore;
+      return before == null ? null : (type: TaskReminderType.offset, offsetMinutes: before, at: null);
+    case ReminderMode.at:
+      final at = form.reminderAt;
+      return at == null
+          ? null
+          : (type: TaskReminderType.custom, offsetMinutes: null, at: DateTime(date.year, date.month, date.day, at ~/ 60, at % 60));
+  }
+}

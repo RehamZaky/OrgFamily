@@ -151,7 +151,10 @@ class FamilyRepository {
     final now = DateTime.now();
     return _db.transaction(() async {
       await (_db.update(_db.familyMembers)..where((m) => m.id.equals(id)))
-          .write(FamilyMembersCompanion(deletedAt: Value(now), updatedAt: Value(now)));
+          // Unlinked too, so a removed account's profile can never be
+          // reclaimed by it (the rules let the Owner clear a link).
+          .write(FamilyMembersCompanion(
+              deletedAt: Value(now), linkedUid: const Value(null), updatedAt: Value(now)));
       await _sync.enqueueUpsert(db: _db, type: SyncEntityType.familyMember, entityId: id);
     });
   }

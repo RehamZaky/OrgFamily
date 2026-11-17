@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/task_due_label.dart';
 import '../../../core/theme/app_color_scheme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/date_format_x.dart';
@@ -234,7 +235,7 @@ class _TaskDetailScreenState extends ConsumerState<TaskDetailScreen> {
                   label: l10n.labelDueDate,
                   valueText: task.dueDate == null
                       ? l10n.notSet
-                      : task.dueDate!.relativeDayAndTime,
+                      : taskDueLabel(task)!,
                 ),
                 const Divider(height: 1),
                 _DetailRow(

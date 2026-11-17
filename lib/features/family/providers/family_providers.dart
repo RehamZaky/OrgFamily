@@ -179,13 +179,34 @@ final actingMemberProvider = Provider<FamilyMember?>((ref) {
   final uid = auth.isLoading ? pickUid : auth.valueOrNull?.uid;
   if (pickId != null && pickUid == uid) {
     final picked = members.where((m) => m.id == pickId).firstOrNull;
-    if (picked != null) return picked;
+    if (picked != null && canActAs(picked, uid)) return picked;
   }
   if (uid != null) return members.where((m) => m.linkedUid == uid).firstOrNull;
   return members.firstWhere(
     (m) => m.role == FamilyRole.owner,
     orElse: () => members.first,
   );
+});
+
+/// Whether the account [uid] may act as [member] ("Switch profile").
+/// Signed out (a local-only family): anyone, as before accounts existed.
+/// Signed in: your own profile, or one with no account that isn't the
+/// Owner's — a child, or an adult who hasn't joined yet. Never another
+/// account's profile and never the Owner's: that's how an adult used to
+/// gain the Owner's rights in the app (P0 audit finding 2). The server
+/// never trusts the picked profile either; it checks the account.
+bool canActAs(FamilyMember member, String? uid) {
+  if (uid == null) return true;
+  if (member.linkedUid == uid) return true;
+  return member.linkedUid == null && member.role != FamilyRole.owner;
+}
+
+/// The profiles the drawer's "Switch profile" offers — see [canActAs].
+final switchableMembersProvider = Provider<List<FamilyMember>>((ref) {
+  final members = ref.watch(familyMembersProvider).valueOrNull ?? [];
+  final auth = ref.watch(authStateProvider);
+  final uid = auth.isLoading ? ref.watch(activeMemberPickUidProvider) : auth.valueOrNull?.uid;
+  return members.where((m) => canActAs(m, uid)).toList();
 });
 
 /// [actingMemberProvider]'s id — what every "who did this" field records.

@@ -1,18 +1,15 @@
 {
   "@@locale": "ar",
-
   "appTitle": "OrgFamily",
   "navHome": "الرئيسية",
   "navTasks": "المهام",
   "navCalendar": "التقويم",
   "navLists": "القوائم",
   "navFamily": "العائلة",
-
   "drawerProfile": "الملف الشخصي",
   "drawerSwitchProfile": "تبديل الملف الشخصي",
   "drawerSettings": "الإعدادات",
   "drawerAbout": "حول التطبيق",
-
   "ourFamily": "عائلتنا",
   "ourFamilyTagline": "معًا ننظم، نخطط، وننمو 💜",
   "familySummaryMembers": "الأفراد",
@@ -28,25 +25,21 @@
   "removeMemberBody": "سيتم إزالة {name} من عائلتك.",
   "remove": "إزالة",
   "you": "أنت",
-
   "greetingMorning": "صباح الخير",
   "greetingAfternoon": " نهارك جميل",
   "greetingEvening": "مساء الخير",
   "greetingWithName": "{greeting}، {name} 👋",
   "greetingFallbackName": "صديقي",
-
   "statTasksToday": "مهام اليوم",
   "statEvent": "حدث",
   "statEvents": "أحداث",
   "statList": "قائمة",
   "statLists": "قوائم",
-
   "sectionTodaysPriorities": "اليوم",
   "sectionUpcomingEvents": "القادمة",
   "sectionFamilyActivity": "نشاط العائلة",
   "sectionShopping": "التسوق",
   "viewAll": "عرض الكل",
-
   "emptyNothingDueToday": "لا شيء مستحق اليوم 🎉",
   "emptyNoTasksYet": "لا توجد مهام بعد",
   "emptyNoTasksHint": "جرّب: شراء البقالة، دفع فاتورة الكهرباء، تنظيف المطبخ",
@@ -73,7 +66,6 @@
   "notificationOverdueFollowupTitle": "لا يزال يحتاج انتباهك",
   "notificationOverdueFollowupBody": "{title} متأخرة عن موعدها",
   "itemsCount": "{count, plural, zero{لا عناصر} one{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
-
   "activityCompleted": "تم إكمال مهمة بواسطة {actor}",
   "activityAdded": "تمت الإضافة إلى {list} بواسطة {actor}",
   "activitySomeone": "شخص ما",
@@ -109,7 +101,6 @@
   "activityFilterMembers": "الأعضاء",
   "activityFilterByMember": "عرض نشاط",
   "activityFilterByType": "نوع النشاط",
-
   "today": "اليوم",
   "tomorrow": "غدًا",
   "later": "لاحقًا",
@@ -118,7 +109,6 @@
   "minutesAgo": "{count, plural, one{منذ دقيقة} two{منذ دقيقتين} few{منذ {count} دقائق} many{منذ {count} دقيقة} other{منذ {count} دقيقة}}",
   "hoursAgo": "{count, plural, one{منذ ساعة} two{منذ ساعتين} few{منذ {count} ساعات} many{منذ {count} ساعة} other{منذ {count} ساعة}}",
   "daysAgo": "{count, plural, one{منذ يوم} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
-
   "onboardingSkip": "تخطي",
   "onboardingNext": "التالي",
   "onboardingAddYourself": "أضف نفسك",
@@ -149,7 +139,6 @@
   "onboardingChecklistHappierFamily": "عائلة أكثر سعادة",
   "onboardingPage5Title": "لنُعِدّ عائلتك",
   "onboardingPage5Body": "أضف نفسك أولًا — يمكنك إضافة بقية أفراد العائلة بعد ذلك مباشرة.",
-
   "settingsTitle": "الإعدادات",
   "settingsAppearance": "المظهر",
   "settingsThemeLight": "فاتح",
@@ -212,7 +201,6 @@
   "accountInviteHint": "شارك رمزًا ليتمكن شخص بالغ آخر من الانضمام",
   "accountJoinRow": "الانضمام برمز دعوة",
   "accountJoinHint": "هذا الحساب ليس ضمن سحابة هذه العائلة بعد",
-
   "settingsMoneyGuide": "دليل الدخل والحسابات",
   "settingsMoneyGuideHint": "ماذا تعني مصدر الدخل، الحساب، والتحويل",
   "moneyGuideTitle": "دليل الدخل والحسابات",
@@ -227,7 +215,6 @@
   "moneyGuideExample1": "٢٥٬٠٠٠ ج.م راتب ← استلم في البنك",
   "moneyGuideExample2": "٢٬٠٠٠ ج.م عمل حر ← استلم نقدًا",
   "moneyGuideExample3": "نقدًا ← البنك (تحويل): الرصيد الإجمالي لا يتغير",
-
   "aboutTitle": "حول التطبيق",
   "aboutAppName": "OrgFamily",
   "aboutVersion": "الإصدار 1.0.0 · النسخة التجريبية الأولى",
@@ -235,12 +222,10 @@
   "aboutBuiltWith": "بُني باستخدام",
   "aboutTechStack": "Flutter وRiverpod وDrift (قاعدة بيانات SQLite محلية).",
   "aboutLocalNote": "تُحفظ بيانات عائلتك على هذا الهاتف وتعمل دون اتصال. اربط حسابًا لتبقى محدّثة على أجهزة جميع أفراد العائلة.",
-
   "taskPriorityLow": "منخفضة",
   "taskPriorityNormal": "عادية",
   "taskPriorityHigh": "مرتفعة",
   "taskPriorityUrgent": "عاجلة",
-
   "taskCategoryHome": "المنزل",
   "taskCategoryShopping": "التسوق",
   "taskCategoryFinance": "المالية",
@@ -253,12 +238,10 @@
   "taskCategoryErrands": "المشاوير",
   "taskCategoryWork": "العمل",
   "taskCategoryOther": "أخرى",
-
   "taskRecurrenceNone": "لا يتكرر",
   "taskRecurrenceDaily": "يوميًا",
   "taskRecurrenceWeekly": "أسبوعيًا",
   "taskRecurrenceMonthly": "شهريًا",
-
   "eventCategoryBirthday": "عيد ميلاد",
   "eventCategorySchool": "المدرسة",
   "eventCategoryAppointment": "موعد",
@@ -267,7 +250,6 @@
   "eventCategoryHome": "المنزل",
   "eventCategoryFamily": "العائلة",
   "eventCategoryOther": "أخرى",
-
   "labelTitle": "العنوان",
   "labelCategory": "الفئة",
   "labelPriority": "الأولوية",
@@ -292,18 +274,15 @@
   "filter": "تصفية",
   "search": "بحث",
   "closeSearch": "إغلاق البحث",
-
   "addItemScreenTitle": "إضافة عنصر",
   "addItemNameLabel": "اسم العنصر",
   "addItemNameHint": "أدخل اسم العنصر",
   "addItemAddToListLabel": "الإضافة إلى قائمة",
   "addItemNewListValue": "قائمة \"تسوق\" جديدة",
   "addItemButtonLabel": "إضافة العنصر",
-
   "taskDetailsScreenTitle": "تفاصيل المهمة",
   "taskDetailsNotesHint": "اكتب ملاحظة أو وصفًا أطول…",
   "taskDetailsNotesSaved": "تم حفظ الملاحظات",
-
   "eventFormNewTitle": "حدث جديد",
   "eventFormEditTitle": "تعديل الحدث",
   "eventFormSubtitleNew": "أضف تفاصيل حدثك",
@@ -321,7 +300,6 @@
   "eventFormSaveChangesButton": "حفظ التغييرات",
   "eventFormDeleteTitle": "حذف الحدث؟",
   "eventFormDeleteBody": "سيتم إزالة \"{title}\".",
-
   "listsSearchHint": "ابحث في القوائم…",
   "newList": "قائمة جديدة",
   "noListsMatch": "لا توجد قوائم مطابقة لبحثك",
@@ -329,11 +307,9 @@
   "itemsCompleted": "{done} من {total} مكتمل",
   "tasksSearchHint": "ابحث في المهام…",
   "noTasksMatch": "لا توجد مهام مطابقة",
-
   "calendarSearchHint": "ابحث في الأحداث…",
   "noEventsMatch": "لا توجد أحداث مطابقة",
   "noEventsThisDay": "لا توجد أحداث في هذا اليوم",
-
   "taskFormNewTitle": "مهمة جديدة",
   "taskFormEditTitle": "تعديل المهمة",
   "taskFormQuestion": "ما الذي يجب القيام به؟",
@@ -360,10 +336,8 @@
   "reminderSummary": "تذكير: {value}",
   "taskFormCreateButton": "إنشاء المهمة",
   "saveChanges": "حفظ التغييرات",
-
   "completed": "مكتملة",
   "tasksEmptyHint": "اضغط + لإضافة شيء تحتاجه العائلة.",
-
   "sectionNotes": "الملاحظات",
   "notesSortByDate": "الترتيب حسب التاريخ",
   "notesSortByColor": "الترتيب حسب اللون",
@@ -374,7 +348,6 @@
   "quickAddEvent": "حدث",
   "quickAddShopping": "تسوق",
   "quickAddNote": "ملاحظة",
-
   "quickAddTaskMoreOptions": "خيارات إضافية",
   "quickAddTaskMoreShort": "المزيد",
   "quickAddTaskAdd": "إضافة مهمة",
@@ -382,10 +355,8 @@
   "quickAddTaskVoiceUnavailable": "الإدخال الصوتي غير متاح على هذا الجهاز",
   "quickAddTaskDateShort": "التاريخ",
   "quickAddTaskAssignShort": "إسناد",
-
   "navBudget": "الأموال",
   "quickAddTransaction": "معاملة",
-
   "moneyOverviewTitle": "مالية العائلة",
   "moneyOverviewTagline": "معًا نحو غد أفضل",
   "totalBalance": "الرصيد الإجمالي",
@@ -416,19 +387,19 @@
   "@goalsSavedSummary": {
     "placeholders": {
       "amount": {},
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "spendingByCategory": "الإنفاق حسب الفئة",
   "thisMonth": "هذا الشهر",
   "recentTransactions": "أحدث المعاملات",
-
   "transactionsTitle": "المعاملات",
   "transactionsSearchHint": "ابحث عن معاملة...",
   "transactionFilterAll": "الكل",
   "noTransactionsYet": "لا توجد معاملات بعد",
   "transactionsEmptyHint": "اضغط + واختر \"معاملة\" لإضافة واحدة.",
-
   "budgetTitle": "الميزانية الشهرية",
   "budgetUsedPercent": "{percent}%",
   "@budgetUsedPercent": {
@@ -457,7 +428,6 @@
       "amount": {}
     }
   },
-
   "addTransaction": "إضافة معاملة",
   "editTransaction": "تعديل المعاملة",
   "transactionAmount": "المبلغ",
@@ -471,14 +441,11 @@
   "transactionToAccountLabel": "إلى",
   "transactionDateLabel": "التاريخ",
   "transactionNoteLabel": "ملاحظة (اختياري)",
-
   "warningApproachingLimit": "اقتراب من الحد",
   "warningOverBudget": "تجاوز الميزانية",
-
   "transactionTypeExpense": "مصروف",
   "transactionTypeIncome": "دخل",
   "transactionTypeTransfer": "تحويل",
-
   "transactionCategoryGroceries": "بقالة",
   "transactionCategoryTransport": "مواصلات",
   "transactionCategoryBills": "فواتير",
@@ -487,7 +454,6 @@
   "transactionCategoryEducation": "تعليم",
   "transactionCategoryFoodDrinks": "طعام ومشروبات",
   "transactionCategoryOther": "أخرى",
-
   "incomeSourceSalary": "راتب",
   "incomeSourceFreelance": "عمل حر",
   "incomeSourceBusiness": "عمل تجاري",
@@ -495,12 +461,10 @@
   "incomeSourceGift": "هدية",
   "incomeSourceRefund": "استرداد",
   "incomeSourceOther": "أخرى",
-
   "accountCash": "نقدًا",
   "accountBank": "البنك",
   "accountWallet": "محفظة",
   "accountOther": "أخرى",
-
   "goalsTitle": "أهداف الادخار",
   "goalsBanner": "الأحلام الكبيرة تبدأ بخطوات صغيرة",
   "goalsBannerSubtitle": "ادخر اليوم من أجل غدٍ أفضل 💜",
@@ -532,7 +496,6 @@
   "contributeAmount": "المبلغ المراد إضافته",
   "noGoalsYet": "لا توجد أهداف ادخار بعد",
   "goalsEmptyHint": "اضغط + لبدء هدف جديد.",
-
   "savingsGoalIconVacation": "إجازة",
   "savingsGoalIconGadget": "جهاز إلكتروني",
   "savingsGoalIconEmergency": "صندوق الطوارئ",
@@ -541,7 +504,6 @@
   "savingsGoalIconCar": "سيارة",
   "savingsGoalIconGift": "هدية",
   "savingsGoalIconOther": "أخرى",
-
   "reportsTitle": "التقارير",
   "reportsSpendingTab": "الإنفاق",
   "reportsIncomeTab": "الدخل",
@@ -562,7 +524,6 @@
     }
   },
   "insightNoChange": "تقريبًا نفس الشهر الماضي.",
-
   "inviteTitle": "دعوة فرد من العائلة",
   "inviteSubtitle": "أضف شخصًا إلى مساحة عائلتك",
   "inviteYourCode": "رمز الدعوة الخاص بك",
@@ -812,5 +773,60 @@
   "callTaskSwitch": "مهمة اتصال",
   "callTaskSwitchHint": "يظهر زر اتصال هنا وفي التذكير",
   "callTaskGone": "المهمة دي مش موجودة",
-  "callNotAllowed": "التذكير ده من عيلة الحساب ده مش مسموحله يفتحها"
+  "callNotAllowed": "التذكير ده من عيلة الحساب ده مش مسموحله يفتحها",
+  "notificationPromptTitle": "تشغيل التذكيرات؟",
+  "notificationPromptBody": "عندك مهام ليها تذكيرات، بس إشعارات OrgFamily مقفولة على الموبايل ده، فمش هتوصلك.",
+  "notificationPromptOpenSettings": "افتح الإعدادات",
+  "notificationPromptNotNow": "مش دلوقتي",
+  "remindersMissedTitle": "تذكيرات فاتت",
+  "remindersMissedHint": "دي كان ميعادها والموبايل ده مكانش متحدّث. مش هترن دلوقتي.",
+  "remindersUnlinkedWarning": "{names} مش داخل بحسابه على موبايله، فتذكيرات مهامه مش هترن عند حد. اطلب منه ينضم للعيلة بدعوة.",
+  "remindersPreciseOff": "التذكيرات ممكن توصل متأخرة لحد ساعة. شغّل التذكيرات الدقيقة علشان ترن في ميعادها.",
+  "remindersPreciseAction": "تشغيل التذكيرات الدقيقة",
+  "overdueShow": "اعرض المهام المتأخرة",
+  "overdueHide": "اخفِ المهام المتأخرة",
+  "overdueManage": "إدارة المهام المتأخرة",
+  "overdueRescheduleAll": "إعادة جدولة الكل",
+  "overdueRemoveDueDates": "إزالة المواعيد",
+  "overdueDeleteAll": "حذف الكل",
+  "overdueRescheduleTitle": "إعادة جدولة المهام المتأخرة",
+  "overdueRescheduleBody": "{count, plural, one{انقل مهمة متأخرة واحدة إلى:} two{انقل مهمتين متأخرتين إلى:} few{انقل {count} مهام متأخرة إلى:} many{انقل {count} مهمة متأخرة إلى:} other{انقل {count} مهمة متأخرة إلى:}}",
+  "overdueKeepEachTime": "احتفظ بوقت كل مهمة",
+  "overdueSetTime": "حدد وقت",
+  "overdueSwitchFixedReminders": "{count, plural, one{مهمة واحدة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد} two{مهمتين ليهم تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد} few{{count} مهام ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد} many{{count} مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد} other{{count} مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد}}",
+  "overdueFixedRemindersLocked": "{count, plural, one{مهمة واحدة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.} two{مهمتين ليهم تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.} few{{count} مهام ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.} many{{count} مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.} other{{count} مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.}}",
+  "overdueStillOverdue": "في مهام هتفضل متأخرة في الوقت ده. اختار تاريخ أو وقت بعد كده.",
+  "overdueRescheduleAction": "إعادة جدولة",
+  "overdueRemoveDatesTitle": "إزالة المواعيد؟",
+  "overdueRemoveDatesBody": "{count, plural, one{مهمة متأخرة واحدة هتفضل في قائمة مهامك من غير ميعاد، وتذكيرها هيتلغي.} two{مهمتين متأخرتين هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.} few{{count} مهام متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.} many{{count} مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.} other{{count} مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.}}",
+  "overdueRemoveDatesAction": "إزالة المواعيد",
+  "overdueDeleteTitle": "حذف المهام المتأخرة؟",
+  "overdueDeleteBody": "{count, plural, one{مهمة متأخرة واحدة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.} two{مهمتين متأخرتين هيتحذفوا عند كل العيلة. مش هتقدر ترجّعهم.} few{{count} مهام متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.} many{{count} مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.} other{{count} مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.}}",
+  "overdueKeptRecurring": "{count, plural, one{مهمة متكررة واحدة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.} two{مهمتين متكررتين هيفضلوا زي ما هم — افتحهم لو عايز تغيّر التكرار.} few{{count} مهام متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.} many{{count} مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.} other{{count} مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.}}",
+  "overdueKeptNotAllowed": "{count, plural, one{مهمة واحدة مش مسموح لك تغيّرها هتفضل زي ما هي.} two{مهمتين مش مسموح لك تغيّرهم هيفضلوا زي ما هم.} few{{count} مهام مش مسموح لك تغيّرها هتفضل زي ما هي.} many{{count} مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.} other{{count} مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.}}",
+  "overdueDoneRescheduled": "{count, plural, one{اتعاد جدولة مهمة واحدة} two{اتعاد جدولة مهمتين} few{اتعاد جدولة {count} مهام} many{اتعاد جدولة {count} مهمة} other{اتعاد جدولة {count} مهمة}}",
+  "overdueDoneUndated": "{count, plural, one{اتشال الميعاد من مهمة واحدة} two{اتشال الميعاد من مهمتين} few{اتشال الميعاد من {count} مهام} many{اتشال الميعاد من {count} مهمة} other{اتشال الميعاد من {count} مهمة}}",
+  "overdueDoneDeleted": "{count, plural, one{اتحذفت مهمة واحدة} two{اتحذفت مهمتين} few{اتحذفت {count} مهام} many{اتحذفت {count} مهمة} other{اتحذفت {count} مهمة}}",
+  "overdueDoneSkipped": "{count, plural, one{مهمة واحدة اتسابت — اتغيرت في نفس الوقت أو مش مسموح} two{مهمتين اتسابوا — اتغيروا في نفس الوقت أو مش مسموح} few{{count} مهام اتسابت — اتغيرت في نفس الوقت أو مش مسموح} many{{count} مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح} other{{count} مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح}}",
+  "overdueDoneRemindersKept": "{count, plural, one{تذكير ثابت واحد فضل زي ما هو} two{تذكيرين ثابتين فضلوا زي ما هم} few{{count} تذكيرات ثابتة فضلت زي ما هي} many{{count} تذكير ثابت فضل زي ما هو} other{{count} تذكير ثابت فضل زي ما هو}}",
+  "overdueDoneRemindersFailed": "اتحفظ، بس في تذكيرات ماتحدّثتش. هتتظبط أول ما تفتح OrgFamily تاني.",
+  "overdueNothingChanged": "ماتغيرش حاجة — المهام دي اتحدّثت قبل كده.",
+  "taskEditNotAllowed": "يمكن فقط لمنشئ المهمة أو المكلَّف بها أو المالك تعديل هذه المهمة.",
+  "taskDeleteNotAllowed": "يمكن فقط لمنشئ المهمة أو المالك حذف هذه المهمة.",
+  "removeMemberOffline": "تعذّرت إزالة {name} الآن. تحقّق من الاتصال وحاول مرة أخرى.",
+  "familyReadOnlyCopy": "لم تعد عضوًا في العائلة.",
+  "familyRemovedTitle": "تمت الإزالة من العائلة",
+  "familyRemovedBody": "قام مالك العائلة بإزالة حسابك. يحتفظ هاتفك بنسخة للقراءة فقط من بيانات العائلة، ولم يعد يزامنها. للانضمام مرة أخرى، اطلب من المالك دعوة جديدة.",
+  "syncRejectedRow": "تغييرات لم تُقبل: {count}",
+  "syncRejectedHint": "تمت استعادة نسخة العائلة. ما أدخلته محفوظ هنا.",
+  "syncRejectedSnack": "لم تقبل العائلة أحد التغييرات. راجع الإعدادات › المزامنة السحابية.",
+  "syncRejectedTitle": "تغييرات لم تُقبل",
+  "syncRejectedIntro": "رفضت سحابة العائلة هذه التغييرات لأن هذا الحساب غير مسموح له بإجرائها. لم يُستبدل شيء، وما أدخلته محفوظ أدناه.",
+  "syncRejectedRestored": "عادت نسخة العائلة إلى هذا الهاتف.",
+  "syncRejectedNotAdded": "لم يُضف إلى العائلة. يبقى على هذا الهاتف فقط.",
+  "syncRejectedItem": "تغيير",
+  "syncRejectedNone": "لا يوجد شيء آخر للمراجعة.",
+  "syncRejectedDismiss": "تجاهل",
+  "syncRejectedSaveAsTask": "حفظ كمهمة خاصة بي",
+  "syncRejectedSaved": "تم الحفظ كمهمة جديدة خاصة بك."
 }

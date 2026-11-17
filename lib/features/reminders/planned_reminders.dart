@@ -2,6 +2,7 @@ import '../../core/notifications/notification_service.dart';
 import '../../data/local/database.dart';
 import '../../l10n/app_localizations.dart';
 import '../family/daily_responsibility_reminders.dart';
+import '../tasks/domain/reminder_recipient.dart';
 import '../tasks/domain/task_status_calculator.dart';
 
 /// What a planned reminder is for — also what opens when it's tapped.
@@ -48,6 +49,8 @@ class PhoneReminderInputs {
     required this.dailyAtMinutes,
     required this.ownerResponsibilities,
     required this.schoolDays,
+    this.person = const PersonAllLocal(),
+    this.members = const {},
   });
 
   /// The phone's own person — the signed-in adult's linked profile (see
@@ -66,6 +69,11 @@ class PhoneReminderInputs {
   final int? dailyAtMinutes;
   final List<Responsibility> ownerResponsibilities;
   final Set<int> schoolDays;
+
+  /// Whose task reminders ring on this phone (family assigned reminders) —
+  /// the same rule the scheduler uses, so only those tasks are listed.
+  final ReminderPerson person;
+  final Map<String, FamilyMember> members;
 }
 
 /// The reminders this phone will ring for, from now until the end of the
@@ -90,7 +98,8 @@ List<PlannedReminder> planPhoneReminders(
   void add(PlannedReminder r) => byKey.putIfAbsent((r.kind, r.entityId), () => r);
 
   for (final t in inputs.tasks) {
-    if (t.deletedAt != null) continue;
+    // Only tasks whose reminder belongs on this phone (taskRecipient).
+    if (!remindsOnThisPhone(t, inputs.members, inputs.person)) continue;
     final at = taskNotificationAt(TaskReminderInput.fromTask(t));
     if (!inWindow(at)) continue;
     add(PlannedReminder(
@@ -99,8 +108,10 @@ List<PlannedReminder> planPhoneReminders(
       title: t.title,
       at: at!,
       memberIds: [?t.assigneeId],
-      // Unassigned tasks are the whole family's.
-      isMine: t.assigneeId == null || t.assigneeId == owner,
+      // A family kept on one phone rings for everyone's tasks: Mine is the
+      // owner's and the unassigned. Otherwise every task listed is this
+      // phone's person's.
+      isMine: inputs.person is! PersonAllLocal || t.assigneeId == null || t.assigneeId == owner,
     ));
   }
 
@@ -149,6 +160,22 @@ List<PlannedReminder> planPhoneReminders(
     });
 }
 
+/// Whether this phone has any reminder still ahead that would ring here —
+/// the 7-day plan, or a task/event reminder further out. Missed, past,
+/// completed and deleted ones don't count (the precise-reminders card).
+bool hasUpcomingPhoneReminders(
+  PhoneReminderInputs inputs, {
+  required DateTime now,
+  required AppLocalizations l10n,
+}) {
+  if (planPhoneReminders(inputs, now: now, l10n: l10n).isNotEmpty) return true;
+  bool ahead(DateTime? at) => at != null && at.isAfter(now);
+  return inputs.tasks.any((t) =>
+          remindsOnThisPhone(t, inputs.members, inputs.person) &&
+          ahead(taskNotificationAt(TaskReminderInput.fromTask(t)))) ||
+      inputs.events.any((e) => e.deletedAt == null && ahead(eventNotificationAt(e.startAt, inputs.eventMinutesBefore)));
+}
+
 /// [reminders] (already in time order) in one group per local day, in
 /// order — the screen labels each day Today / Tomorrow / weekday.
 List<(DateTime day, List<PlannedReminder> reminders)> groupRemindersByDay(
@@ -161,4 +188,44 @@ List<(DateTime day, List<PlannedReminder> reminders)> groupRemindersByDay(
     groups.last.$2.add(r);
   }
   return groups;
+}
+
+/// Task reminders this phone's person should have had in the last [days]
+/// days whose time passed while the task is still open — e.g. assigned on
+/// another phone and synced here too late to ring. Listed in *My
+/// reminders*, never fired late. Newest first.
+List<PlannedReminder> missedTaskReminders(PhoneReminderInputs inputs, {required DateTime now, int days = 7}) {
+  final from = now.subtract(Duration(days: days));
+  final out = <PlannedReminder>[
+    for (final t in inputs.tasks)
+      if (remindsOnThisPhone(t, inputs.members, inputs.person))
+        if (taskNotificationAt(TaskReminderInput.fromTask(t)) case final at?)
+          if (at.isBefore(now) && !at.isBefore(from))
+            PlannedReminder(
+              kind: PlannedReminderKind.task,
+              entityId: t.id,
+              title: t.title,
+              at: at,
+              memberIds: [?t.assigneeId],
+              isMine: true,
+            ),
+  ];
+  out.sort((a, b) => b.at.compareTo(a.at));
+  return out;
+}
+
+/// Adults with open, reminded tasks assigned to them who have no linked
+/// account — their reminders ring on no phone (no silent fallback to the
+/// creator). Names, sorted; empty for a family kept on one phone.
+List<String> unlinkedAssigneeNames(PhoneReminderInputs inputs) {
+  if (inputs.person is PersonAllLocal) return const [];
+  final names = <String>{};
+  for (final t in inputs.tasks) {
+    final r = taskRecipient(t, inputs.members);
+    if (r.kind != RecipientKind.unlinkedAdult) continue;
+    if (taskNotificationAt(TaskReminderInput.fromTask(t)) == null) continue;
+    final name = inputs.members[r.memberId]?.name;
+    if (name != null) names.add(name);
+  }
+  return names.toList()..sort();
 }

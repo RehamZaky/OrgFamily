@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' as drift;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../domain/task_due_label.dart';
 import '../../../core/permissions/active_profile_provider.dart';
 import '../../../core/permissions/family_permissions.dart';
 import '../../../core/permissions/permission_ui.dart';
@@ -19,6 +20,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../family/providers/family_providers.dart';
 import '../domain/task_status_calculator.dart';
 import '../providers/task_providers.dart';
+import '../widgets/overdue_actions.dart';
 import 'task_form_screen.dart';
 
 enum _TaskTab { today, upcoming, all, completed }
@@ -53,16 +55,8 @@ FamilyAction _rescheduleAction(Task task, WidgetRef ref) {
 /// Deleting a task isn't resolved through the flat role matrix (see
 /// [canDeleteTask]) — only the creator or Owner can, regardless of
 /// Adult/Child. Pre-checks here so a denied swipe never even animates.
-bool _checkDeletePermission(BuildContext context, WidgetRef ref, Task task) {
-  final role = ref.read(activeRoleProvider);
-  final memberId = ref.read(actingMemberIdProvider);
-  if (canDeleteTask(task, role, memberId)) return true;
-  final l10n = AppLocalizations.of(context)!;
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(l10n.permissionDenied(role.labelIn(context)))),
-  );
-  return false;
-}
+bool _checkDeletePermission(BuildContext context, WidgetRef ref, Task task) =>
+    checkTaskDelete(context, ref, task);
 
 String _overdueLabel(AppLocalizations l10n, Task t) {
   final days = daysOverdue(TaskDeadlineInput.fromTask(t), DateTime.now());
@@ -209,6 +203,25 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     setState(() => _assigneeFilter = result.isEmpty ? null : result);
   }
 
+  /// The Overdue section starts collapsed (it can grow long); open or
+  /// closed it stays that way across tabs until the screen is left.
+  bool _overdueExpanded = false;
+
+  /// The overdue tasks in view (this tab, search and filters) — the only
+  /// ones *Manage* acts on.
+  List<Widget> _overdueSection(List<Task> overdue, Map<String, FamilyMember> members) => [
+        if (overdue.isNotEmpty) ...[
+          OverdueSectionHeader(
+            tasks: overdue,
+            expanded: _overdueExpanded,
+            onToggle: () => setState(() => _overdueExpanded = !_overdueExpanded),
+          ),
+          if (_overdueExpanded)
+            for (final t in overdue) _TaskCard(task: t, member: members[t.assigneeId]),
+          const SizedBox(height: 12),
+        ],
+      ];
+
   bool _matchesTab(Task t) {
     switch (_tab) {
       case _TaskTab.today:
@@ -233,7 +246,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final tasksAsync = ref.watch(allTasksProvider);
-    final members = {
+    final members = <String, FamilyMember>{
       for (final m in ref.watch(familyMembersProvider).valueOrNull ?? [])
         m.id: m
     };
@@ -405,13 +418,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
                     children: [
-                      if (overdueTasks.isNotEmpty) ...[
-                        _GroupHeader(
-                            label: l10n.overdue, count: overdueTasks.length, accent: true),
-                        for (final t in overdueTasks)
-                          _TaskCard(task: t, member: members[t.assigneeId]),
-                        const SizedBox(height: 12),
-                      ],
+                      ..._overdueSection(overdueTasks, members),
                       for (final t in restTasks)
                         _TaskCard(task: t, member: members[t.assigneeId]),
                     ],
@@ -435,13 +442,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
                   children: [
-                    if (overdueTasks.isNotEmpty) ...[
-                      _GroupHeader(
-                          label: l10n.overdue, count: overdueTasks.length, accent: true),
-                      for (final t in overdueTasks)
-                        _TaskCard(task: t, member: members[t.assigneeId]),
-                      const SizedBox(height: 12),
-                    ],
+                    ..._overdueSection(overdueTasks, members),
                     if (today.isNotEmpty) ...[
                       _GroupHeader(label: l10n.today, count: today.length),
                       for (final t in today)
@@ -507,19 +508,14 @@ class _TabChip extends StatelessWidget {
 }
 
 class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.label, required this.count, this.accent = false});
+  const _GroupHeader({required this.label, required this.count});
 
   final String label;
   final int count;
 
-  /// Used only for the OVERDUE section header — red text, same weight and
-  /// layout as every other group header otherwise, so it reads as "needs
-  /// attention" rather than an alarm.
-  final bool accent;
-
   @override
   Widget build(BuildContext context) {
-    final color = accent ? context.colors.danger : context.colors.textSecondary;
+    final color = context.colors.textSecondary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
       child: Row(
@@ -744,7 +740,7 @@ class _TaskCard extends ConsumerWidget {
                                           ? task.category.label(l10n)
                                           : overdue
                                               ? '${task.category.label(l10n)} • ${_overdueLabel(l10n, task)}'
-                                              : '${task.category.label(l10n)} • ${task.dueDate!.relativeDayAndTime}',
+                                              : '${task.category.label(l10n)} • ${taskDueLabel(task)}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: TextStyle(
@@ -766,6 +762,7 @@ class _TaskCard extends ConsumerWidget {
                                         context, ref, _rescheduleAction(task, ref))) {
                                       return;
                                     }
+                                    if (!checkTaskEdit(context, ref, task)) return;
                                     ref.read(taskRepositoryProvider).rescheduleToTomorrow(
                                           task.id,
                                           actingRole: ref.read(activeRoleProvider),

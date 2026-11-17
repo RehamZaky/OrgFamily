@@ -37,6 +37,37 @@ class FakeNotificationService implements NotificationService {
     return enabled = grantOnRequest;
   }
 
+  /// Precise alarms: what the phone reports ([canScheduleExactAlarms]) and
+  /// the mode reminders are being scheduled in ([exactAlarmsAllowed]).
+  bool exactAllowed = false;
+  bool _exactMode = false;
+
+  /// Times the precise-alarm screen was opened — only a tap may do it.
+  int exactPermissionRequests = 0;
+
+  @override
+  bool get exactAlarmsAllowed => _exactMode;
+
+  @override
+  void Function()? onExactAlarmsLost;
+
+  @override
+  Future<bool> canScheduleExactAlarms() async => exactAllowed;
+
+  @override
+  Future<bool> refreshExactAlarmCapability() async {
+    final changed = exactAllowed != _exactMode;
+    _exactMode = exactAllowed;
+    return changed;
+  }
+
+  @override
+  Future<void> requestExactAlarmPermission() async => exactPermissionRequests++;
+
+  /// Every schedule call, in order: kind (`task`/`event`/`daily`), the
+  /// entity id or slot, and whether it was set as a precise alarm.
+  final scheduleLog = <({String kind, String key, bool exact})>[];
+
   /// Task reminders currently scheduled: task id → when.
   final taskReminders = <String, DateTime>{};
 
@@ -46,6 +77,29 @@ class FakeNotificationService implements NotificationService {
   /// The title each scheduled task reminder shows.
   final taskReminderTitles = <String, String>{};
 
+  /// The body each scheduled task reminder shows.
+  final taskReminderBodies = <String, String>{};
+
+  /// How many task reminders were scheduled allowing / not allowing the
+  /// permission dialog (sync must never allow it).
+  int permissionAskingSchedules = 0;
+  int silentSchedules = 0;
+
+  /// Reminders "left on the phone" outside [taskReminders] (an earlier
+  /// account's or app version's) — returned by [pendingTaskReminderIds].
+  final strayPendingTaskIds = <String>{};
+
+  @override
+  Future<Set<String>> pendingTaskReminderIds() async => {...taskReminders.keys, ...strayPendingTaskIds};
+
+  int settingsOpened = 0;
+
+  @override
+  Future<bool> openNotificationSettings() async {
+    settingsOpened++;
+    return true;
+  }
+
   @override
   Future<void> scheduleTaskReminder({
     required String taskId,
@@ -53,9 +107,17 @@ class FakeNotificationService implements NotificationService {
     required String body,
     required DateTime dueDate,
     bool callAction = false,
+    bool askPermission = true,
   }) async {
     taskReminders[taskId] = dueDate;
+    scheduleLog.add((kind: 'task', key: taskId, exact: _exactMode));
+    if (askPermission) {
+      permissionAskingSchedules++;
+    } else {
+      silentSchedules++;
+    }
     taskReminderTitles[taskId] = title;
+    taskReminderBodies[taskId] = body;
     if (callAction) {
       callReminders.add(taskId);
     } else {
@@ -67,6 +129,9 @@ class FakeNotificationService implements NotificationService {
   Future<void> cancelTaskReminder(String taskId) async {
     taskReminders.remove(taskId);
     callReminders.remove(taskId);
+    taskReminderTitles.remove(taskId);
+    taskReminderBodies.remove(taskId);
+    strayPendingTaskIds.remove(taskId);
   }
 
   @override
@@ -97,6 +162,7 @@ class FakeNotificationService implements NotificationService {
       eventReminderTimes.remove(eventId);
     } else {
       eventReminders[eventId] = minutesBefore;
+      scheduleLog.add((kind: 'event', key: eventId, exact: _exactMode));
       eventReminderTimes[eventId] = startAt.subtract(Duration(minutes: minutesBefore));
     }
   }
@@ -118,6 +184,7 @@ class FakeNotificationService implements NotificationService {
     required DateTime at,
   }) async {
     dailyReminders[slot] = (title: title, body: body, at: at);
+    scheduleLog.add((kind: 'daily', key: '$slot', exact: _exactMode));
   }
 
   @override

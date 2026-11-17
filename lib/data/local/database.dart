@@ -12,6 +12,7 @@ import 'tables/responsibilities_table.dart';
 import 'tables/savings_goals_table.dart';
 import 'tables/shopping_table.dart';
 import 'tables/sync_outbox_table.dart';
+import 'tables/sync_rejections_table.dart';
 import 'tables/tasks_table.dart';
 
 part 'database.g.dart';
@@ -46,6 +47,7 @@ const defaultShoppingCategories = [
     SyncOutbox,
     FamilyActivities,
     FamilySettings,
+    SyncRejections,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -53,7 +55,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   /// Whether [table] already has [column] — lets a migration step check
   /// before altering, so it's safe to resume after a partial failure (see
@@ -278,6 +280,18 @@ class AppDatabase extends _$AppDatabase {
             // empty: no row means the defaults until the Owner saves.
             if (!await _tableExists('family_settings')) {
               await m.createTable(familySettings);
+            }
+          }
+          if (from < 20) {
+            // P0 security: the creating account (tasks_table.dart).
+            if (!await _columnExists('tasks', 'created_by_uid')) {
+              await m.addColumn(tasks, tasks.createdByUid);
+            }
+            if (!await _columnExists('family_profile', 'removed_at')) {
+              await m.addColumn(familyProfile, familyProfile.removedAt);
+            }
+            if (!await _tableExists('sync_rejections')) {
+              await m.createTable(syncRejections);
             }
           }
         },

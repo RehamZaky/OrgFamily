@@ -45,6 +45,27 @@ class FamilyScreen extends ConsumerWidget {
     );
     if (confirmed == true && context.mounted) {
       if (!checkPermission(context, ref, FamilyAction.manageMembers)) return;
+      // A member with their own account is removed from the family on the
+      // server first — their access ends — and only then from the list.
+      // If that can't be done now (offline), nothing changes.
+      final member = (ref.read(familyMembersProvider).valueOrNull ?? [])
+          .where((m) => m.id == memberId)
+          .firstOrNull;
+      final profile = ref.read(familyProfileStreamProvider).valueOrNull;
+      final uid = member?.linkedUid;
+      if (uid != null && profile?.familyId != null && uid != profile?.ownerUid) {
+        try {
+          await ref.read(cloudMembershipRepositoryProvider).revoke(profile!.familyId!, uid);
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.removeMemberOffline(name))),
+            );
+          }
+          return;
+        }
+      }
+      if (!context.mounted) return;
       await ref.read(familyRepositoryProvider).deleteMember(
             memberId,
             actingRole: ref.read(activeRoleProvider),

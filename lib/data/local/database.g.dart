@@ -916,6 +916,17 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
           'REFERENCES family_members (id)',
         ),
       );
+  static const VerificationMeta _createdByUidMeta = const VerificationMeta(
+    'createdByUid',
+  );
+  @override
+  late final GeneratedColumn<String> createdByUid = GeneratedColumn<String>(
+    'created_by_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _isCompletedMeta = const VerificationMeta(
     'isCompleted',
   );
@@ -1043,6 +1054,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
     category,
     assigneeId,
     createdByMemberId,
+    createdByUid,
     isCompleted,
     completedAt,
     completedByMemberId,
@@ -1115,6 +1127,15 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         createdByMemberId.isAcceptableOrUnknown(
           data['created_by_member_id']!,
           _createdByMemberIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_by_uid')) {
+      context.handle(
+        _createdByUidMeta,
+        createdByUid.isAcceptableOrUnknown(
+          data['created_by_uid']!,
+          _createdByUidMeta,
         ),
       );
     }
@@ -1227,6 +1248,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}created_by_member_id'],
       ),
+      createdByUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_uid'],
+      ),
       isCompleted: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}is_completed'],
@@ -1313,6 +1338,15 @@ class Task extends DataClass implements Insertable<Task> {
   /// assignee can complete or reschedule their own task, but shouldn't be
   /// able to make someone else's task disappear entirely.
   final String? createdByMemberId;
+
+  /// The signed-in *account* (Firebase uid) that created this task — the
+  /// server-verifiable twin of [createdByMemberId] (a profile the phone
+  /// picks freely). Set once at insert and never changed, except by the
+  /// Owner's one-time backfill of older tasks. Null for a family that
+  /// doesn't sync, and for older tasks until the backfill fills them in.
+  /// `firestore.rules` checks it on create and uses it for "the creator may
+  /// edit/delete" (see docs/security/P0-remediation-plan.md, Option A).
+  final String? createdByUid;
   final bool isCompleted;
   final DateTime? completedAt;
 
@@ -1355,6 +1389,7 @@ class Task extends DataClass implements Insertable<Task> {
     required this.category,
     this.assigneeId,
     this.createdByMemberId,
+    this.createdByUid,
     required this.isCompleted,
     this.completedAt,
     this.completedByMemberId,
@@ -1395,6 +1430,9 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || createdByMemberId != null) {
       map['created_by_member_id'] = Variable<String>(createdByMemberId);
+    }
+    if (!nullToAbsent || createdByUid != null) {
+      map['created_by_uid'] = Variable<String>(createdByUid);
     }
     map['is_completed'] = Variable<bool>(isCompleted);
     if (!nullToAbsent || completedAt != null) {
@@ -1448,6 +1486,9 @@ class Task extends DataClass implements Insertable<Task> {
       createdByMemberId: createdByMemberId == null && nullToAbsent
           ? const Value.absent()
           : Value(createdByMemberId),
+      createdByUid: createdByUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByUid),
       isCompleted: Value(isCompleted),
       completedAt: completedAt == null && nullToAbsent
           ? const Value.absent()
@@ -1492,6 +1533,7 @@ class Task extends DataClass implements Insertable<Task> {
       createdByMemberId: serializer.fromJson<String?>(
         json['createdByMemberId'],
       ),
+      createdByUid: serializer.fromJson<String?>(json['createdByUid']),
       isCompleted: serializer.fromJson<bool>(json['isCompleted']),
       completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
       completedByMemberId: serializer.fromJson<String?>(
@@ -1529,6 +1571,7 @@ class Task extends DataClass implements Insertable<Task> {
       ),
       'assigneeId': serializer.toJson<String?>(assigneeId),
       'createdByMemberId': serializer.toJson<String?>(createdByMemberId),
+      'createdByUid': serializer.toJson<String?>(createdByUid),
       'isCompleted': serializer.toJson<bool>(isCompleted),
       'completedAt': serializer.toJson<DateTime?>(completedAt),
       'completedByMemberId': serializer.toJson<String?>(completedByMemberId),
@@ -1556,6 +1599,7 @@ class Task extends DataClass implements Insertable<Task> {
     TaskCategory? category,
     Value<String?> assigneeId = const Value.absent(),
     Value<String?> createdByMemberId = const Value.absent(),
+    Value<String?> createdByUid = const Value.absent(),
     bool? isCompleted,
     Value<DateTime?> completedAt = const Value.absent(),
     Value<String?> completedByMemberId = const Value.absent(),
@@ -1580,6 +1624,7 @@ class Task extends DataClass implements Insertable<Task> {
     createdByMemberId: createdByMemberId.present
         ? createdByMemberId.value
         : this.createdByMemberId,
+    createdByUid: createdByUid.present ? createdByUid.value : this.createdByUid,
     isCompleted: isCompleted ?? this.isCompleted,
     completedAt: completedAt.present ? completedAt.value : this.completedAt,
     completedByMemberId: completedByMemberId.present
@@ -1614,6 +1659,9 @@ class Task extends DataClass implements Insertable<Task> {
       createdByMemberId: data.createdByMemberId.present
           ? data.createdByMemberId.value
           : this.createdByMemberId,
+      createdByUid: data.createdByUid.present
+          ? data.createdByUid.value
+          : this.createdByUid,
       isCompleted: data.isCompleted.present
           ? data.isCompleted.value
           : this.isCompleted,
@@ -1653,6 +1701,7 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('category: $category, ')
           ..write('assigneeId: $assigneeId, ')
           ..write('createdByMemberId: $createdByMemberId, ')
+          ..write('createdByUid: $createdByUid, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('completedAt: $completedAt, ')
           ..write('completedByMemberId: $completedByMemberId, ')
@@ -1678,6 +1727,7 @@ class Task extends DataClass implements Insertable<Task> {
     category,
     assigneeId,
     createdByMemberId,
+    createdByUid,
     isCompleted,
     completedAt,
     completedByMemberId,
@@ -1702,6 +1752,7 @@ class Task extends DataClass implements Insertable<Task> {
           other.category == this.category &&
           other.assigneeId == this.assigneeId &&
           other.createdByMemberId == this.createdByMemberId &&
+          other.createdByUid == this.createdByUid &&
           other.isCompleted == this.isCompleted &&
           other.completedAt == this.completedAt &&
           other.completedByMemberId == this.completedByMemberId &&
@@ -1724,6 +1775,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<TaskCategory> category;
   final Value<String?> assigneeId;
   final Value<String?> createdByMemberId;
+  final Value<String?> createdByUid;
   final Value<bool> isCompleted;
   final Value<DateTime?> completedAt;
   final Value<String?> completedByMemberId;
@@ -1745,6 +1797,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.category = const Value.absent(),
     this.assigneeId = const Value.absent(),
     this.createdByMemberId = const Value.absent(),
+    this.createdByUid = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedByMemberId = const Value.absent(),
@@ -1767,6 +1820,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.category = const Value.absent(),
     this.assigneeId = const Value.absent(),
     this.createdByMemberId = const Value.absent(),
+    this.createdByUid = const Value.absent(),
     this.isCompleted = const Value.absent(),
     this.completedAt = const Value.absent(),
     this.completedByMemberId = const Value.absent(),
@@ -1790,6 +1844,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<int>? category,
     Expression<String>? assigneeId,
     Expression<String>? createdByMemberId,
+    Expression<String>? createdByUid,
     Expression<bool>? isCompleted,
     Expression<DateTime>? completedAt,
     Expression<String>? completedByMemberId,
@@ -1812,6 +1867,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (category != null) 'category': category,
       if (assigneeId != null) 'assignee_id': assigneeId,
       if (createdByMemberId != null) 'created_by_member_id': createdByMemberId,
+      if (createdByUid != null) 'created_by_uid': createdByUid,
       if (isCompleted != null) 'is_completed': isCompleted,
       if (completedAt != null) 'completed_at': completedAt,
       if (completedByMemberId != null)
@@ -1838,6 +1894,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<TaskCategory>? category,
     Value<String?>? assigneeId,
     Value<String?>? createdByMemberId,
+    Value<String?>? createdByUid,
     Value<bool>? isCompleted,
     Value<DateTime?>? completedAt,
     Value<String?>? completedByMemberId,
@@ -1860,6 +1917,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
       category: category ?? this.category,
       assigneeId: assigneeId ?? this.assigneeId,
       createdByMemberId: createdByMemberId ?? this.createdByMemberId,
+      createdByUid: createdByUid ?? this.createdByUid,
       isCompleted: isCompleted ?? this.isCompleted,
       completedAt: completedAt ?? this.completedAt,
       completedByMemberId: completedByMemberId ?? this.completedByMemberId,
@@ -1908,6 +1966,9 @@ class TasksCompanion extends UpdateCompanion<Task> {
     }
     if (createdByMemberId.present) {
       map['created_by_member_id'] = Variable<String>(createdByMemberId.value);
+    }
+    if (createdByUid.present) {
+      map['created_by_uid'] = Variable<String>(createdByUid.value);
     }
     if (isCompleted.present) {
       map['is_completed'] = Variable<bool>(isCompleted.value);
@@ -1965,6 +2026,7 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('category: $category, ')
           ..write('assigneeId: $assigneeId, ')
           ..write('createdByMemberId: $createdByMemberId, ')
+          ..write('createdByUid: $createdByUid, ')
           ..write('isCompleted: $isCompleted, ')
           ..write('completedAt: $completedAt, ')
           ..write('completedByMemberId: $completedByMemberId, ')
@@ -4993,6 +5055,17 @@ class $FamilyProfileTable extends FamilyProfile
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _removedAtMeta = const VerificationMeta(
+    'removedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> removedAt = GeneratedColumn<DateTime>(
+    'removed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _reconciledEntityTypesMeta =
       const VerificationMeta('reconciledEntityTypes');
   @override
@@ -5034,6 +5107,7 @@ class $FamilyProfileTable extends FamilyProfile
     familyId,
     ownerUid,
     joinedUid,
+    removedAt,
     reconciledEntityTypes,
     updatedAt,
     initialCloudMigrationCompletedAt,
@@ -5075,6 +5149,12 @@ class $FamilyProfileTable extends FamilyProfile
       context.handle(
         _joinedUidMeta,
         joinedUid.isAcceptableOrUnknown(data['joined_uid']!, _joinedUidMeta),
+      );
+    }
+    if (data.containsKey('removed_at')) {
+      context.handle(
+        _removedAtMeta,
+        removedAt.isAcceptableOrUnknown(data['removed_at']!, _removedAtMeta),
       );
     }
     if (data.containsKey('reconciled_entity_types')) {
@@ -5130,6 +5210,10 @@ class $FamilyProfileTable extends FamilyProfile
         DriftSqlType.string,
         data['${effectivePrefix}joined_uid'],
       ),
+      removedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}removed_at'],
+      ),
       reconciledEntityTypes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reconciled_entity_types'],
@@ -5159,6 +5243,13 @@ class FamilyProfileData extends DataClass
   final String? ownerUid;
   final String? joinedUid;
 
+  /// When the Owner removed this device's joined account from the family
+  /// (Firestore refused it after it had joined). Local only, never synced.
+  /// While set, this phone keeps the family's data as a read-only copy:
+  /// sync is off and the app refuses changes (P0 decision, 2026-11-15).
+  /// Cleared if the account joins again with a new invite.
+  final DateTime? removedAt;
+
   /// Comma-separated `SyncEntityType` names whose one-time initial
   /// reconciliation has completed. Per collection, so a collection that
   /// starts syncing after the family first linked (e.g. responsibilities)
@@ -5186,6 +5277,7 @@ class FamilyProfileData extends DataClass
     this.familyId,
     this.ownerUid,
     this.joinedUid,
+    this.removedAt,
     this.reconciledEntityTypes,
     required this.updatedAt,
     this.initialCloudMigrationCompletedAt,
@@ -5205,6 +5297,9 @@ class FamilyProfileData extends DataClass
     }
     if (!nullToAbsent || joinedUid != null) {
       map['joined_uid'] = Variable<String>(joinedUid);
+    }
+    if (!nullToAbsent || removedAt != null) {
+      map['removed_at'] = Variable<DateTime>(removedAt);
     }
     if (!nullToAbsent || reconciledEntityTypes != null) {
       map['reconciled_entity_types'] = Variable<String>(reconciledEntityTypes);
@@ -5233,6 +5328,9 @@ class FamilyProfileData extends DataClass
       joinedUid: joinedUid == null && nullToAbsent
           ? const Value.absent()
           : Value(joinedUid),
+      removedAt: removedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(removedAt),
       reconciledEntityTypes: reconciledEntityTypes == null && nullToAbsent
           ? const Value.absent()
           : Value(reconciledEntityTypes),
@@ -5255,6 +5353,7 @@ class FamilyProfileData extends DataClass
       familyId: serializer.fromJson<String?>(json['familyId']),
       ownerUid: serializer.fromJson<String?>(json['ownerUid']),
       joinedUid: serializer.fromJson<String?>(json['joinedUid']),
+      removedAt: serializer.fromJson<DateTime?>(json['removedAt']),
       reconciledEntityTypes: serializer.fromJson<String?>(
         json['reconciledEntityTypes'],
       ),
@@ -5273,6 +5372,7 @@ class FamilyProfileData extends DataClass
       'familyId': serializer.toJson<String?>(familyId),
       'ownerUid': serializer.toJson<String?>(ownerUid),
       'joinedUid': serializer.toJson<String?>(joinedUid),
+      'removedAt': serializer.toJson<DateTime?>(removedAt),
       'reconciledEntityTypes': serializer.toJson<String?>(
         reconciledEntityTypes,
       ),
@@ -5289,6 +5389,7 @@ class FamilyProfileData extends DataClass
     Value<String?> familyId = const Value.absent(),
     Value<String?> ownerUid = const Value.absent(),
     Value<String?> joinedUid = const Value.absent(),
+    Value<DateTime?> removedAt = const Value.absent(),
     Value<String?> reconciledEntityTypes = const Value.absent(),
     DateTime? updatedAt,
     Value<DateTime?> initialCloudMigrationCompletedAt = const Value.absent(),
@@ -5298,6 +5399,7 @@ class FamilyProfileData extends DataClass
     familyId: familyId.present ? familyId.value : this.familyId,
     ownerUid: ownerUid.present ? ownerUid.value : this.ownerUid,
     joinedUid: joinedUid.present ? joinedUid.value : this.joinedUid,
+    removedAt: removedAt.present ? removedAt.value : this.removedAt,
     reconciledEntityTypes: reconciledEntityTypes.present
         ? reconciledEntityTypes.value
         : this.reconciledEntityTypes,
@@ -5313,6 +5415,7 @@ class FamilyProfileData extends DataClass
       familyId: data.familyId.present ? data.familyId.value : this.familyId,
       ownerUid: data.ownerUid.present ? data.ownerUid.value : this.ownerUid,
       joinedUid: data.joinedUid.present ? data.joinedUid.value : this.joinedUid,
+      removedAt: data.removedAt.present ? data.removedAt.value : this.removedAt,
       reconciledEntityTypes: data.reconciledEntityTypes.present
           ? data.reconciledEntityTypes.value
           : this.reconciledEntityTypes,
@@ -5332,6 +5435,7 @@ class FamilyProfileData extends DataClass
           ..write('familyId: $familyId, ')
           ..write('ownerUid: $ownerUid, ')
           ..write('joinedUid: $joinedUid, ')
+          ..write('removedAt: $removedAt, ')
           ..write('reconciledEntityTypes: $reconciledEntityTypes, ')
           ..write('updatedAt: $updatedAt, ')
           ..write(
@@ -5348,6 +5452,7 @@ class FamilyProfileData extends DataClass
     familyId,
     ownerUid,
     joinedUid,
+    removedAt,
     reconciledEntityTypes,
     updatedAt,
     initialCloudMigrationCompletedAt,
@@ -5361,6 +5466,7 @@ class FamilyProfileData extends DataClass
           other.familyId == this.familyId &&
           other.ownerUid == this.ownerUid &&
           other.joinedUid == this.joinedUid &&
+          other.removedAt == this.removedAt &&
           other.reconciledEntityTypes == this.reconciledEntityTypes &&
           other.updatedAt == this.updatedAt &&
           other.initialCloudMigrationCompletedAt ==
@@ -5373,6 +5479,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
   final Value<String?> familyId;
   final Value<String?> ownerUid;
   final Value<String?> joinedUid;
+  final Value<DateTime?> removedAt;
   final Value<String?> reconciledEntityTypes;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> initialCloudMigrationCompletedAt;
@@ -5382,6 +5489,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
     this.familyId = const Value.absent(),
     this.ownerUid = const Value.absent(),
     this.joinedUid = const Value.absent(),
+    this.removedAt = const Value.absent(),
     this.reconciledEntityTypes = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.initialCloudMigrationCompletedAt = const Value.absent(),
@@ -5392,6 +5500,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
     this.familyId = const Value.absent(),
     this.ownerUid = const Value.absent(),
     this.joinedUid = const Value.absent(),
+    this.removedAt = const Value.absent(),
     this.reconciledEntityTypes = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.initialCloudMigrationCompletedAt = const Value.absent(),
@@ -5402,6 +5511,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
     Expression<String>? familyId,
     Expression<String>? ownerUid,
     Expression<String>? joinedUid,
+    Expression<DateTime>? removedAt,
     Expression<String>? reconciledEntityTypes,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? initialCloudMigrationCompletedAt,
@@ -5412,6 +5522,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
       if (familyId != null) 'family_id': familyId,
       if (ownerUid != null) 'owner_uid': ownerUid,
       if (joinedUid != null) 'joined_uid': joinedUid,
+      if (removedAt != null) 'removed_at': removedAt,
       if (reconciledEntityTypes != null)
         'reconciled_entity_types': reconciledEntityTypes,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -5427,6 +5538,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
     Value<String?>? familyId,
     Value<String?>? ownerUid,
     Value<String?>? joinedUid,
+    Value<DateTime?>? removedAt,
     Value<String?>? reconciledEntityTypes,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? initialCloudMigrationCompletedAt,
@@ -5437,6 +5549,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
       familyId: familyId ?? this.familyId,
       ownerUid: ownerUid ?? this.ownerUid,
       joinedUid: joinedUid ?? this.joinedUid,
+      removedAt: removedAt ?? this.removedAt,
       reconciledEntityTypes:
           reconciledEntityTypes ?? this.reconciledEntityTypes,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -5464,6 +5577,9 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
     if (joinedUid.present) {
       map['joined_uid'] = Variable<String>(joinedUid.value);
     }
+    if (removedAt.present) {
+      map['removed_at'] = Variable<DateTime>(removedAt.value);
+    }
     if (reconciledEntityTypes.present) {
       map['reconciled_entity_types'] = Variable<String>(
         reconciledEntityTypes.value,
@@ -5488,6 +5604,7 @@ class FamilyProfileCompanion extends UpdateCompanion<FamilyProfileData> {
           ..write('familyId: $familyId, ')
           ..write('ownerUid: $ownerUid, ')
           ..write('joinedUid: $joinedUid, ')
+          ..write('removedAt: $removedAt, ')
           ..write('reconciledEntityTypes: $reconciledEntityTypes, ')
           ..write('updatedAt: $updatedAt, ')
           ..write(
@@ -9488,6 +9605,643 @@ class FamilySettingsCompanion extends UpdateCompanion<FamilySetting> {
   }
 }
 
+class $SyncRejectionsTable extends SyncRejections
+    with TableInfo<$SyncRejectionsTable, SyncRejection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncRejectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _familyIdMeta = const VerificationMeta(
+    'familyId',
+  );
+  @override
+  late final GeneratedColumn<String> familyId = GeneratedColumn<String>(
+    'family_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncEntityType, int> entityType =
+      GeneratedColumn<int>(
+        'entity_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<SyncEntityType>(
+        $SyncRejectionsTable.$converterentityType,
+      );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _originUidMeta = const VerificationMeta(
+    'originUid',
+  );
+  @override
+  late final GeneratedColumn<String> originUid = GeneratedColumn<String>(
+    'origin_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fieldsJsonMeta = const VerificationMeta(
+    'fieldsJson',
+  );
+  @override
+  late final GeneratedColumn<String> fieldsJson = GeneratedColumn<String>(
+    'fields_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cloudRestoredMeta = const VerificationMeta(
+    'cloudRestored',
+  );
+  @override
+  late final GeneratedColumn<bool> cloudRestored = GeneratedColumn<bool>(
+    'cloud_restored',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("cloud_restored" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _errorCodeMeta = const VerificationMeta(
+    'errorCode',
+  );
+  @override
+  late final GeneratedColumn<String> errorCode = GeneratedColumn<String>(
+    'error_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rejectedAtMeta = const VerificationMeta(
+    'rejectedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> rejectedAt = GeneratedColumn<DateTime>(
+    'rejected_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _resolvedAtMeta = const VerificationMeta(
+    'resolvedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> resolvedAt = GeneratedColumn<DateTime>(
+    'resolved_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    familyId,
+    entityType,
+    entityId,
+    originUid,
+    fieldsJson,
+    cloudRestored,
+    errorCode,
+    rejectedAt,
+    resolvedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_rejections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncRejection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('family_id')) {
+      context.handle(
+        _familyIdMeta,
+        familyId.isAcceptableOrUnknown(data['family_id']!, _familyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_familyIdMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('origin_uid')) {
+      context.handle(
+        _originUidMeta,
+        originUid.isAcceptableOrUnknown(data['origin_uid']!, _originUidMeta),
+      );
+    }
+    if (data.containsKey('fields_json')) {
+      context.handle(
+        _fieldsJsonMeta,
+        fieldsJson.isAcceptableOrUnknown(data['fields_json']!, _fieldsJsonMeta),
+      );
+    }
+    if (data.containsKey('cloud_restored')) {
+      context.handle(
+        _cloudRestoredMeta,
+        cloudRestored.isAcceptableOrUnknown(
+          data['cloud_restored']!,
+          _cloudRestoredMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cloudRestoredMeta);
+    }
+    if (data.containsKey('error_code')) {
+      context.handle(
+        _errorCodeMeta,
+        errorCode.isAcceptableOrUnknown(data['error_code']!, _errorCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_errorCodeMeta);
+    }
+    if (data.containsKey('rejected_at')) {
+      context.handle(
+        _rejectedAtMeta,
+        rejectedAt.isAcceptableOrUnknown(data['rejected_at']!, _rejectedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rejectedAtMeta);
+    }
+    if (data.containsKey('resolved_at')) {
+      context.handle(
+        _resolvedAtMeta,
+        resolvedAt.isAcceptableOrUnknown(data['resolved_at']!, _resolvedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncRejection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncRejection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      familyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}family_id'],
+      )!,
+      entityType: $SyncRejectionsTable.$converterentityType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}entity_type'],
+        )!,
+      ),
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      originUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}origin_uid'],
+      ),
+      fieldsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fields_json'],
+      ),
+      cloudRestored: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}cloud_restored'],
+      )!,
+      errorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_code'],
+      )!,
+      rejectedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}rejected_at'],
+      )!,
+      resolvedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}resolved_at'],
+      ),
+    );
+  }
+
+  @override
+  $SyncRejectionsTable createAlias(String alias) {
+    return $SyncRejectionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncEntityType, int, int> $converterentityType =
+      const EnumIndexConverter<SyncEntityType>(SyncEntityType.values);
+}
+
+class SyncRejection extends DataClass implements Insertable<SyncRejection> {
+  final int id;
+  final String familyId;
+  final SyncEntityType entityType;
+  final String entityId;
+
+  /// The account that made the change.
+  final String? originUid;
+
+  /// This phone's version at the moment of the refusal (every queued edit
+  /// included), as JSON of the fields it tried to upload. Null if the
+  /// entity no longer existed locally.
+  final String? fieldsJson;
+
+  /// True when the family's cloud version replaced this phone's copy;
+  /// false when there was none (a new item the cloud refused — it stays on
+  /// this phone only).
+  final bool cloudRestored;
+  final String errorCode;
+  final DateTime rejectedAt;
+
+  /// Set when the person has dealt with it (dismissed, or saved it again
+  /// as their own). Kept, not deleted, so it's never lost by accident.
+  final DateTime? resolvedAt;
+  const SyncRejection({
+    required this.id,
+    required this.familyId,
+    required this.entityType,
+    required this.entityId,
+    this.originUid,
+    this.fieldsJson,
+    required this.cloudRestored,
+    required this.errorCode,
+    required this.rejectedAt,
+    this.resolvedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['family_id'] = Variable<String>(familyId);
+    {
+      map['entity_type'] = Variable<int>(
+        $SyncRejectionsTable.$converterentityType.toSql(entityType),
+      );
+    }
+    map['entity_id'] = Variable<String>(entityId);
+    if (!nullToAbsent || originUid != null) {
+      map['origin_uid'] = Variable<String>(originUid);
+    }
+    if (!nullToAbsent || fieldsJson != null) {
+      map['fields_json'] = Variable<String>(fieldsJson);
+    }
+    map['cloud_restored'] = Variable<bool>(cloudRestored);
+    map['error_code'] = Variable<String>(errorCode);
+    map['rejected_at'] = Variable<DateTime>(rejectedAt);
+    if (!nullToAbsent || resolvedAt != null) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt);
+    }
+    return map;
+  }
+
+  SyncRejectionsCompanion toCompanion(bool nullToAbsent) {
+    return SyncRejectionsCompanion(
+      id: Value(id),
+      familyId: Value(familyId),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      originUid: originUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(originUid),
+      fieldsJson: fieldsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fieldsJson),
+      cloudRestored: Value(cloudRestored),
+      errorCode: Value(errorCode),
+      rejectedAt: Value(rejectedAt),
+      resolvedAt: resolvedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolvedAt),
+    );
+  }
+
+  factory SyncRejection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncRejection(
+      id: serializer.fromJson<int>(json['id']),
+      familyId: serializer.fromJson<String>(json['familyId']),
+      entityType: $SyncRejectionsTable.$converterentityType.fromJson(
+        serializer.fromJson<int>(json['entityType']),
+      ),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      originUid: serializer.fromJson<String?>(json['originUid']),
+      fieldsJson: serializer.fromJson<String?>(json['fieldsJson']),
+      cloudRestored: serializer.fromJson<bool>(json['cloudRestored']),
+      errorCode: serializer.fromJson<String>(json['errorCode']),
+      rejectedAt: serializer.fromJson<DateTime>(json['rejectedAt']),
+      resolvedAt: serializer.fromJson<DateTime?>(json['resolvedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'familyId': serializer.toJson<String>(familyId),
+      'entityType': serializer.toJson<int>(
+        $SyncRejectionsTable.$converterentityType.toJson(entityType),
+      ),
+      'entityId': serializer.toJson<String>(entityId),
+      'originUid': serializer.toJson<String?>(originUid),
+      'fieldsJson': serializer.toJson<String?>(fieldsJson),
+      'cloudRestored': serializer.toJson<bool>(cloudRestored),
+      'errorCode': serializer.toJson<String>(errorCode),
+      'rejectedAt': serializer.toJson<DateTime>(rejectedAt),
+      'resolvedAt': serializer.toJson<DateTime?>(resolvedAt),
+    };
+  }
+
+  SyncRejection copyWith({
+    int? id,
+    String? familyId,
+    SyncEntityType? entityType,
+    String? entityId,
+    Value<String?> originUid = const Value.absent(),
+    Value<String?> fieldsJson = const Value.absent(),
+    bool? cloudRestored,
+    String? errorCode,
+    DateTime? rejectedAt,
+    Value<DateTime?> resolvedAt = const Value.absent(),
+  }) => SyncRejection(
+    id: id ?? this.id,
+    familyId: familyId ?? this.familyId,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    originUid: originUid.present ? originUid.value : this.originUid,
+    fieldsJson: fieldsJson.present ? fieldsJson.value : this.fieldsJson,
+    cloudRestored: cloudRestored ?? this.cloudRestored,
+    errorCode: errorCode ?? this.errorCode,
+    rejectedAt: rejectedAt ?? this.rejectedAt,
+    resolvedAt: resolvedAt.present ? resolvedAt.value : this.resolvedAt,
+  );
+  SyncRejection copyWithCompanion(SyncRejectionsCompanion data) {
+    return SyncRejection(
+      id: data.id.present ? data.id.value : this.id,
+      familyId: data.familyId.present ? data.familyId.value : this.familyId,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      originUid: data.originUid.present ? data.originUid.value : this.originUid,
+      fieldsJson: data.fieldsJson.present
+          ? data.fieldsJson.value
+          : this.fieldsJson,
+      cloudRestored: data.cloudRestored.present
+          ? data.cloudRestored.value
+          : this.cloudRestored,
+      errorCode: data.errorCode.present ? data.errorCode.value : this.errorCode,
+      rejectedAt: data.rejectedAt.present
+          ? data.rejectedAt.value
+          : this.rejectedAt,
+      resolvedAt: data.resolvedAt.present
+          ? data.resolvedAt.value
+          : this.resolvedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRejection(')
+          ..write('id: $id, ')
+          ..write('familyId: $familyId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('originUid: $originUid, ')
+          ..write('fieldsJson: $fieldsJson, ')
+          ..write('cloudRestored: $cloudRestored, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('rejectedAt: $rejectedAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    familyId,
+    entityType,
+    entityId,
+    originUid,
+    fieldsJson,
+    cloudRestored,
+    errorCode,
+    rejectedAt,
+    resolvedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncRejection &&
+          other.id == this.id &&
+          other.familyId == this.familyId &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.originUid == this.originUid &&
+          other.fieldsJson == this.fieldsJson &&
+          other.cloudRestored == this.cloudRestored &&
+          other.errorCode == this.errorCode &&
+          other.rejectedAt == this.rejectedAt &&
+          other.resolvedAt == this.resolvedAt);
+}
+
+class SyncRejectionsCompanion extends UpdateCompanion<SyncRejection> {
+  final Value<int> id;
+  final Value<String> familyId;
+  final Value<SyncEntityType> entityType;
+  final Value<String> entityId;
+  final Value<String?> originUid;
+  final Value<String?> fieldsJson;
+  final Value<bool> cloudRestored;
+  final Value<String> errorCode;
+  final Value<DateTime> rejectedAt;
+  final Value<DateTime?> resolvedAt;
+  const SyncRejectionsCompanion({
+    this.id = const Value.absent(),
+    this.familyId = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.originUid = const Value.absent(),
+    this.fieldsJson = const Value.absent(),
+    this.cloudRestored = const Value.absent(),
+    this.errorCode = const Value.absent(),
+    this.rejectedAt = const Value.absent(),
+    this.resolvedAt = const Value.absent(),
+  });
+  SyncRejectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String familyId,
+    required SyncEntityType entityType,
+    required String entityId,
+    this.originUid = const Value.absent(),
+    this.fieldsJson = const Value.absent(),
+    required bool cloudRestored,
+    required String errorCode,
+    required DateTime rejectedAt,
+    this.resolvedAt = const Value.absent(),
+  }) : familyId = Value(familyId),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       cloudRestored = Value(cloudRestored),
+       errorCode = Value(errorCode),
+       rejectedAt = Value(rejectedAt);
+  static Insertable<SyncRejection> custom({
+    Expression<int>? id,
+    Expression<String>? familyId,
+    Expression<int>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? originUid,
+    Expression<String>? fieldsJson,
+    Expression<bool>? cloudRestored,
+    Expression<String>? errorCode,
+    Expression<DateTime>? rejectedAt,
+    Expression<DateTime>? resolvedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (familyId != null) 'family_id': familyId,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (originUid != null) 'origin_uid': originUid,
+      if (fieldsJson != null) 'fields_json': fieldsJson,
+      if (cloudRestored != null) 'cloud_restored': cloudRestored,
+      if (errorCode != null) 'error_code': errorCode,
+      if (rejectedAt != null) 'rejected_at': rejectedAt,
+      if (resolvedAt != null) 'resolved_at': resolvedAt,
+    });
+  }
+
+  SyncRejectionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? familyId,
+    Value<SyncEntityType>? entityType,
+    Value<String>? entityId,
+    Value<String?>? originUid,
+    Value<String?>? fieldsJson,
+    Value<bool>? cloudRestored,
+    Value<String>? errorCode,
+    Value<DateTime>? rejectedAt,
+    Value<DateTime?>? resolvedAt,
+  }) {
+    return SyncRejectionsCompanion(
+      id: id ?? this.id,
+      familyId: familyId ?? this.familyId,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      originUid: originUid ?? this.originUid,
+      fieldsJson: fieldsJson ?? this.fieldsJson,
+      cloudRestored: cloudRestored ?? this.cloudRestored,
+      errorCode: errorCode ?? this.errorCode,
+      rejectedAt: rejectedAt ?? this.rejectedAt,
+      resolvedAt: resolvedAt ?? this.resolvedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (familyId.present) {
+      map['family_id'] = Variable<String>(familyId.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<int>(
+        $SyncRejectionsTable.$converterentityType.toSql(entityType.value),
+      );
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (originUid.present) {
+      map['origin_uid'] = Variable<String>(originUid.value);
+    }
+    if (fieldsJson.present) {
+      map['fields_json'] = Variable<String>(fieldsJson.value);
+    }
+    if (cloudRestored.present) {
+      map['cloud_restored'] = Variable<bool>(cloudRestored.value);
+    }
+    if (errorCode.present) {
+      map['error_code'] = Variable<String>(errorCode.value);
+    }
+    if (rejectedAt.present) {
+      map['rejected_at'] = Variable<DateTime>(rejectedAt.value);
+    }
+    if (resolvedAt.present) {
+      map['resolved_at'] = Variable<DateTime>(resolvedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncRejectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('familyId: $familyId, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('originUid: $originUid, ')
+          ..write('fieldsJson: $fieldsJson, ')
+          ..write('cloudRestored: $cloudRestored, ')
+          ..write('errorCode: $errorCode, ')
+          ..write('rejectedAt: $rejectedAt, ')
+          ..write('resolvedAt: $resolvedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9513,6 +10267,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $FamilySettingsTable familySettings = $FamilySettingsTable(this);
+  late final $SyncRejectionsTable syncRejections = $SyncRejectionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9534,6 +10289,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncOutbox,
     familyActivities,
     familySettings,
+    syncRejections,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -10533,6 +11289,7 @@ typedef $$TasksTableCreateCompanionBuilder =
       Value<TaskCategory> category,
       Value<String?> assigneeId,
       Value<String?> createdByMemberId,
+      Value<String?> createdByUid,
       Value<bool> isCompleted,
       Value<DateTime?> completedAt,
       Value<String?> completedByMemberId,
@@ -10556,6 +11313,7 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<TaskCategory> category,
       Value<String?> assigneeId,
       Value<String?> createdByMemberId,
+      Value<String?> createdByUid,
       Value<bool> isCompleted,
       Value<DateTime?> completedAt,
       Value<String?> completedByMemberId,
@@ -10670,6 +11428,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
   get category => $composableBuilder(
     column: $table.category,
     builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
+    builder: (column) => ColumnFilters(column),
   );
 
   ColumnFilters<bool> get isCompleted => $composableBuilder(
@@ -10833,6 +11596,11 @@ class $$TasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
     builder: (column) => ColumnOrderings(column),
@@ -10981,6 +11749,11 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<TaskCategory, int> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get isCompleted => $composableBuilder(
     column: $table.isCompleted,
@@ -11134,6 +11907,7 @@ class $$TasksTableTableManager
                 Value<TaskCategory> category = const Value.absent(),
                 Value<String?> assigneeId = const Value.absent(),
                 Value<String?> createdByMemberId = const Value.absent(),
+                Value<String?> createdByUid = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<String?> completedByMemberId = const Value.absent(),
@@ -11155,6 +11929,7 @@ class $$TasksTableTableManager
                 category: category,
                 assigneeId: assigneeId,
                 createdByMemberId: createdByMemberId,
+                createdByUid: createdByUid,
                 isCompleted: isCompleted,
                 completedAt: completedAt,
                 completedByMemberId: completedByMemberId,
@@ -11178,6 +11953,7 @@ class $$TasksTableTableManager
                 Value<TaskCategory> category = const Value.absent(),
                 Value<String?> assigneeId = const Value.absent(),
                 Value<String?> createdByMemberId = const Value.absent(),
+                Value<String?> createdByUid = const Value.absent(),
                 Value<bool> isCompleted = const Value.absent(),
                 Value<DateTime?> completedAt = const Value.absent(),
                 Value<String?> completedByMemberId = const Value.absent(),
@@ -11199,6 +11975,7 @@ class $$TasksTableTableManager
                 category: category,
                 assigneeId: assigneeId,
                 createdByMemberId: createdByMemberId,
+                createdByUid: createdByUid,
                 isCompleted: isCompleted,
                 completedAt: completedAt,
                 completedByMemberId: completedByMemberId,
@@ -13656,6 +14433,7 @@ typedef $$FamilyProfileTableCreateCompanionBuilder =
       Value<String?> familyId,
       Value<String?> ownerUid,
       Value<String?> joinedUid,
+      Value<DateTime?> removedAt,
       Value<String?> reconciledEntityTypes,
       Value<DateTime> updatedAt,
       Value<DateTime?> initialCloudMigrationCompletedAt,
@@ -13667,6 +14445,7 @@ typedef $$FamilyProfileTableUpdateCompanionBuilder =
       Value<String?> familyId,
       Value<String?> ownerUid,
       Value<String?> joinedUid,
+      Value<DateTime?> removedAt,
       Value<String?> reconciledEntityTypes,
       Value<DateTime> updatedAt,
       Value<DateTime?> initialCloudMigrationCompletedAt,
@@ -13703,6 +14482,11 @@ class $$FamilyProfileTableFilterComposer
 
   ColumnFilters<String> get joinedUid => $composableBuilder(
     column: $table.joinedUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get removedAt => $composableBuilder(
+    column: $table.removedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -13757,6 +14541,11 @@ class $$FamilyProfileTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get removedAt => $composableBuilder(
+    column: $table.removedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get reconciledEntityTypes => $composableBuilder(
     column: $table.reconciledEntityTypes,
     builder: (column) => ColumnOrderings(column),
@@ -13797,6 +14586,9 @@ class $$FamilyProfileTableAnnotationComposer
 
   GeneratedColumn<String> get joinedUid =>
       $composableBuilder(column: $table.joinedUid, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get removedAt =>
+      $composableBuilder(column: $table.removedAt, builder: (column) => column);
 
   GeneratedColumn<String> get reconciledEntityTypes => $composableBuilder(
     column: $table.reconciledEntityTypes,
@@ -13853,6 +14645,7 @@ class $$FamilyProfileTableTableManager
                 Value<String?> familyId = const Value.absent(),
                 Value<String?> ownerUid = const Value.absent(),
                 Value<String?> joinedUid = const Value.absent(),
+                Value<DateTime?> removedAt = const Value.absent(),
                 Value<String?> reconciledEntityTypes = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> initialCloudMigrationCompletedAt =
@@ -13863,6 +14656,7 @@ class $$FamilyProfileTableTableManager
                 familyId: familyId,
                 ownerUid: ownerUid,
                 joinedUid: joinedUid,
+                removedAt: removedAt,
                 reconciledEntityTypes: reconciledEntityTypes,
                 updatedAt: updatedAt,
                 initialCloudMigrationCompletedAt:
@@ -13875,6 +14669,7 @@ class $$FamilyProfileTableTableManager
                 Value<String?> familyId = const Value.absent(),
                 Value<String?> ownerUid = const Value.absent(),
                 Value<String?> joinedUid = const Value.absent(),
+                Value<DateTime?> removedAt = const Value.absent(),
                 Value<String?> reconciledEntityTypes = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> initialCloudMigrationCompletedAt =
@@ -13885,6 +14680,7 @@ class $$FamilyProfileTableTableManager
                 familyId: familyId,
                 ownerUid: ownerUid,
                 joinedUid: joinedUid,
+                removedAt: removedAt,
                 reconciledEntityTypes: reconciledEntityTypes,
                 updatedAt: updatedAt,
                 initialCloudMigrationCompletedAt:
@@ -16132,6 +16928,309 @@ typedef $$FamilySettingsTableProcessedTableManager =
       FamilySetting,
       PrefetchHooks Function()
     >;
+typedef $$SyncRejectionsTableCreateCompanionBuilder =
+    SyncRejectionsCompanion Function({
+      Value<int> id,
+      required String familyId,
+      required SyncEntityType entityType,
+      required String entityId,
+      Value<String?> originUid,
+      Value<String?> fieldsJson,
+      required bool cloudRestored,
+      required String errorCode,
+      required DateTime rejectedAt,
+      Value<DateTime?> resolvedAt,
+    });
+typedef $$SyncRejectionsTableUpdateCompanionBuilder =
+    SyncRejectionsCompanion Function({
+      Value<int> id,
+      Value<String> familyId,
+      Value<SyncEntityType> entityType,
+      Value<String> entityId,
+      Value<String?> originUid,
+      Value<String?> fieldsJson,
+      Value<bool> cloudRestored,
+      Value<String> errorCode,
+      Value<DateTime> rejectedAt,
+      Value<DateTime?> resolvedAt,
+    });
+
+class $$SyncRejectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncRejectionsTable> {
+  $$SyncRejectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<SyncEntityType, SyncEntityType, int>
+  get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get originUid => $composableBuilder(
+    column: $table.originUid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fieldsJson => $composableBuilder(
+    column: $table.fieldsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get cloudRestored => $composableBuilder(
+    column: $table.cloudRestored,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get rejectedAt => $composableBuilder(
+    column: $table.rejectedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncRejectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncRejectionsTable> {
+  $$SyncRejectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get familyId => $composableBuilder(
+    column: $table.familyId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get originUid => $composableBuilder(
+    column: $table.originUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fieldsJson => $composableBuilder(
+    column: $table.fieldsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get cloudRestored => $composableBuilder(
+    column: $table.cloudRestored,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get rejectedAt => $composableBuilder(
+    column: $table.rejectedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncRejectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncRejectionsTable> {
+  $$SyncRejectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get familyId =>
+      $composableBuilder(column: $table.familyId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<SyncEntityType, int> get entityType =>
+      $composableBuilder(
+        column: $table.entityType,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<String> get originUid =>
+      $composableBuilder(column: $table.originUid, builder: (column) => column);
+
+  GeneratedColumn<String> get fieldsJson => $composableBuilder(
+    column: $table.fieldsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get cloudRestored => $composableBuilder(
+    column: $table.cloudRestored,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorCode =>
+      $composableBuilder(column: $table.errorCode, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get rejectedAt => $composableBuilder(
+    column: $table.rejectedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get resolvedAt => $composableBuilder(
+    column: $table.resolvedAt,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncRejectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncRejectionsTable,
+          SyncRejection,
+          $$SyncRejectionsTableFilterComposer,
+          $$SyncRejectionsTableOrderingComposer,
+          $$SyncRejectionsTableAnnotationComposer,
+          $$SyncRejectionsTableCreateCompanionBuilder,
+          $$SyncRejectionsTableUpdateCompanionBuilder,
+          (
+            SyncRejection,
+            BaseReferences<_$AppDatabase, $SyncRejectionsTable, SyncRejection>,
+          ),
+          SyncRejection,
+          PrefetchHooks Function()
+        > {
+  $$SyncRejectionsTableTableManager(
+    _$AppDatabase db,
+    $SyncRejectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncRejectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncRejectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncRejectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> familyId = const Value.absent(),
+                Value<SyncEntityType> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<String?> originUid = const Value.absent(),
+                Value<String?> fieldsJson = const Value.absent(),
+                Value<bool> cloudRestored = const Value.absent(),
+                Value<String> errorCode = const Value.absent(),
+                Value<DateTime> rejectedAt = const Value.absent(),
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => SyncRejectionsCompanion(
+                id: id,
+                familyId: familyId,
+                entityType: entityType,
+                entityId: entityId,
+                originUid: originUid,
+                fieldsJson: fieldsJson,
+                cloudRestored: cloudRestored,
+                errorCode: errorCode,
+                rejectedAt: rejectedAt,
+                resolvedAt: resolvedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String familyId,
+                required SyncEntityType entityType,
+                required String entityId,
+                Value<String?> originUid = const Value.absent(),
+                Value<String?> fieldsJson = const Value.absent(),
+                required bool cloudRestored,
+                required String errorCode,
+                required DateTime rejectedAt,
+                Value<DateTime?> resolvedAt = const Value.absent(),
+              }) => SyncRejectionsCompanion.insert(
+                id: id,
+                familyId: familyId,
+                entityType: entityType,
+                entityId: entityId,
+                originUid: originUid,
+                fieldsJson: fieldsJson,
+                cloudRestored: cloudRestored,
+                errorCode: errorCode,
+                rejectedAt: rejectedAt,
+                resolvedAt: resolvedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncRejectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncRejectionsTable,
+      SyncRejection,
+      $$SyncRejectionsTableFilterComposer,
+      $$SyncRejectionsTableOrderingComposer,
+      $$SyncRejectionsTableAnnotationComposer,
+      $$SyncRejectionsTableCreateCompanionBuilder,
+      $$SyncRejectionsTableUpdateCompanionBuilder,
+      (
+        SyncRejection,
+        BaseReferences<_$AppDatabase, $SyncRejectionsTable, SyncRejection>,
+      ),
+      SyncRejection,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -16168,4 +17267,6 @@ class $AppDatabaseManager {
       $$FamilyActivitiesTableTableManager(_db, _db.familyActivities);
   $$FamilySettingsTableTableManager get familySettings =>
       $$FamilySettingsTableTableManager(_db, _db.familySettings);
+  $$SyncRejectionsTableTableManager get syncRejections =>
+      $$SyncRejectionsTableTableManager(_db, _db.syncRejections);
 }

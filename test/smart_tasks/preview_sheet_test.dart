@@ -50,6 +50,7 @@ class _TestRepo extends TaskRepository {
     FamilyRole actingRole = FamilyRole.owner,
     String? actingMemberId,
     bool recordActivity = true,
+    String? inheritedCreatedByUid,
   }) async {
     calls++;
     Future<void> insert() => super.addTask(
@@ -58,6 +59,7 @@ class _TestRepo extends TaskRepository {
           assigneeId: assigneeId, recurrence: recurrence, reminderType: reminderType,
           reminderOffsetMinutes: reminderOffsetMinutes, reminderAt: reminderAt,
           actingRole: actingRole, actingMemberId: actingMemberId, recordActivity: recordActivity,
+          inheritedCreatedByUid: inheritedCreatedByUid,
         );
     switch (mode) {
       case _Flaky.failOnce:
