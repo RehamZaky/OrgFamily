@@ -72,6 +72,27 @@ void main() {
     });
   }
 
+  /// A change the cloud refused, after which this phone lost the connection
+  /// before it could read the family's version back: the state a refusal
+  /// leaves while recovery has to wait. (Uploads now read the cloud first,
+  /// so a phone that can't read never reaches the write at all.)
+  Future<void> refusedThenOffline(String id, String title) async {
+    await db.into(db.tasks).insertOnConflictUpdate(task(id, title, updatedAt: DateTime(2026, 2, 1)));
+    await db.into(db.syncOutbox).insert(SyncOutboxCompanion.insert(
+          familyId: familyId,
+          entityType: SyncEntityType.task,
+          entityId: id,
+          operation: SyncOperation.upsert,
+          status: const Value(SyncOutboxStatus.rejected),
+          originUid: const Value('haitham'),
+          attemptCount: const Value(1),
+          lastErrorCode: const Value('permission-denied'),
+        ));
+    failReads(id, 'unavailable');
+    await engine.drainNow();
+    await settle();
+  }
+
   Future<Task?> local(String id) => (db.select(db.tasks)..where((t) => t.id.equals(id))).getSingleOrNull();
   Future<List<SyncOutboxData>> outbox() => db.select(db.syncOutbox).get();
   Future<List<RejectedChange>> rejections() =>
@@ -144,13 +165,9 @@ void main() {
   test('a newer cloud edit made elsewhere is what comes back — never an older one', () async {
     await cloudHas('t1', 'v1', at: DateTime(2026, 1, 1));
     await settle();
-    refuseWrites('t1');
+    await refusedThenOffline('t1', 'mine');
     // Another phone edits after this one's local change.
-    failReads('t1', 'unavailable'); // this phone is offline when refused
-    await editLocally('t1', 'mine');
-    await settle();
     expectations[cloudDoc('t1')]?.remove(getCall);
-    expectations[cloudDoc('t1')]?.remove(setCall); // Kareem's phone writes…
     await cloudHas('t1', 'v2 from Kareem', at: DateTime(2026, 3, 1));
     refuseWrites('t1'); // …this phone still may not
     await engine.drainNow();
@@ -164,9 +181,7 @@ void main() {
     await cloudHas('t1', 'cloud');
     await settle();
     refuseWrites('t1');
-    failReads('t1', 'unavailable');
-    await editLocally('t1', 'mine');
-    await settle();
+    await refusedThenOffline('t1', 'mine');
 
     var row = (await outbox()).single;
     expect(row.status, SyncOutboxStatus.rejected);
@@ -195,8 +210,7 @@ void main() {
     await cloudHas('t1', 'cloud');
     await settle();
     refuseWrites('t1');
-    failReads('t1', 'unavailable'); // hold recovery so both edits queue
-    await editLocally('t1', 'first');
+    await refusedThenOffline('t1', 'first'); // recovery waits, so the next edit queues too
     await editLocally('t1', 'second');
     await settle();
     allowReads('t1');
@@ -278,9 +292,7 @@ void main() {
     await cloudHas('t1', 'cloud');
     await settle();
     refuseWrites('t1');
-    failReads('t1', 'unavailable');
-    await editLocally('t1', 'haitham edit');
-    await settle();
+    await refusedThenOffline('t1', 'haitham edit');
     expect((await outbox()).single.status, SyncOutboxStatus.rejected);
 
     engine.start(familyId, 'kareem');

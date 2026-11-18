@@ -30,6 +30,12 @@ class SyncEngine {
 
   Future<void> _applyRemote(SyncAdapter adapter, String id, Map<String, dynamic> data, DateTime updatedAt) async {
     await adapter.applyRemoteUpsert(id, data, updatedAt);
+    // The cloud version this phone now holds — see SyncVersions.
+    await _db.into(_db.syncVersions).insertOnConflictUpdate(SyncVersionsCompanion.insert(
+          entityType: adapter.entityType,
+          entityId: id,
+          cloudUpdatedAtMicros: updatedAt.microsecondsSinceEpoch,
+        ));
     onRemoteApplied?.call(adapter.entityType, id);
   }
 
@@ -633,6 +639,14 @@ class SyncEngine {
           .get();
       switch (choice) {
         case ReviewChoice.upload:
+          // The member saw the cloud version and chose to replace it: their
+          // change counts as made now, so the upload check
+          // (_keepNewerCloudVersion) doesn't keep the version they replaced.
+          final adapter = _adapters[type];
+          final local = adapter == null ? null : await adapter.getLocalById(entityId);
+          if (adapter != null && local != null) {
+            await adapter.applyRemoteUpsert(entityId, adapter.toFirestoreFields(local), DateTime.now());
+          }
           await (_db.update(_db.syncOutbox)..where(rowsOf)).write(
             SyncOutboxCompanion(
               status: const Value(SyncOutboxStatus.pending),
@@ -852,7 +866,21 @@ class SyncEngine {
       if (local is FamilyActivity && local.occurredAt == null && await _adoptStored(adapter, row)) {
         return;
       }
-      final data = Map<String, dynamic>.from(adapter.toFirestoreFields(local));
+      // An upload is stamped with the server's time, so it always looks
+      // newest. A change that waited on this phone (offline, signed out,
+      // another account signed in) must not overwrite a newer change
+      // another phone made meanwhile — e.g. Haitham ticks a chore at 07:31,
+      // Kareem's phone uploads its older copy at 07:44 and unticks it.
+      // Whoever changed it last wins, not whoever uploaded last.
+      // Activity entries are write-once and never conflict.
+      if (local is! FamilyActivity && await _keepNewerCloudVersion(adapter, row, local, docRef)) {
+        return;
+      }
+      // Uploads what the phone holds now, not what it held before the check
+      // above: a cloud version adopted meanwhile must not be overwritten
+      // with the copy read earlier.
+      final current = local is FamilyActivity ? local : await adapter.getLocalById(row.entityId) ?? local;
+      final data = Map<String, dynamic>.from(adapter.toFirestoreFields(current));
       data['updatedAt'] = FieldValue.serverTimestamp();
       // Only ever reached via drainNow(), which only ever runs once
       // _activeFamilyId is set — which start() only does after confirming
@@ -1021,6 +1049,50 @@ class SyncEngine {
         Iterable() => v.map(_jsonSafe).toList(),
         _ => v.toString(),
       };
+
+  /// Before uploading [row]: keeps the cloud version instead — applies it
+  /// locally, drops this entity's queued changes and returns true — when
+  /// both hold:
+  /// 1. someone else changed it since this phone last adopted a cloud
+  ///    version of it ([SyncVersions]; server times only, so this phone's
+  ///    own earlier uploads never count, whatever its clock says), and
+  /// 2. that change is newer than this phone's edit ([local]'s `updatedAt`)
+  ///    — whoever changed it last wins, not whoever uploaded last.
+  /// Reads from the server, never the cache; offline it throws and the push
+  /// retries later, as before. If the phone's copy changed again while
+  /// reading, nothing is touched and the newer edit is uploaded next time.
+  Future<bool> _keepNewerCloudVersion(
+    SyncAdapter adapter,
+    SyncOutboxData row,
+    Object local,
+    DocumentReference<Map<String, dynamic>> docRef,
+  ) async {
+    // Read before the cloud: a version adopted while the read is in flight
+    // (e.g. the sign-in reconciliation running alongside this drain) must
+    // not count as "seen" for this comparison.
+    final seen = await (_db.select(_db.syncVersions)
+          ..where((v) => v.entityType.equalsValue(row.entityType) & v.entityId.equals(row.entityId)))
+        .getSingleOrNull();
+    final snap = await docRef.get(const GetOptions(source: Source.server));
+    final cloud = snap.data();
+    final cloudUpdatedAt = (cloud?['updatedAt'] as Timestamp?)?.toDate();
+    if (cloud == null || cloudUpdatedAt == null) return false;
+    if (seen != null && cloudUpdatedAt.microsecondsSinceEpoch <= seen.cloudUpdatedAtMicros) return false;
+    final localUpdatedAt = adapter.updatedAtOf(local);
+    if (!cloudUpdatedAt.isAfter(localUpdatedAt)) return false;
+    return _db.transaction(() async {
+      final now = await adapter.getLocalById(row.entityId);
+      if (now == null || adapter.updatedAtOf(now) != localUpdatedAt) return false;
+      await _applyRemote(adapter, row.entityId, cloud, cloudUpdatedAt);
+      await (_db.delete(_db.syncOutbox)
+            ..where((o) =>
+                o.entityType.equalsValue(row.entityType) &
+                o.entityId.equals(row.entityId) &
+                o.familyId.equals(row.familyId)))
+          .go();
+      return true;
+    });
+  }
 
   /// Replaces the local row with the stored cloud document and drops the
   /// queued push, if the document exists. Reads from the server.

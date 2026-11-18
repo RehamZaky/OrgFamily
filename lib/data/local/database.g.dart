@@ -10242,6 +10242,299 @@ class SyncRejectionsCompanion extends UpdateCompanion<SyncRejection> {
   }
 }
 
+class $SyncVersionsTable extends SyncVersions
+    with TableInfo<$SyncVersionsTable, SyncVersion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncVersionsTable(this.attachedDatabase, [this._alias]);
+  @override
+  late final GeneratedColumnWithTypeConverter<SyncEntityType, int> entityType =
+      GeneratedColumn<int>(
+        'entity_type',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<SyncEntityType>($SyncVersionsTable.$converterentityType);
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  @override
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cloudUpdatedAtMicrosMeta =
+      const VerificationMeta('cloudUpdatedAtMicros');
+  @override
+  late final GeneratedColumn<int> cloudUpdatedAtMicros = GeneratedColumn<int>(
+    'cloud_updated_at_micros',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    entityType,
+    entityId,
+    cloudUpdatedAtMicros,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_versions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncVersion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('cloud_updated_at_micros')) {
+      context.handle(
+        _cloudUpdatedAtMicrosMeta,
+        cloudUpdatedAtMicros.isAcceptableOrUnknown(
+          data['cloud_updated_at_micros']!,
+          _cloudUpdatedAtMicrosMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_cloudUpdatedAtMicrosMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {entityType, entityId};
+  @override
+  SyncVersion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncVersion(
+      entityType: $SyncVersionsTable.$converterentityType.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}entity_type'],
+        )!,
+      ),
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      cloudUpdatedAtMicros: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cloud_updated_at_micros'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncVersionsTable createAlias(String alias) {
+    return $SyncVersionsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<SyncEntityType, int, int> $converterentityType =
+      const EnumIndexConverter<SyncEntityType>(SyncEntityType.values);
+}
+
+class SyncVersion extends DataClass implements Insertable<SyncVersion> {
+  final SyncEntityType entityType;
+  final String entityId;
+
+  /// Microseconds since epoch, exactly as the server gave it — a
+  /// date-time column would round to whole seconds and make the same
+  /// version look older than itself.
+  final int cloudUpdatedAtMicros;
+  const SyncVersion({
+    required this.entityType,
+    required this.entityId,
+    required this.cloudUpdatedAtMicros,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    {
+      map['entity_type'] = Variable<int>(
+        $SyncVersionsTable.$converterentityType.toSql(entityType),
+      );
+    }
+    map['entity_id'] = Variable<String>(entityId);
+    map['cloud_updated_at_micros'] = Variable<int>(cloudUpdatedAtMicros);
+    return map;
+  }
+
+  SyncVersionsCompanion toCompanion(bool nullToAbsent) {
+    return SyncVersionsCompanion(
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      cloudUpdatedAtMicros: Value(cloudUpdatedAtMicros),
+    );
+  }
+
+  factory SyncVersion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncVersion(
+      entityType: $SyncVersionsTable.$converterentityType.fromJson(
+        serializer.fromJson<int>(json['entityType']),
+      ),
+      entityId: serializer.fromJson<String>(json['entityId']),
+      cloudUpdatedAtMicros: serializer.fromJson<int>(
+        json['cloudUpdatedAtMicros'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'entityType': serializer.toJson<int>(
+        $SyncVersionsTable.$converterentityType.toJson(entityType),
+      ),
+      'entityId': serializer.toJson<String>(entityId),
+      'cloudUpdatedAtMicros': serializer.toJson<int>(cloudUpdatedAtMicros),
+    };
+  }
+
+  SyncVersion copyWith({
+    SyncEntityType? entityType,
+    String? entityId,
+    int? cloudUpdatedAtMicros,
+  }) => SyncVersion(
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    cloudUpdatedAtMicros: cloudUpdatedAtMicros ?? this.cloudUpdatedAtMicros,
+  );
+  SyncVersion copyWithCompanion(SyncVersionsCompanion data) {
+    return SyncVersion(
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      cloudUpdatedAtMicros: data.cloudUpdatedAtMicros.present
+          ? data.cloudUpdatedAtMicros.value
+          : this.cloudUpdatedAtMicros,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncVersion(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('cloudUpdatedAtMicros: $cloudUpdatedAtMicros')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(entityType, entityId, cloudUpdatedAtMicros);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncVersion &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.cloudUpdatedAtMicros == this.cloudUpdatedAtMicros);
+}
+
+class SyncVersionsCompanion extends UpdateCompanion<SyncVersion> {
+  final Value<SyncEntityType> entityType;
+  final Value<String> entityId;
+  final Value<int> cloudUpdatedAtMicros;
+  final Value<int> rowid;
+  const SyncVersionsCompanion({
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.cloudUpdatedAtMicros = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncVersionsCompanion.insert({
+    required SyncEntityType entityType,
+    required String entityId,
+    required int cloudUpdatedAtMicros,
+    this.rowid = const Value.absent(),
+  }) : entityType = Value(entityType),
+       entityId = Value(entityId),
+       cloudUpdatedAtMicros = Value(cloudUpdatedAtMicros);
+  static Insertable<SyncVersion> custom({
+    Expression<int>? entityType,
+    Expression<String>? entityId,
+    Expression<int>? cloudUpdatedAtMicros,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (cloudUpdatedAtMicros != null)
+        'cloud_updated_at_micros': cloudUpdatedAtMicros,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncVersionsCompanion copyWith({
+    Value<SyncEntityType>? entityType,
+    Value<String>? entityId,
+    Value<int>? cloudUpdatedAtMicros,
+    Value<int>? rowid,
+  }) {
+    return SyncVersionsCompanion(
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      cloudUpdatedAtMicros: cloudUpdatedAtMicros ?? this.cloudUpdatedAtMicros,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (entityType.present) {
+      map['entity_type'] = Variable<int>(
+        $SyncVersionsTable.$converterentityType.toSql(entityType.value),
+      );
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (cloudUpdatedAtMicros.present) {
+      map['cloud_updated_at_micros'] = Variable<int>(
+        cloudUpdatedAtMicros.value,
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncVersionsCompanion(')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('cloudUpdatedAtMicros: $cloudUpdatedAtMicros, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -10268,6 +10561,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $FamilySettingsTable familySettings = $FamilySettingsTable(this);
   late final $SyncRejectionsTable syncRejections = $SyncRejectionsTable(this);
+  late final $SyncVersionsTable syncVersions = $SyncVersionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -10290,6 +10584,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     familyActivities,
     familySettings,
     syncRejections,
+    syncVersions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17231,6 +17526,174 @@ typedef $$SyncRejectionsTableProcessedTableManager =
       SyncRejection,
       PrefetchHooks Function()
     >;
+typedef $$SyncVersionsTableCreateCompanionBuilder =
+    SyncVersionsCompanion Function({
+      required SyncEntityType entityType,
+      required String entityId,
+      required int cloudUpdatedAtMicros,
+      Value<int> rowid,
+    });
+typedef $$SyncVersionsTableUpdateCompanionBuilder =
+    SyncVersionsCompanion Function({
+      Value<SyncEntityType> entityType,
+      Value<String> entityId,
+      Value<int> cloudUpdatedAtMicros,
+      Value<int> rowid,
+    });
+
+class $$SyncVersionsTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnWithTypeConverterFilters<SyncEntityType, SyncEntityType, int>
+  get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cloudUpdatedAtMicros => $composableBuilder(
+    column: $table.cloudUpdatedAtMicros,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncVersionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get entityType => $composableBuilder(
+    column: $table.entityType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get entityId => $composableBuilder(
+    column: $table.entityId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cloudUpdatedAtMicros => $composableBuilder(
+    column: $table.cloudUpdatedAtMicros,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncVersionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncVersionsTable> {
+  $$SyncVersionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumnWithTypeConverter<SyncEntityType, int> get entityType =>
+      $composableBuilder(
+        column: $table.entityType,
+        builder: (column) => column,
+      );
+
+  GeneratedColumn<String> get entityId =>
+      $composableBuilder(column: $table.entityId, builder: (column) => column);
+
+  GeneratedColumn<int> get cloudUpdatedAtMicros => $composableBuilder(
+    column: $table.cloudUpdatedAtMicros,
+    builder: (column) => column,
+  );
+}
+
+class $$SyncVersionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncVersionsTable,
+          SyncVersion,
+          $$SyncVersionsTableFilterComposer,
+          $$SyncVersionsTableOrderingComposer,
+          $$SyncVersionsTableAnnotationComposer,
+          $$SyncVersionsTableCreateCompanionBuilder,
+          $$SyncVersionsTableUpdateCompanionBuilder,
+          (
+            SyncVersion,
+            BaseReferences<_$AppDatabase, $SyncVersionsTable, SyncVersion>,
+          ),
+          SyncVersion,
+          PrefetchHooks Function()
+        > {
+  $$SyncVersionsTableTableManager(_$AppDatabase db, $SyncVersionsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncVersionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncVersionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncVersionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<SyncEntityType> entityType = const Value.absent(),
+                Value<String> entityId = const Value.absent(),
+                Value<int> cloudUpdatedAtMicros = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncVersionsCompanion(
+                entityType: entityType,
+                entityId: entityId,
+                cloudUpdatedAtMicros: cloudUpdatedAtMicros,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required SyncEntityType entityType,
+                required String entityId,
+                required int cloudUpdatedAtMicros,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncVersionsCompanion.insert(
+                entityType: entityType,
+                entityId: entityId,
+                cloudUpdatedAtMicros: cloudUpdatedAtMicros,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncVersionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncVersionsTable,
+      SyncVersion,
+      $$SyncVersionsTableFilterComposer,
+      $$SyncVersionsTableOrderingComposer,
+      $$SyncVersionsTableAnnotationComposer,
+      $$SyncVersionsTableCreateCompanionBuilder,
+      $$SyncVersionsTableUpdateCompanionBuilder,
+      (
+        SyncVersion,
+        BaseReferences<_$AppDatabase, $SyncVersionsTable, SyncVersion>,
+      ),
+      SyncVersion,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17269,4 +17732,6 @@ class $AppDatabaseManager {
       $$FamilySettingsTableTableManager(_db, _db.familySettings);
   $$SyncRejectionsTableTableManager get syncRejections =>
       $$SyncRejectionsTableTableManager(_db, _db.syncRejections);
+  $$SyncVersionsTableTableManager get syncVersions =>
+      $$SyncVersionsTableTableManager(_db, _db.syncVersions);
 }

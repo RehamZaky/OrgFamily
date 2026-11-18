@@ -13,6 +13,7 @@ import 'tables/savings_goals_table.dart';
 import 'tables/shopping_table.dart';
 import 'tables/sync_outbox_table.dart';
 import 'tables/sync_rejections_table.dart';
+import 'tables/sync_versions_table.dart';
 import 'tables/tasks_table.dart';
 
 part 'database.g.dart';
@@ -48,6 +49,7 @@ const defaultShoppingCategories = [
     FamilyActivities,
     FamilySettings,
     SyncRejections,
+    SyncVersions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -55,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 21;
 
   /// Whether [table] already has [column] — lets a migration step check
   /// before altering, so it's safe to resume after a partial failure (see
@@ -292,6 +294,14 @@ class AppDatabase extends _$AppDatabase {
             }
             if (!await _tableExists('sync_rejections')) {
               await m.createTable(syncRejections);
+            }
+          }
+          if (from < 21) {
+            // Last adopted cloud version per item (sync_versions_table.dart).
+            // Starts empty: until an item syncs again, an upload falls back
+            // to comparing edit times.
+            if (!await _tableExists('sync_versions')) {
+              await m.createTable(syncVersions);
             }
           }
         },

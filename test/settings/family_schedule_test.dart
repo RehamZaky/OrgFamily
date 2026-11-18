@@ -98,8 +98,11 @@ void main() {
     expect(await kareem.outbox(), isEmpty);
   });
 
-  test("the Owner's offline change is kept over a cloud copy, uploaded on reconnect, "
-      'and reaches the other phone', () async {
+  // Until 2026-11-18 the offline change won even over a newer cloud copy
+  // (whoever uploaded last won). That lost a chore Haitham ticked when
+  // Kareem's phone uploaded its older copy; now whoever changed it last wins.
+  test("the Owner's offline change is kept while offline, but a newer cloud copy wins on "
+      'reconnect — never overwritten by the older edit', () async {
     final kareem = _Phone(firestore, _ownerUid);
     final mariam = _Phone(firestore, 'uid-mariam');
     addTearDown(kareem.close);
@@ -114,7 +117,8 @@ void main() {
     expect(await kareem.outbox(), hasLength(1));
 
     // Meanwhile a different cloud copy appears (e.g. the Owner's other
-    // device), newer than the local edit: it must not overwrite it.
+    // device), newer than the local edit: it doesn't overwrite the waiting
+    // edit while offline.
     await Future<void>.delayed(const Duration(milliseconds: 20));
     await cloudDoc().set({
       'schoolWeekdays': [6, 7],
@@ -127,11 +131,34 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 20));
     kareem.adapter.failWith = null; // back online
     await kareem.reconnect();
+    // Back online, the newer cloud copy wins: kept in the cloud, taken on
+    // by Kareem's phone, and the older waiting edit is dropped.
+    expect((await cloudDoc().get()).data()!['schoolWeekdays'], [6, 7]);
+    expect((await cloudDoc().get()).data()!['weekStartDay'], 6);
+    expect(await kareem.outbox(), isEmpty);
+    expect(await kareem.schedule(), isNot(_mondayToFriday));
+    expect(await mariam.schedule(), isNot(_mondayToFriday));
+  });
+
+  test("the Owner's offline change, newer than the cloud copy, uploads on reconnect "
+      'and reaches the other phone', () async {
+    final kareem = _Phone(firestore, _ownerUid);
+    final mariam = _Phone(firestore, 'uid-mariam');
+    addTearDown(kareem.close);
+    addTearDown(mariam.close);
+    await kareem.startSync();
+    await mariam.startSync();
+
+    kareem.adapter.failWith = 'unavailable'; // offline
+    await kareem.settings.save(_mondayToFriday, signedInUid: _ownerUid);
+    await _settle();
+    expect(await kareem.outbox(), hasLength(1));
+
+    kareem.adapter.failWith = null; // back online
+    await kareem.reconnect();
     expect((await cloudDoc().get()).data()!['schoolWeekdays'], [1, 2, 3, 4, 5]);
     expect((await cloudDoc().get()).data()!['weekStartDay'], 1);
     expect(await kareem.outbox(), isEmpty);
-
-    // Mariam's phone picks it up and her schedule follows.
     expect(await mariam.schedule(), _mondayToFriday);
   });
 

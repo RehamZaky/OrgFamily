@@ -33,6 +33,8 @@ void main() {
     expect(profile.familyId, 'fam-1');
     expect(profile.removedAt, isNull);
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.data.values.first, 20);
+    expect(version.data.values.first, 21);
+    // Schema 21: last adopted cloud version per item, empty after upgrade.
+    expect(await db.select(db.syncVersions).get(), isEmpty);
   });
 }
