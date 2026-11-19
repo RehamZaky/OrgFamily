@@ -380,6 +380,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get later => 'Later';
 
   @override
+  String get tasksNoDate => 'No date';
+
+  @override
   String get tasksTabAll => 'All';
 
   @override
@@ -1215,6 +1218,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickAddTaskVoiceUnavailable =>
       'Voice input isn\'t available on this device';
+
+  @override
+  String get quickAddTaskListening => 'Listening…';
+
+  @override
+  String get quickAddTaskStopListening => 'Stop listening';
+
+  @override
+  String get quickAddTaskVoiceNotHeard => 'Didn\'t catch that. Try again.';
+
+  @override
+  String get quickAddTaskVoiceLanguageUnavailable =>
+      'Voice input in this language isn\'t available on this phone.';
 
   @override
   String get quickAddTaskDateShort => 'Date';

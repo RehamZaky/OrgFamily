@@ -411,9 +411,38 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 final overdueTasks = tasks.where(_isOverdue).toList();
                 final restTasks = tasks.where((t) => !_isOverdue(t)).toList();
 
-                // Today/Upcoming/Completed are already a single focused
-                // bucket — only "All" benefits from being broken back down
-                // by day, since it spans everything at once.
+                // Undated tasks (e.g. an overdue task whose date was
+                // removed) appear in Today but are not due today: they get
+                // their own "No date" section, so they never look like
+                // something created for or due today.
+                if (_tab == _TaskTab.today) {
+                  final dueToday = restTasks.where((t) => t.dueDate != null).toList();
+                  final undated = restTasks.where((t) => t.dueDate == null).toList();
+                  return ListView(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
+                    children: [
+                      ..._overdueSection(overdueTasks, members),
+                      if (dueToday.isNotEmpty) ...[
+                        _GroupHeader(label: l10n.today, count: dueToday.length),
+                        for (final t in dueToday)
+                          _TaskCard(task: t, member: members[t.assigneeId]),
+                        const SizedBox(height: 12),
+                      ],
+                      if (undated.isNotEmpty) ...[
+                        _GroupHeader(
+                            key: const Key('tasksNoDateSection'),
+                            label: l10n.tasksNoDate,
+                            count: undated.length),
+                        for (final t in undated)
+                          _TaskCard(task: t, member: members[t.assigneeId]),
+                      ],
+                    ],
+                  );
+                }
+
+                // Upcoming/Completed are already a single focused bucket —
+                // only "All" benefits from being broken back down by day,
+                // since it spans everything at once.
                 if (_tab != _TaskTab.all) {
                   return ListView(
                     padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),
@@ -428,11 +457,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 final today = <Task>[];
                 final tomorrow = <Task>[];
                 final later = <Task>[];
+                final undated = <Task>[];
                 for (final t in restTasks) {
                   final d = t.dueDate;
-                  if (d != null && d.isToday) {
+                  if (d == null) {
+                    undated.add(t);
+                  } else if (d.isToday) {
                     today.add(t);
-                  } else if (d != null && d.isTomorrow) {
+                  } else if (d.isTomorrow) {
                     tomorrow.add(t);
                   } else {
                     later.add(t);
@@ -458,6 +490,15 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     if (later.isNotEmpty) ...[
                       _GroupHeader(label: l10n.later, count: later.length),
                       for (final t in later)
+                        _TaskCard(task: t, member: members[t.assigneeId]),
+                      const SizedBox(height: 12),
+                    ],
+                    if (undated.isNotEmpty) ...[
+                      _GroupHeader(
+                          key: const Key('tasksNoDateSection'),
+                          label: l10n.tasksNoDate,
+                          count: undated.length),
+                      for (final t in undated)
                         _TaskCard(task: t, member: members[t.assigneeId]),
                     ],
                   ],
@@ -508,7 +549,7 @@ class _TabChip extends StatelessWidget {
 }
 
 class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.label, required this.count});
+  const _GroupHeader({super.key, required this.label, required this.count});
 
   final String label;
   final int count;

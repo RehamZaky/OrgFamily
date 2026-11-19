@@ -722,6 +722,12 @@ abstract class AppLocalizations {
   /// **'Later'**
   String get later;
 
+  /// No description provided for @tasksNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get tasksNoDate;
+
   /// No description provided for @tasksTabAll.
   ///
   /// In en, this message translates to:
@@ -2215,6 +2221,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice input isn\'t available on this device'**
   String get quickAddTaskVoiceUnavailable;
+
+  /// No description provided for @quickAddTaskListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get quickAddTaskListening;
+
+  /// No description provided for @quickAddTaskStopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get quickAddTaskStopListening;
+
+  /// No description provided for @quickAddTaskVoiceNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Try again.'**
+  String get quickAddTaskVoiceNotHeard;
+
+  /// No description provided for @quickAddTaskVoiceLanguageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input in this language isn\'t available on this phone.'**
+  String get quickAddTaskVoiceLanguageUnavailable;
 
   /// No description provided for @quickAddTaskDateShort.
   ///

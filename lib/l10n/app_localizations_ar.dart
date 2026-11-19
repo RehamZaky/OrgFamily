@@ -399,6 +399,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get later => 'لاحقًا';
 
   @override
+  String get tasksNoDate => 'بدون تاريخ';
+
+  @override
   String get tasksTabAll => 'الكل';
 
   @override
@@ -1263,6 +1266,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quickAddTaskVoiceUnavailable =>
       'الإدخال الصوتي غير متاح على هذا الجهاز';
+
+  @override
+  String get quickAddTaskListening => 'جارٍ الاستماع…';
+
+  @override
+  String get quickAddTaskStopListening => 'إيقاف الاستماع';
+
+  @override
+  String get quickAddTaskVoiceNotHeard => 'لم أسمع شيئًا. حاول مرة أخرى.';
+
+  @override
+  String get quickAddTaskVoiceLanguageUnavailable =>
+      'الإدخال الصوتي بهذه اللغة غير متاح على هذا الهاتف.';
 
   @override
   String get quickAddTaskDateShort => 'التاريخ';
