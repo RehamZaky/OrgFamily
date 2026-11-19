@@ -24,6 +24,7 @@ import '../../settings/providers/reminder_providers.dart';
 import '../domain/default_reminder.dart';
 import '../../smart_tasks/call/call_task.dart';
 import '../../smart_tasks/call/dialer.dart';
+import '../domain/task_date_range.dart';
 
 class TaskFormScreen extends ConsumerStatefulWidget {
   const TaskFormScreen({
@@ -183,11 +184,12 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   Future<void> _pickDate() async {
     _unfocus();
+    final range = taskDateRange(isNewTask: widget.existing == null, current: _dueDate);
     final date = await showDatePicker(
       context: context,
-      initialDate: _dueDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      initialDate: range.initial,
+      firstDate: range.first,
+      lastDate: range.last,
     );
     _unfocus();
     if (date == null) return;

@@ -30,6 +30,7 @@ import '../../smart_tasks/parser/smart_task_draft.dart';
 import '../../smart_tasks/parser/smart_task_parser.dart';
 import '../../smart_tasks/ui/smart_task_preview_sheet.dart';
 import '../domain/default_reminder.dart';
+import '../domain/task_date_range.dart';
 
 /// The fast path for adding a task: a full-width title field (with voice
 /// input below it) plus the two shortcuts most tasks actually need — date
@@ -243,11 +244,12 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
 
   Future<void> _pickDate() async {
     _unfocus();
+    final range = taskDateRange(isNewTask: true, current: _dueDate);
     final date = await showDatePicker(
       context: context,
-      initialDate: _dueDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      initialDate: range.initial,
+      firstDate: range.first,
+      lastDate: range.last,
     );
     _unfocus();
     if (date == null) return;
