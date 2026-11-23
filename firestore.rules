@@ -118,6 +118,33 @@ service cloud.firestore {
         && d.schoolWeekdays.toSet().hasOnly([1, 2, 3, 4, 5, 6, 7]);
     }
 
+    // Whether [uid] is a member of the family right now: on the family
+    // doc's memberUids, or holding a joinedUids grant the Owner hasn't
+    // revoked.
+    function isActiveMemberUid(familyId, uid) {
+      return uid is string && (
+        uid in get(/databases/$(database)/documents/families/$(familyId)).data.memberUids
+        || exists(/databases/$(database)/documents/families/$(familyId)/joinedUids/$(uid))
+      );
+    }
+
+    // Joining with invite [code]: it was claimed by this account, for this
+    // family, made by someone else who is still a member, is still valid,
+    // and was claimed within the last hour (the app grants right after
+    // claiming). Release audit finding A (2026-11-19): without these, a
+    // removed adult could rejoin with an invite they made themselves
+    // before removal, or with the old invite they first joined with.
+    function isValidJoin(familyId, code) {
+      let invite = get(/databases/$(database)/documents/invites/$(code)).data;
+      return invite.usedByUid == request.auth.uid
+        && invite.familyId == familyId
+        && invite.createdByUid != request.auth.uid
+        && isActiveMemberUid(familyId, invite.createdByUid)
+        && request.time < invite.expiresAt
+        && invite.usedAt is timestamp
+        && request.time < invite.usedAt + duration.value(1, 'h');
+    }
+
     function isDirectOrJoinedMember(memberUids, familyId) {
       return isSignedIn() && (
         request.auth.uid in memberUids
@@ -192,7 +219,11 @@ service cloud.firestore {
       // expires, or the inviter name the next joiner would be shown.
       allow update: if isSignedIn()
         && resource.data.usedByUid == null
+        && resource.data.createdByUid != request.auth.uid
         && request.resource.data.usedByUid == request.auth.uid
+        // The server's time (FieldValue.serverTimestamp), never a client
+        // value: joining is only allowed within an hour of this stamp.
+        && request.resource.data.usedAt == request.time
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['usedByUid', 'usedAt'])
         && request.time < resource.data.expiresAt;
 
@@ -258,8 +289,7 @@ service cloud.firestore {
         allow read: if isFamilyMember(familyId);
         allow create: if isSignedIn()
           && request.auth.uid == uid
-          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.usedByUid == request.auth.uid
-          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteCode)).data.familyId == familyId;
+          && isValidJoin(familyId, request.resource.data.inviteCode);
         // P0 proposal: the Owner can revoke a joined adult (removes their
         // access to everything below). Nobody else can; nothing is edited.
         allow update: if false;
