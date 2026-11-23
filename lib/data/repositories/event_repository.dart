@@ -2,6 +2,8 @@ import 'package:drift/drift.dart';
 
 import '../../core/notifications/notification_service.dart';
 import '../../core/permissions/family_permissions.dart';
+import '../../features/calendar/domain/event_access.dart';
+import '../../features/tasks/domain/task_access.dart';
 import '../local/database.dart';
 import '../local/tables/events_table.dart';
 import '../local/tables/family_members_table.dart';
@@ -16,8 +18,10 @@ class EventRepository {
     this._sync, {
     ActivityLog? activity,
     int? Function()? eventReminderMinutes,
+    TaskAccount? Function()? account,
   }) : _activity = activity,
-       _eventReminderMinutes = eventReminderMinutes ?? (() => 15);
+       _eventReminderMinutes = eventReminderMinutes ?? (() => 15),
+       _account = account ?? (() => null);
 
   final AppDatabase _db;
   final NotificationService _notifications;
@@ -30,6 +34,18 @@ class EventRepository {
   /// it to every event at once. Only this phone's local notifications are
   /// affected — the shared event records never change.
   final int? Function() _eventReminderMinutes;
+
+  /// The signed-in account the server will see (null: the family doesn't
+  /// sync). Recorded as a new event's creator; only it or the Owner may
+  /// change or delete the event — see [accountMayChangeEvent].
+  final TaskAccount? Function() _account;
+
+  /// Throws unless this account may change or delete [event].
+  void _checkChange(Event event, FamilyRole actingRole) {
+    if (!accountMayChangeEvent(event, _account())) {
+      throw FamilyPermissionException(FamilyAction.manageCalendar, actingRole);
+    }
+  }
 
   Future<Event?> getById(String id) {
     return (_db.select(_db.events)..where((e) => e.id.equals(id) & e.deletedAt.isNull()))
@@ -132,6 +148,7 @@ class EventRepository {
               category: Value(category),
               colorValue: Value(colorValue),
               attachmentPath: Value(attachmentPath),
+              createdByUid: Value(_account()?.uid),
               updatedAt: Value(DateTime.now()),
             ),
           );
@@ -159,8 +176,15 @@ class EventRepository {
     if (!canPerform(actingRole, FamilyAction.manageCalendar)) {
       throw FamilyPermissionException(FamilyAction.manageCalendar, actingRole);
     }
+    final existing = await (_db.select(_db.events)..where((e) => e.id.equals(event.id)))
+        .getSingleOrNull();
+    if (existing != null) _checkChange(existing, actingRole);
     await _db.transaction(() async {
-      await _db.update(_db.events).replace(event.copyWith(updatedAt: DateTime.now()));
+      // createdByUid never changes after creation.
+      await _db.update(_db.events).replace(event.copyWith(
+            updatedAt: DateTime.now(),
+            createdByUid: Value(existing?.createdByUid ?? event.createdByUid),
+          ));
       await _setMembers(event.id, memberIds);
       await _sync.enqueueUpsert(db: _db, type: SyncEntityType.event, entityId: event.id);
       await _activity.maybeRecord(_db,
@@ -189,6 +213,7 @@ class EventRepository {
     // empty, which is fine since a deleted event's members don't matter.
     final now = DateTime.now();
     final event = await getById(id);
+    if (event != null) _checkChange(event, actingRole);
     await _db.transaction(() async {
       await (_db.delete(_db.eventMembers)..where((m) => m.eventId.equals(id))).go();
       await (_db.update(_db.events)..where((e) => e.id.equals(id)))

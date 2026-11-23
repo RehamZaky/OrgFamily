@@ -818,6 +818,7 @@
   "overdueNothingChanged": "ماتغيرش حاجة — المهام دي اتحدّثت قبل كده.",
   "taskEditNotAllowed": "يمكن فقط لمنشئ المهمة أو المكلَّف بها أو المالك تعديل هذه المهمة.",
   "taskDeleteNotAllowed": "يمكن فقط لمنشئ المهمة أو المالك حذف هذه المهمة.",
+  "eventChangeNotAllowed": "يمكن فقط لمنشئ الحدث أو المالك تعديل هذا الحدث أو حذفه.",
   "removeMemberOffline": "تعذّرت إزالة {name} الآن. تحقّق من الاتصال وحاول مرة أخرى.",
   "familyReadOnlyCopy": "لم تعد عضوًا في العائلة.",
   "familyRemovedTitle": "تمت الإزالة من العائلة",

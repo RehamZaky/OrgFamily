@@ -479,8 +479,54 @@ service cloud.firestore {
         allow delete: if false;
       }
 
+      // ── Events (release audit finding D, events part, 2026-11-23) ─────
+      // An event's shape is what EventSyncAdapter.toFirestoreFields
+      // uploads plus the engine's updatedAt. createdByUid is the creating
+      // account, recorded by the app and never changed. Every member reads
+      // events; only the Owner or the creating account changes one,
+      // including marking it deleted or restoring it. An event with no
+      // creator (made before creators were recorded, or before the family
+      // synced) is the Owner's: only the Owner may upload or change it.
+      // Never hard-deleted: sync needs the tombstone. category is a
+      // bounded string, not a fixed list, so a newer app's new category
+      // isn't refused.
+      function eventFields() {
+        return ['title', 'description', 'startAt', 'endAt', 'location', 'category',
+                'colorValue', 'memberIds', 'createdAt', 'createdByUid', 'deletedAt', 'updatedAt'];
+      }
+
+      function isEventShape(d) {
+        return d.keys().hasOnly(eventFields())
+          && d.keys().hasAll(['title', 'startAt'])
+          && d.title is string && d.title.size() <= 1000
+          && d.startAt is timestamp
+          && (d.get('endAt', null) == null || d.endAt is timestamp)
+          && (d.get('description', null) == null
+              || (d.description is string && d.description.size() <= 10000))
+          && (d.get('location', null) == null
+              || (d.location is string && d.location.size() <= 1000))
+          && (d.get('category', null) == null
+              || (d.category is string && d.category.size() <= 64))
+          && (d.get('colorValue', null) == null || d.colorValue is int)
+          && (d.get('memberIds', null) == null
+              || (d.memberIds is list && d.memberIds.size() <= 100))
+          && (d.get('deletedAt', null) == null || d.deletedAt is timestamp)
+          && (d.get('createdByUid', null) == null || d.createdByUid is string);
+      }
+
       match /events/{eventId} {
-        allow read, write: if isFamilyMember(familyId);
+        allow read: if isFamilyMember(familyId);
+        allow create: if isFamilyMember(familyId)
+          && isEventShape(request.resource.data)
+          && (request.resource.data.get('createdByUid', null) == request.auth.uid
+              || (request.resource.data.get('createdByUid', null) == null
+                  && isFamilyOwner(familyId)));
+        allow update: if isFamilyMember(familyId)
+          && isEventShape(request.resource.data)
+          && unchanged(['createdAt', 'createdByUid'])
+          && (isFamilyOwner(familyId)
+              || resource.data.get('createdByUid', null) == request.auth.uid);
+        allow delete: if false;
       }
 
       match /shoppingLists/{listId} {

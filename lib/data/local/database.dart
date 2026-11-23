@@ -57,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 21;
+  int get schemaVersion => 22;
 
   /// Whether [table] already has [column] — lets a migration step check
   /// before altering, so it's safe to resume after a partial failure (see
@@ -302,6 +302,13 @@ class AppDatabase extends _$AppDatabase {
             // to comparing edit times.
             if (!await _tableExists('sync_versions')) {
               await m.createTable(syncVersions);
+            }
+          }
+          if (from < 22) {
+            // Release audit finding D: the creating account of an event
+            // (events_table.dart). Existing events keep none (Owner-only).
+            if (!await _columnExists('events', 'created_by_uid')) {
+              await m.addColumn(events, events.createdByUid);
             }
           }
         },

@@ -56,6 +56,7 @@ class EventSyncAdapter implements SyncAdapter<EventWithMembers> {
       'colorValue': e.colorValue,
       'memberIds': row.memberIds,
       'createdAt': e.createdAt,
+      'createdByUid': e.createdByUid,
       'deletedAt': e.deletedAt,
     };
   }
@@ -91,6 +92,7 @@ class EventSyncAdapter implements SyncAdapter<EventWithMembers> {
               category: Value(EventCategory.values.byName(fields['category'] as String)),
               colorValue: Value(fields['colorValue'] as int?),
               createdAt: Value(toDateOrNull(fields['createdAt']) ?? DateTime.now()),
+              createdByUid: Value(fields['createdByUid'] as String?),
               updatedAt: Value(updatedAt),
               deletedAt: Value(toDateOrNull(fields['deletedAt'])),
             ),

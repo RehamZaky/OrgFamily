@@ -4,6 +4,8 @@ Branch **`feature/voice-listening-indicator`** (worktree `D:\wt\mic`), commit `7
 Status: **committed locally; not pushed, not merged, Firestore rules not deployed.** Each of those needs separate approval.
 Date: 2026-11-19 (first version 2026-11-16, APK 2012).
 
+> ⚠️ **Before deploying these Firestore rules, every family phone must run build 2022 or newer** (built from the finding D events commit or later). The new rules refuse an event without its creator, so a phone on an older build would have its new events refused. Check each phone's version first.
+
 ## 1. What's in the branch
 
 `main` (`a93cece`) → … → `a028502` (Smart Tasks Phase 2), then:
@@ -16,7 +18,8 @@ Date: 2026-11-19 (first version 2026-11-16, APK 2012).
 | `e91fecb` | Voice input (continuous listening, Arabic, listening bar), "No date" section, translated Today/Tomorrow |
 | `7b85dd8` | New tasks cannot be dated in the past (shared `taskDateRange` helper) |
 | `c2df976` | Finding A fix (rules + emulator tests) and this report |
-| next commit | Finding C fix (family doc fields) |
+| `e2d50e8` | Finding C fix (family doc fields) |
+| next commit | Finding D, events part: events record their creator (schema 22); only the creator or the Owner changes or deletes an event |
 
 `feature/security-p0` and `feature/assigned-reminders` have no commits of their own (both at `a028502`); their work was uncommitted in `D:\wt\sec`, `D:\projects\OrgFamily` and `D:\wt\b2010`/`D:\wt\od`. Audit (2026-11-19): every line those trees add is in this branch or was deliberately replaced later (schema 20 → 21, shortened removal message, Overdue's account-aware checks, the `_applyRemote` hook, the once-only removal notice). Not included, by decision: the 13 unrelated files in `D:\projects\OrgFamily` (docs, avatar, budget, member profile and their strings).
 
@@ -41,7 +44,8 @@ Integration changes:
 
 - Schema **19 → 20** (security): `tasks.created_by_uid`, `family_profile.removed_at` (local), table `sync_rejections` (local), outbox status `rejected`.
 - Schema **20 → 21** (sync fix): table `sync_versions` (local only) — the last cloud version each item adopted.
-- Both steps are guarded (column/table existence checks). Tested: `schema20_migration_test` (19 → 21); audit probe 2026-11-19 with real schema 19 and schema 20 files without `sync_versions` → both reach 21 with data kept. On a device: Kareem's phone upgraded 20 → 21 (APK 2013, 2026-11-18).
+- Schema **21 → 22** (finding D, events): `events.created_by_uid` (nullable); existing events keep none.
+- Every step is guarded (column/table existence checks). Tested: `schema20_migration_test` upgrades real schema 19, 20 and 21 files (each without anything added later) to 22 with data kept. On a device: Kareem's phone upgraded 20 → 21 (APK 2013, 2026-11-18); 21 → 22 not yet on a device.
 - Older tasks get `created_by_uid` from the Owner's phone backfill after it syncs.
 
 ## 4. Firestore rules (`firestore.rules`)
@@ -57,7 +61,7 @@ Verified (emulator): only the Owner manages profiles and roles; the "owner" role
 | **A** | A removed adult could regain access: make an invite while still a member, claim it after removal and recreate their `joinedUids` grant; or recreate the grant with the old invite they first joined with. | **Fixed in this commit.** A grant needs an invite claimed by this account, for this family, made by **someone else who is still a member**, still valid, and claimed **within the last hour**; nobody may claim their own invite, and a claim must stamp the server's time (`usedAt == request.time`), so the hour can't be stretched with a client-chosen `usedAt`. The claim and the grant stay two separate writes: a grant without a claim, with someone else's claim, after the invite is deleted, or in one batch with the claim is refused. 18 emulator tests (`removed_member_rejoin.test.mjs`) + 1 in `invites.test.mjs`. |
 | **B** | An adult can create a task naming another linked account (e.g. the Owner's) as `createdByUid`, if `createdByMemberId` is that account's profile. Grants no extra rights, but the "created by" is wrong. | **Unresolved.** |
 | **C** | Any member may add or change fields of the family document other than `ownerUid`/`memberUids`. | **Fixed (separate commit after A).** The family doc may hold only `ownerUid`, `memberUids` and `updatedAt` (a timestamp), on create and update, for every member including the Owner. Checked first: the live production doc has exactly these three fields; the app writes them with a plain `.set()`. 9 emulator tests (`family_doc_fields.test.mjs`). |
-| **D** | Events, shopping lists, shopping items and responsibilities: any member may write or hard-delete anything (no field, role or creator checks). | **Unresolved** (P5, deferred by decision). |
+| **D** | Events, shopping lists, shopping items and responsibilities: any member may write or hard-delete anything (no field, role or creator checks). | **Events: fixed (separate commit after C).** The app records the creating account (`createdByUid`, schema 22) and never changes it; the rules require it to be the writer's own account (only the Owner may upload an event with none, made before syncing), keep it and `createdAt` unchangeable, and let **only the Owner or the creator** change an event, mark it deleted or restore it. Every member still views every event. Older events with no recorded creator are the Owner's. Only the app's fields, type and length checks, no hard delete. The app shows a lock note and refuses with a message; the repository refuses too. 15 emulator tests (`events.test.mjs`), 12 app tests (`test/calendar/event_access_test.dart`). **Shopping lists, shopping items and responsibilities: outside the agreed scope, unresolved.** |
 
 Remaining limits after the A fix:
 - An Owner who removes an adult **within an hour** of their joining: until that hour ends, that adult can recreate the grant with their joining invite, if it hasn't expired.
@@ -69,9 +73,9 @@ Remaining limits after the A fix:
 
 | Check | Result |
 |---|---|
-| Full Flutter suite | **964 / 964** |
-| Firestore rules, emulator (Java 21) | **153 / 153** (125 earlier + 19 for finding A + 9 for finding C) |
-| Mutation checks (each condition removed in turn) | finding A 6 / 6, finding C 3 / 3 caught |
+| Full Flutter suite | **978 / 978** |
+| Firestore rules, emulator (Java 21) | **168 / 168** (125 earlier + 19 for finding A + 9 for finding C + 15 for finding D, events) |
+| Mutation checks (each condition removed in turn) | finding A 6 / 6, finding C 3 / 3, finding D events: rules 8 / 8, app 3 / 3 caught |
 | `flutter analyze` | 2 findings, both baseline (files unchanged since `a028502`); no new ones |
 | Baseline failures | none |
 
@@ -90,7 +94,9 @@ Publishing scan: no secrets or credentials; phone numbers in tests/docs are made
 | Permissions | 18 |
 | No APK built yet from | `7b85dd8` or this commit (this commit changes no app code) |
 
-Other family phones: a new build installed by the family (2026-11-19); each must be on 2012 or later before the rules are deployed, or their task uploads will be refused.
+Other family phones: a new build installed by the family (2026-11-19).
+
+**Before the rules are deployed, every phone must run a build that includes the events change (versionCode 2022 or later, built from the finding D commit or later):** the new rules refuse an event without its creator, so an older build's new events would be refused. Builds 2012–2021 satisfy only the task rules.
 
 ## 7. Device checks
 
@@ -109,11 +115,12 @@ Open:
 
 ## 8. Next steps (each needs approval)
 
-1. Save the live production rules (Firebase Console → Firestore → Rules) as the rollback.
-2. Deploy: `firebase deploy --only firestore:rules --project orgfamily-c40ae` from `D:\wt\mic`, with `firestore.rules` matching the commit.
-3. Open the app on the Owner's phone (backfill), then the refused-upload check and a quick add/edit/tick on every phone.
-4. Push `feature/voice-listening-indicator`; open the pull request into `main` on GitHub.
+1. Build and install a release with the events change (2022+) on **every** family phone; check each phone's version.
+2. Save the live production rules (Firebase Console → Firestore → Rules) as the rollback.
+3. Deploy: `firebase deploy --only firestore:rules --project orgfamily-c40ae` from `D:\wt\mic`, with `firestore.rules` matching the commit.
+4. Open the app on the Owner's phone (backfill), then the refused-upload check and a quick add/edit/tick on every phone, including adding, editing and deleting an event (by its creator, by another adult, by the Owner).
+5. Push `feature/voice-listening-indicator`; open the pull request into `main` on GitHub.
 
-Rollback: Firebase Console → Firestore → Rules → history → restore the previous version. Apps 2012+ were tested on the phones under the current production rules, so a rollback locks nobody out; it only brings back the old weaknesses.
+Rollback: Firebase Console → Firestore → Rules → history → restore the previous version. Apps 2012+ (including the events change, which only adds a field the old rules accept) work under the current production rules, so a rollback locks nobody out; it only brings back the old weaknesses.
 
 The repository is **public**: this report and the other `docs/security` files describe weaknesses that stay live in production until the rules are deployed.

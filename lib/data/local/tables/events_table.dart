@@ -36,6 +36,12 @@ class Events extends Table {
   /// flyer) — same on-device storage pattern as member/family photos.
   TextColumn get attachmentPath => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  /// The account that created the event (Firebase uid), recorded at
+  /// creation and never changed — firestore.rules let only this account or
+  /// the Owner change or delete the event. Null for an event made before
+  /// creators were recorded, or while the family didn't sync: only the
+  /// Owner may change those. See `tasks_table.dart`'s `createdByUid`.
+  TextColumn get createdByUid => text().nullable()();
   /// Firestore sync bookkeeping — see `tasks_table.dart`'s `updatedAt`/
   /// `deletedAt` doc comments. [EventMembers] has no timestamps of its own:
   /// it's denormalized into this event's Firestore doc as a `memberIds`

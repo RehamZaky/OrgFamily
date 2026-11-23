@@ -402,6 +402,7 @@ final eventRepositoryProvider = Provider<EventRepository>((ref) {
     // A removed member's read-only copy reminds nobody (null cancels).
     eventReminderMinutes: () =>
         ref.read(familyReadOnlyProvider) ? null : ref.read(phoneReminderPreferencesProvider).eventMinutes,
+    account: () => ref.read(taskAccountProvider),
   );
 });
 

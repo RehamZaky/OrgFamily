@@ -2805,6 +2805,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يمكن فقط لمنشئ المهمة أو المالك حذف هذه المهمة.';
 
   @override
+  String get eventChangeNotAllowed =>
+      'يمكن فقط لمنشئ الحدث أو المالك تعديل هذا الحدث أو حذفه.';
+
+  @override
   String removeMemberOffline(String name) {
     return 'تعذّرت إزالة $name الآن. تحقّق من الاتصال وحاول مرة أخرى.';
   }

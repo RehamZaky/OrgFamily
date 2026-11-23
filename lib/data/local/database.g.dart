@@ -2166,6 +2166,17 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _createdByUidMeta = const VerificationMeta(
+    'createdByUid',
+  );
+  @override
+  late final GeneratedColumn<String> createdByUid = GeneratedColumn<String>(
+    'created_by_uid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -2202,6 +2213,7 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
     colorValue,
     attachmentPath,
     createdAt,
+    createdByUid,
     updatedAt,
     deletedAt,
   ];
@@ -2286,6 +2298,15 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('created_by_uid')) {
+      context.handle(
+        _createdByUidMeta,
+        createdByUid.isAcceptableOrUnknown(
+          data['created_by_uid']!,
+          _createdByUidMeta,
+        ),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -2353,6 +2374,10 @@ class $EventsTable extends Events with TableInfo<$EventsTable, Event> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      createdByUid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_uid'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -2398,6 +2423,13 @@ class Event extends DataClass implements Insertable<Event> {
   final String? attachmentPath;
   final DateTime createdAt;
 
+  /// The account that created the event (Firebase uid), recorded at
+  /// creation and never changed — firestore.rules let only this account or
+  /// the Owner change or delete the event. Null for an event made before
+  /// creators were recorded, or while the family didn't sync: only the
+  /// Owner may change those. See `tasks_table.dart`'s `createdByUid`.
+  final String? createdByUid;
+
   /// Firestore sync bookkeeping — see `tasks_table.dart`'s `updatedAt`/
   /// `deletedAt` doc comments. [EventMembers] has no timestamps of its own:
   /// it's denormalized into this event's Firestore doc as a `memberIds`
@@ -2417,6 +2449,7 @@ class Event extends DataClass implements Insertable<Event> {
     this.colorValue,
     this.attachmentPath,
     required this.createdAt,
+    this.createdByUid,
     required this.updatedAt,
     this.deletedAt,
   });
@@ -2450,6 +2483,9 @@ class Event extends DataClass implements Insertable<Event> {
       map['attachment_path'] = Variable<String>(attachmentPath);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || createdByUid != null) {
+      map['created_by_uid'] = Variable<String>(createdByUid);
+    }
     map['updated_at'] = Variable<DateTime>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
       map['deleted_at'] = Variable<DateTime>(deletedAt);
@@ -2482,6 +2518,9 @@ class Event extends DataClass implements Insertable<Event> {
           ? const Value.absent()
           : Value(attachmentPath),
       createdAt: Value(createdAt),
+      createdByUid: createdByUid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByUid),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
@@ -2508,6 +2547,7 @@ class Event extends DataClass implements Insertable<Event> {
       colorValue: serializer.fromJson<int?>(json['colorValue']),
       attachmentPath: serializer.fromJson<String?>(json['attachmentPath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdByUid: serializer.fromJson<String?>(json['createdByUid']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
@@ -2529,6 +2569,7 @@ class Event extends DataClass implements Insertable<Event> {
       'colorValue': serializer.toJson<int?>(colorValue),
       'attachmentPath': serializer.toJson<String?>(attachmentPath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdByUid': serializer.toJson<String?>(createdByUid),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
@@ -2546,6 +2587,7 @@ class Event extends DataClass implements Insertable<Event> {
     Value<int?> colorValue = const Value.absent(),
     Value<String?> attachmentPath = const Value.absent(),
     DateTime? createdAt,
+    Value<String?> createdByUid = const Value.absent(),
     DateTime? updatedAt,
     Value<DateTime?> deletedAt = const Value.absent(),
   }) => Event(
@@ -2562,6 +2604,7 @@ class Event extends DataClass implements Insertable<Event> {
         ? attachmentPath.value
         : this.attachmentPath,
     createdAt: createdAt ?? this.createdAt,
+    createdByUid: createdByUid.present ? createdByUid.value : this.createdByUid,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
@@ -2584,6 +2627,9 @@ class Event extends DataClass implements Insertable<Event> {
           ? data.attachmentPath.value
           : this.attachmentPath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdByUid: data.createdByUid.present
+          ? data.createdByUid.value
+          : this.createdByUid,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
@@ -2603,6 +2649,7 @@ class Event extends DataClass implements Insertable<Event> {
           ..write('colorValue: $colorValue, ')
           ..write('attachmentPath: $attachmentPath, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdByUid: $createdByUid, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
           ..write(')'))
@@ -2622,6 +2669,7 @@ class Event extends DataClass implements Insertable<Event> {
     colorValue,
     attachmentPath,
     createdAt,
+    createdByUid,
     updatedAt,
     deletedAt,
   );
@@ -2640,6 +2688,7 @@ class Event extends DataClass implements Insertable<Event> {
           other.colorValue == this.colorValue &&
           other.attachmentPath == this.attachmentPath &&
           other.createdAt == this.createdAt &&
+          other.createdByUid == this.createdByUid &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
 }
@@ -2656,6 +2705,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
   final Value<int?> colorValue;
   final Value<String?> attachmentPath;
   final Value<DateTime> createdAt;
+  final Value<String?> createdByUid;
   final Value<DateTime> updatedAt;
   final Value<DateTime?> deletedAt;
   final Value<int> rowid;
@@ -2671,6 +2721,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.colorValue = const Value.absent(),
     this.attachmentPath = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdByUid = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2687,6 +2738,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     this.colorValue = const Value.absent(),
     this.attachmentPath = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.createdByUid = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2705,6 +2757,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Expression<int>? colorValue,
     Expression<String>? attachmentPath,
     Expression<DateTime>? createdAt,
+    Expression<String>? createdByUid,
     Expression<DateTime>? updatedAt,
     Expression<DateTime>? deletedAt,
     Expression<int>? rowid,
@@ -2721,6 +2774,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       if (colorValue != null) 'color_value': colorValue,
       if (attachmentPath != null) 'attachment_path': attachmentPath,
       if (createdAt != null) 'created_at': createdAt,
+      if (createdByUid != null) 'created_by_uid': createdByUid,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
@@ -2739,6 +2793,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
     Value<int?>? colorValue,
     Value<String?>? attachmentPath,
     Value<DateTime>? createdAt,
+    Value<String?>? createdByUid,
     Value<DateTime>? updatedAt,
     Value<DateTime?>? deletedAt,
     Value<int>? rowid,
@@ -2755,6 +2810,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
       colorValue: colorValue ?? this.colorValue,
       attachmentPath: attachmentPath ?? this.attachmentPath,
       createdAt: createdAt ?? this.createdAt,
+      createdByUid: createdByUid ?? this.createdByUid,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
@@ -2799,6 +2855,9 @@ class EventsCompanion extends UpdateCompanion<Event> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (createdByUid.present) {
+      map['created_by_uid'] = Variable<String>(createdByUid.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -2825,6 +2884,7 @@ class EventsCompanion extends UpdateCompanion<Event> {
           ..write('colorValue: $colorValue, ')
           ..write('attachmentPath: $attachmentPath, ')
           ..write('createdAt: $createdAt, ')
+          ..write('createdByUid: $createdByUid, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
@@ -12396,6 +12456,7 @@ typedef $$EventsTableCreateCompanionBuilder =
       Value<int?> colorValue,
       Value<String?> attachmentPath,
       Value<DateTime> createdAt,
+      Value<String?> createdByUid,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
       Value<int> rowid,
@@ -12413,6 +12474,7 @@ typedef $$EventsTableUpdateCompanionBuilder =
       Value<int?> colorValue,
       Value<String?> attachmentPath,
       Value<DateTime> createdAt,
+      Value<String?> createdByUid,
       Value<DateTime> updatedAt,
       Value<DateTime?> deletedAt,
       Value<int> rowid,
@@ -12515,6 +12577,11 @@ class $$EventsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12636,6 +12703,11 @@ class $$EventsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -12714,6 +12786,11 @@ class $$EventsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByUid => $composableBuilder(
+    column: $table.createdByUid,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -12809,6 +12886,7 @@ class $$EventsTableTableManager
                 Value<int?> colorValue = const Value.absent(),
                 Value<String?> attachmentPath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdByUid = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -12824,6 +12902,7 @@ class $$EventsTableTableManager
                 colorValue: colorValue,
                 attachmentPath: attachmentPath,
                 createdAt: createdAt,
+                createdByUid: createdByUid,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 rowid: rowid,
@@ -12841,6 +12920,7 @@ class $$EventsTableTableManager
                 Value<int?> colorValue = const Value.absent(),
                 Value<String?> attachmentPath = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> createdByUid = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<DateTime?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -12856,6 +12936,7 @@ class $$EventsTableTableManager
                 colorValue: colorValue,
                 attachmentPath: attachmentPath,
                 createdAt: createdAt,
+                createdByUid: createdByUid,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 rowid: rowid,

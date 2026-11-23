@@ -408,7 +408,9 @@ class _EventTile extends ConsumerWidget {
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      confirmDismiss: (_) async => checkPermission(context, ref, FamilyAction.manageCalendar),
+      confirmDismiss: (_) async =>
+          checkPermission(context, ref, FamilyAction.manageCalendar) &&
+          checkEventChange(context, ref, event),
       onDismissed: (_) => ref.read(eventRepositoryProvider).deleteEvent(
             event.id,
             actingRole: ref.read(activeRoleProvider),
@@ -664,7 +666,9 @@ class _DayEventRow extends ConsumerWidget {
         ),
         child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
-      confirmDismiss: (_) async => checkPermission(context, ref, FamilyAction.manageCalendar),
+      confirmDismiss: (_) async =>
+          checkPermission(context, ref, FamilyAction.manageCalendar) &&
+          checkEventChange(context, ref, event),
       onDismissed: (_) => ref.read(eventRepositoryProvider).deleteEvent(
             event.id,
             actingRole: ref.read(activeRoleProvider),

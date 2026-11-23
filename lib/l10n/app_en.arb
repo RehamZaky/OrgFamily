@@ -1261,6 +1261,7 @@
   "overdueNothingChanged": "Nothing changed — these tasks were already updated.",
   "taskEditNotAllowed": "Only the task's creator, the person it's assigned to or the Owner can change this task.",
   "taskDeleteNotAllowed": "Only the task's creator or the Owner can delete this task.",
+  "eventChangeNotAllowed": "Only the event's creator or the Owner can change or delete this event.",
   "removeMemberOffline": "Couldn't remove {name} right now. Check the connection and try again.",
   "familyReadOnlyCopy": "No longer a family member.",
   "familyRemovedTitle": "Removed from the family",

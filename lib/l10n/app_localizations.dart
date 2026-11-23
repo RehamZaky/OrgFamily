@@ -4633,6 +4633,12 @@ abstract class AppLocalizations {
   /// **'Only the task\'s creator or the Owner can delete this task.'**
   String get taskDeleteNotAllowed;
 
+  /// No description provided for @eventChangeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the event\'s creator or the Owner can change or delete this event.'**
+  String get eventChangeNotAllowed;
+
   /// No description provided for @removeMemberOffline.
   ///
   /// In en, this message translates to:

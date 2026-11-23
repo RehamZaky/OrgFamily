@@ -2713,6 +2713,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only the task\'s creator or the Owner can delete this task.';
 
   @override
+  String get eventChangeNotAllowed =>
+      'Only the event\'s creator or the Owner can change or delete this event.';
+
+  @override
   String removeMemberOffline(String name) {
     return 'Couldn\'t remove $name right now. Check the connection and try again.';
   }

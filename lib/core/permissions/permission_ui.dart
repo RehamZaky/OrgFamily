@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/local/database.dart';
 import '../../data/providers.dart';
+import '../../features/calendar/domain/event_access.dart';
 import '../../features/family/providers/family_providers.dart';
 import '../../features/tasks/domain/task_access.dart';
 import '../../features/tasks/domain/task_status_calculator.dart';
@@ -57,6 +58,21 @@ bool checkTaskDelete(BuildContext context, WidgetRef ref, Task task) {
       accountMayDeleteTask(task, ref.read(taskAccountProvider));
   if (ok) return true;
   _deny(context, AppLocalizations.of(context)!.taskDeleteNotAllowed);
+  return false;
+}
+
+/// Whether the signed-in account may change or delete [event]: its
+/// creator or the Owner — the rule EventRepository and firestore.rules
+/// enforce (see [accountMayChangeEvent]).
+bool eventChangeAllowed(WidgetRef ref, Event event) =>
+    accountMayChangeEvent(event, ref.read(taskAccountProvider));
+
+/// [eventChangeAllowed] as a guard (save, delete, swipe): shows why and
+/// returns false when denied.
+bool checkEventChange(BuildContext context, WidgetRef ref, Event event) {
+  if (_readOnly(context, ref)) return false;
+  if (eventChangeAllowed(ref, event)) return true;
+  _deny(context, AppLocalizations.of(context)!.eventChangeNotAllowed);
   return false;
 }
 
