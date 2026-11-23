@@ -15,7 +15,8 @@ Date: 2026-11-19 (first version 2026-11-16, APK 2012).
 | `e6a08b2` | Sync fix: a waiting change never overwrites a newer cloud version (schema 21) |
 | `e91fecb` | Voice input (continuous listening, Arabic, listening bar), "No date" section, translated Today/Tomorrow |
 | `7b85dd8` | New tasks cannot be dated in the past (shared `taskDateRange` helper) |
-| this commit | Finding A fix (rules + emulator tests) and this report |
+| `c2df976` | Finding A fix (rules + emulator tests) and this report |
+| next commit | Finding C fix (family doc fields) |
 
 `feature/security-p0` and `feature/assigned-reminders` have no commits of their own (both at `a028502`); their work was uncommitted in `D:\wt\sec`, `D:\projects\OrgFamily` and `D:\wt\b2010`/`D:\wt\od`. Audit (2026-11-19): every line those trees add is in this branch or was deliberately replaced later (schema 20 → 21, shortened removal message, Overdue's account-aware checks, the `_applyRemote` hook, the once-only removal notice). Not included, by decision: the 13 unrelated files in `D:\projects\OrgFamily` (docs, avatar, budget, member profile and their strings).
 
@@ -55,7 +56,7 @@ Verified (emulator): only the Owner manages profiles and roles; the "owner" role
 |---|---|---|
 | **A** | A removed adult could regain access: make an invite while still a member, claim it after removal and recreate their `joinedUids` grant; or recreate the grant with the old invite they first joined with. | **Fixed in this commit.** A grant needs an invite claimed by this account, for this family, made by **someone else who is still a member**, still valid, and claimed **within the last hour**; nobody may claim their own invite, and a claim must stamp the server's time (`usedAt == request.time`), so the hour can't be stretched with a client-chosen `usedAt`. The claim and the grant stay two separate writes: a grant without a claim, with someone else's claim, after the invite is deleted, or in one batch with the claim is refused. 18 emulator tests (`removed_member_rejoin.test.mjs`) + 1 in `invites.test.mjs`. |
 | **B** | An adult can create a task naming another linked account (e.g. the Owner's) as `createdByUid`, if `createdByMemberId` is that account's profile. Grants no extra rights, but the "created by" is wrong. | **Unresolved.** |
-| **C** | Any member may add or change fields of the family document other than `ownerUid`/`memberUids`. | **Unresolved.** |
+| **C** | Any member may add or change fields of the family document other than `ownerUid`/`memberUids`. | **Fixed (separate commit after A).** The family doc may hold only `ownerUid`, `memberUids` and `updatedAt` (a timestamp), on create and update, for every member including the Owner. Checked first: the live production doc has exactly these three fields; the app writes them with a plain `.set()`. 9 emulator tests (`family_doc_fields.test.mjs`). |
 | **D** | Events, shopping lists, shopping items and responsibilities: any member may write or hard-delete anything (no field, role or creator checks). | **Unresolved** (P5, deferred by decision). |
 
 Remaining limits after the A fix:
@@ -69,8 +70,8 @@ Remaining limits after the A fix:
 | Check | Result |
 |---|---|
 | Full Flutter suite | **964 / 964** |
-| Firestore rules, emulator (Java 21) | **144 / 144** (125 earlier + 19 for finding A) |
-| Mutation checks on the finding A rule (each condition removed in turn) | 6 / 6 caught |
+| Firestore rules, emulator (Java 21) | **153 / 153** (125 earlier + 19 for finding A + 9 for finding C) |
+| Mutation checks (each condition removed in turn) | finding A 6 / 6, finding C 3 / 3 caught |
 | `flutter analyze` | 2 findings, both baseline (files unchanged since `a028502`); no new ones |
 | Baseline failures | none |
 

@@ -145,6 +145,14 @@ service cloud.firestore {
         && request.time < invite.usedAt + duration.value(1, 'h');
     }
 
+    // The family doc holds only what FamilyProfileSyncAdapter writes plus
+    // the sync engine's updatedAt. Release audit finding C (2026-11-19):
+    // without this, any member could add or change other fields.
+    function isFamilyDocShape(d) {
+      return d.keys().hasOnly(['ownerUid', 'memberUids', 'updatedAt'])
+        && (!('updatedAt' in d) || d.updatedAt is timestamp);
+    }
+
     function isDirectOrJoinedMember(memberUids, familyId) {
       return isSignedIn() && (
         request.auth.uid in memberUids
@@ -261,17 +269,19 @@ service cloud.firestore {
       // onboarding goes through the invites/joinedUids flow below instead
       // of ever mutating memberUids.
       allow create: if isSignedIn()
+        && isFamilyDocShape(request.resource.data)
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.memberUids.size() == 1
         && request.resource.data.memberUids[0] == request.auth.uid;
 
       // ownerUid/memberUids are authorization metadata, immutable after
-      // creation by anyone, including the owner — any other field a
-      // member adds later (there are none yet) may change freely. A
+      // creation by anyone, including the owner; the doc has no other
+      // fields (isFamilyDocShape), so an update only refreshes updatedAt. A
       // joined-via-invite adult's access is proven by their own
       // joinedUids doc below, never by appending to this array, so this
       // stays untouched by invitations.
       allow update: if isDirectOrJoinedMember(resource.data.memberUids, familyId)
+        && isFamilyDocShape(request.resource.data)
         && request.resource.data.ownerUid == resource.data.ownerUid
         && request.resource.data.memberUids == resource.data.memberUids;
 
