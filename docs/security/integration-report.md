@@ -1,10 +1,10 @@
 # Integration report: security × reminders × voice (final)
 
 Branch **`feature/voice-listening-indicator`** (worktree `D:\wt\mic`), up to `1ed94fb` (finding D, events) plus this report update.
-Status: **committed locally; not pushed, not merged, Firestore rules not deployed.** Each of those needs separate approval.
+Status: **Firestore rules deployed to `orgfamily-c40ae` (2026-11-28, see section 8); branch pushed to `origin`; not merged into `main`.**
 Date: 2026-11-28 (first version 2026-11-16, APK 2012; rules unchanged since `1ed94fb`, 2026-11-23).
 
-> ⚠️ **Before deploying these Firestore rules, every family phone must run build 2022 or newer** (built from the finding D events commit or later). The new rules refuse an event without its creator, so a phone on an older build would have its new events refused. Check each phone's version first.
+> ⚠️ **These Firestore rules are live. Every family phone needs build 2022 or newer** (built from the finding D events commit or later). The rules refuse an event without its creator, so a phone on an older build has its new events refused. Mariam's and Reem's phones were not checked (section 6).
 
 ## 1. What's in the branch
 
@@ -104,7 +104,7 @@ Publishing scan: no secrets or credentials; phone numbers in tests/docs are made
 
 Risk accepted with that decision: if either phone still runs a build older than 2022 when the rules are deployed, its new events are refused (and restored to the family's version), and on a build older than 2012 its task changes too. Fix: install APK 2022 on that phone; nothing else needs to change.
 
-**Before the rules are deployed, every phone must run a build that includes the events change (versionCode 2022 or later, built from the finding D commit or later):** the new rules refuse an event without its creator, so an older build's new events would be refused. Builds 2012–2021 satisfy only the task rules.
+**Every phone must run a build that includes the events change (versionCode 2022 or later, built from the finding D commit or later):** the rules refuse an event without its creator, so an older build's new events are refused. Builds 2012–2021 satisfy only the task rules.
 
 ## 7. Device checks
 
@@ -117,22 +117,33 @@ Done:
 - [x] Two-phone tests Kareem + Haitham on APK 2022 (2026-11-28): event creator lock (done by the family).
 - [x] Offline conflict, Kareem + Haitham on APK 2022 (2026-11-28): Kareem offline ticks a test task done (older change); Haitham then ticks and unticks it (newer change); Kareem reconnects. Result: both phones show it not done and Cloud sync says up to date, so the older waiting change did not overwrite the newer one. Kareem took a few minutes to show the newer version (upload retry wait after the offline failure).
 
+- [x] After the rules deploy, Kareem's phone (Owner, APK 2022, 2026-11-28): signed in; on opening the app Cloud sync showed **Synced / Up to date** with no "Changes not accepted", so the task-creator backfill's uploads (if any were waiting) were accepted. A test task was added, edited (title, priority) and ticked done; Cloud sync was **Up to date** afterwards with nothing refused, so the new rules accepted all three uploads.
+
+Limits of those post-deploy checks:
+- They ran on the **Owner's** phone only, so they show the Owner's normal writes still work; they don't exercise an adult's limits under the live rules.
+- No second phone was checked for the test task arriving; propagation was judged from Kareem's "Up to date" only.
+- Mariam's and Reem's phones: **intentionally not checked** (section 6).
+
 Open:
 - [ ] Assigned reminder: Kareem assigns to Haitham → only Haitham's phone rings (waiting for the reminder time).
-- [ ] Owner's phone after syncing: older tasks keep working (backfill ran).
 - [ ] Owner removes a **test** adult account; the removed phone shows one notice, no reminders ring.
-- [ ] After the rules deploy: a refused change → message, "Changes not accepted", family version restored.
+- [ ] Refused-upload recovery (message, "Changes not accepted", family version restored): **not verified on a physical device.** Build 2022 blocks such changes in the app before uploading (the Owner may change everything; an adult sees the lock note), so only an older build would trigger a real refusal. Covered by the 14 refused-upload app tests, passing at `1ed94fb`.
 
-## 8. Next steps (each needs approval)
+## 8. Deployment (2026-11-28)
 
-1. Check that **every** family phone runs 2022 (adb, or the event lock note on someone else's event); open the app on the Owner's phone so it is signed in and synced, ready for the task-creator backfill.
-2. Save the live production rules (Firebase Console → Firestore → Rules) as the rollback.
-3. Deploy: `firebase deploy --only firestore:rules --project orgfamily-c40ae` from `D:\wt\mic`, with `firestore.rules` matching the commit.
-4. Open the app on the Owner's phone (backfill), then the refused-upload check and a quick add/edit/tick on every phone, including adding, editing and deleting an event (by its creator, by another adult, by the Owner).
-5. Push `feature/voice-listening-indicator`; open the pull request into `main` on GitHub.
+| | |
+|---|---|
+| Backup of the previous production rules | `D:\projects\OrgFamily-releases\rules-backup\firestore.rules.production-before-2026-11-28` (copied from Firebase Console, 350 lines, SHA-256 `af5232a9…`) and `D:\projects\OrgFamily-releases\rules-backup\firestore.rules.production-live-2026-11-28_ruleset-adff4261.rules` (read from the Firebase Rules API just before the deploy; identical to the first apart from line endings). Content = the V2.2 rules of `1ca891e`; ruleset `adff4261-98f5-42ab-ac0e-8bd2b3d763c5`, released 2026-11-23 15:18 UTC. |
+| Checks before deploying | `firestore.rules` identical to `1ed94fb`; rules emulator suite 168 / 168 (28 suites, 0 failed / cancelled / skipped); active project `orgfamily-c40ae` |
+| Command | `firebase deploy --only firestore:rules --project orgfamily-c40ae` from `D:\wt\mic` (nothing else deployed) |
+| Result | **Deploy complete.** Ruleset `5edd10e9-2398-4232-b01d-be5368c96e4f`, released 2026-11-28 11:21 UTC; the live content was read back and is identical to `firestore.rules` at `1ed94fb`. |
 
-Rollback: Firebase Console → Firestore → Rules → history → restore the previous version. Apps 2012+ (including the events change, which only adds a field the old rules accept) work under the current production rules, so a rollback locks nobody out; it only brings back the old weaknesses.
+Note: the previous production ruleset (`adff4261`) was released on 2026-11-23 although its content was the October V2.2 rules, so the old rules were re-deployed from an older tree that day. Deploy rules only from this branch (or `main` after the merge), or the old rules come back.
 
-Deferred to a later branch (after the merge, no new build before the deploy): shorter "can't change" messages (task edit, task delete, event; "مالك العائلة" instead of "المالك") with their tests, and translated event reminder texts.
+Next steps (each needs approval): the open device checks above; the pull request into `main`.
 
-The repository is **public**: this report and the other `docs/security` files describe weaknesses that stay live in production until the rules are deployed.
+Rollback: Firebase Console → Firestore → Rules → history → restore ruleset `adff4261`, or deploy the backup file above. Apps 2012+ (including the events change, which only adds a field the old rules accept) work under the old rules, so a rollback locks nobody out; it only brings back the old weaknesses.
+
+Deferred to a later branch (after the merge): shorter "can't change" messages (task edit, task delete, event; "مالك العائلة" instead of "المالك") with their tests, and translated event reminder texts.
+
+The repository is **public**: this report and the other `docs/security` files describe weaknesses. A, C and D (events) are fixed in the deployed rules; **B** and **D** for shopping lists, shopping items and responsibilities are still live in production.
