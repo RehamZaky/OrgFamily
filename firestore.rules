@@ -341,6 +341,16 @@ service cloud.firestore {
         return !request.resource.data.diff(resource.data).affectedKeys().hasAny(keys);
       }
 
+      // A task or event an older build uploaded has no createdByUid key at
+      // all, while the app now always sends it, null when unknown. Adding
+      // that empty key names no creator, but only the Owner may do it:
+      // members get nothing from this.
+      function ownerAddsEmptyCreator(familyId) {
+        return isFamilyOwner(familyId)
+          && !('createdByUid' in resource.data)
+          && request.resource.data.get('createdByUid', null) == null;
+      }
+
       // The profile this account's invite was bound to (null if unbound).
       function boundMemberId(familyId) {
         let joined = /databases/$(database)/documents/families/$(familyId)/joinedUids/$(request.auth.uid);
@@ -471,7 +481,8 @@ service cloud.firestore {
         allow update: if isFamilyMember(familyId)
           && isTaskShape(request.resource.data)
           && unchanged(['createdByMemberId', 'createdAt'])
-          && (unchanged(['createdByUid']) || isOwnerBackfill(familyId))
+          && (unchanged(['createdByUid']) || isOwnerBackfill(familyId)
+              || ownerAddsEmptyCreator(familyId))
           && (unchanged(['deletedAt']) || mayDeleteTask(familyId))
           && (isCompletionOnly() || mayEditTask(familyId));
 
@@ -523,7 +534,8 @@ service cloud.firestore {
                   && isFamilyOwner(familyId)));
         allow update: if isFamilyMember(familyId)
           && isEventShape(request.resource.data)
-          && unchanged(['createdAt', 'createdByUid'])
+          && unchanged(['createdAt'])
+          && (unchanged(['createdByUid']) || ownerAddsEmptyCreator(familyId))
           && (isFamilyOwner(familyId)
               || resource.data.get('createdByUid', null) == request.auth.uid);
         allow delete: if false;
