@@ -144,6 +144,46 @@ void main() {
     expect(await db.select(db.syncOutbox).get(), isEmpty);
   });
 
+  test('an edit made while the previous upload is in flight is not undone', () async {
+    final adapter = _EditDuringUpload(db);
+    engine = SyncEngine(db, firestore, [adapter]);
+    engine.start(familyId, 'kareem');
+    await settle();
+    await queuedHere(chore(doneOn: sunday, updatedAt: sunday));
+    // The untick lands after the upload has read the ticked copy. Its time
+    // is before the server's stamp on that upload.
+    adapter.duringUpload = () => queuedHere(chore(doneOn: null, updatedAt: tickedAt));
+
+    await engine.drainNow();
+    await settle();
+    await engine.drainNow();
+    await settle();
+
+    expect((await local()).lastCompletedDate, isNull, reason: 'the newer edit stays on the phone');
+    expect(await cloudDoneOn(), isNull, reason: 'and reaches the cloud');
+    expect(await db.select(db.syncOutbox).get(), isEmpty);
+  });
+
+  test('"upload" after review wins even when the phone clock is behind', () async {
+    final ahead = DateTime(2030); // the server's stamp, later than the phone's "now"
+    engine.start(familyId, 'kareem');
+    await settle();
+    await queuedHere(chore(doneOn: sunday, updatedAt: sunday));
+    await db.update(db.syncOutbox).write(
+        const SyncOutboxCompanion(status: Value(SyncOutboxStatus.held)));
+    // Another phone's version, awaiting the member's decision here.
+    await cloudHas(chore(doneOn: tickedAt, updatedAt: tickedAt), ahead);
+    await settle();
+    expect((await local()).lastCompletedDate, sunday, reason: 'the held change is still here');
+
+    await engine.resolveReview({(SyncEntityType.responsibility, id): ReviewChoice.upload});
+    await engine.drainNow();
+    await settle();
+
+    expect(await cloudDoneOn(), sunday, reason: 'the member chose the version on this phone');
+    expect(await db.select(db.syncOutbox).get(), isEmpty);
+  });
+
   test("can't read the cloud: nothing is written, the change waits and retries", () async {
     await cloudHas(chore(doneOn: tickedAt, updatedAt: tickedAt), tickedAt);
     whenCalling(Invocation.method(#get, null))
@@ -159,4 +199,24 @@ void main() {
     expectations.clear();
     expect(await cloudDoneOn(), tickedAt, reason: 'never overwritten blind');
   });
+}
+
+/// Runs [duringUpload] once, just after the push has read the copy it is
+/// about to upload — a change made while that upload is in flight.
+class _EditDuringUpload extends ResponsibilitySyncAdapter {
+  _EditDuringUpload(super.db);
+  Future<void> Function()? duringUpload;
+  int _reads = 0;
+
+  @override
+  Future<Responsibility?> getLocalById(String id) async {
+    final row = await super.getLocalById(id);
+    // The push reads twice: before the cloud check, then the copy it sends.
+    final edit = duringUpload;
+    if (edit != null && ++_reads == 2) {
+      duringUpload = null;
+      await edit();
+    }
+    return row;
+  }
 }

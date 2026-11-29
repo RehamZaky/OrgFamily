@@ -30,13 +30,27 @@ class SyncEngine {
 
   Future<void> _applyRemote(SyncAdapter adapter, String id, Map<String, dynamic> data, DateTime updatedAt) async {
     await adapter.applyRemoteUpsert(id, data, updatedAt);
-    // The cloud version this phone now holds — see SyncVersions.
-    await _db.into(_db.syncVersions).insertOnConflictUpdate(SyncVersionsCompanion.insert(
-          entityType: adapter.entityType,
-          entityId: id,
-          cloudUpdatedAtMicros: updatedAt.microsecondsSinceEpoch,
-        ));
+    await _rememberVersion(adapter.entityType, id, updatedAt);
     onRemoteApplied?.call(adapter.entityType, id);
+  }
+
+  /// The cloud version this phone has seen — see SyncVersions.
+  Future<void> _rememberVersion(SyncEntityType type, String id, DateTime updatedAt) =>
+      _db.into(_db.syncVersions).insertOnConflictUpdate(SyncVersionsCompanion.insert(
+            entityType: type,
+            entityId: id,
+            cloudUpdatedAtMicros: updatedAt.microsecondsSinceEpoch,
+          ));
+
+  /// Whether [stored] holds the fields of [uploaded], ignoring the server's
+  /// `updatedAt` — i.e. nobody else wrote between this upload and its
+  /// read-back.
+  static bool _sameFields(Map<String, dynamic> uploaded, Map<String, dynamic> stored) {
+    // Dates come back as Timestamps: both sides as plain JSON first.
+    String norm(Object? v) => jsonEncode(_jsonSafe(v is DateTime ? Timestamp.fromDate(v) : v));
+    return uploaded.keys
+        .where((k) => k != 'updatedAt')
+        .every((k) => norm(uploaded[k]) == norm(stored[k]));
   }
 
   /// A permanently-inert engine — every method is a no-op. For a platform
@@ -639,12 +653,19 @@ class SyncEngine {
           .get();
       switch (choice) {
         case ReviewChoice.upload:
-          // The member saw the cloud version and chose to replace it: their
-          // change counts as made now, so the upload check
-          // (_keepNewerCloudVersion) doesn't keep the version they replaced.
+          // The member saw the cloud version and chose to replace it: that
+          // version is remembered as seen, so the upload check
+          // (_keepNewerCloudVersion) doesn't keep the version they replaced
+          // — even on a phone whose clock is behind the server's.
           final adapter = _adapters[type];
           final local = adapter == null ? null : await adapter.getLocalById(entityId);
           if (adapter != null && local != null) {
+            final seen = await _firestore!
+                .collection(adapter.collectionPath(familyId))
+                .doc(entityId)
+                .get(const GetOptions(source: Source.server));
+            final seenAt = (seen.data()?['updatedAt'] as Timestamp?)?.toDate();
+            if (seenAt != null) await _rememberVersion(type, entityId, seenAt);
             await adapter.applyRemoteUpsert(entityId, adapter.toFirestoreFields(local), DateTime.now());
           }
           await (_db.update(_db.syncOutbox)..where(rowsOf)).write(
@@ -899,6 +920,9 @@ class SyncEngine {
       // after an add, which the next push would then upload as undeleted.
       // That row's own push brings the server time in instead. Checked and
       // applied in one transaction, so a local write can't land between.
+      // The version is still remembered as this phone's own (when the cloud
+      // holds exactly what was uploaded), or that push would take it for
+      // another phone's newer change and drop the newer edit.
       await _db.transaction(() async {
         final changedSince = await (_db.select(_db.syncOutbox)
               ..where((o) =>
@@ -909,6 +933,8 @@ class SyncEngine {
             .get();
         if (changedSince.isEmpty) {
           await _applyRemote(adapter, row.entityId, resolved ?? data, resolvedUpdatedAt);
+        } else if (resolved != null && resolved['updatedAt'] is Timestamp && _sameFields(data, resolved)) {
+          await _rememberVersion(row.entityType, row.entityId, resolvedUpdatedAt);
         }
         await _removeOutboxRow(row.id);
       });

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:uuid/uuid.dart';
 
@@ -102,6 +103,13 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
   /// The running voice input, across Google's one-shot sessions.
   ContinuousDictation? _dictation;
 
+  /// The latest voice input, kept after it ends: its final words can still
+  /// arrive for a moment, and removing the spoken words must stop that too.
+  ContinuousDictation? _lastDictation;
+
+  /// What each voice input put in the title box, for the × to take out.
+  final _spoken = <String>[];
+
   // Voice input's listening indicator: elapsed time and voice level.
   DateTime? _listenStartedAt;
   Duration _listenElapsed = Duration.zero;
@@ -154,15 +162,27 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
 
   Future<void> _initSpeech() async {
     final available = await _speech.initialize(
-      onStatus: (status) {
-        if (status == 'listening') _dictation?.sessionListening();
-        if (status == 'done') _dictation?.sessionDone();
-        if (status == 'notListening') _dictation?.sessionStoppedListening();
-      },
-      onError: (error) => _dictation?.sessionError(error.errorMsg),
+      onStatus: _onSpeechStatus,
+      onError: _onSpeechError,
     );
-    if (mounted) setState(() => _speechEnabled = available);
+    if (!mounted) return;
+    // SpeechToText is one shared object and `initialize` ignores the
+    // listeners once it has run: without this, every later sheet would
+    // never hear "done" or an error (they'd still go to the first sheet).
+    _speech
+      ..statusListener = _onSpeechStatus
+      ..errorListener = _onSpeechError;
+    setState(() => _speechEnabled = available);
   }
+
+  void _onSpeechStatus(String status) {
+    if (status == 'listening') _dictation?.sessionListening();
+    if (status == 'done') _dictation?.sessionDone();
+    if (status == 'notListening') _dictation?.sessionStoppedListening();
+  }
+
+  void _onSpeechError(SpeechRecognitionError error) =>
+      _dictation?.sessionError(error.errorMsg);
 
   void _onDictationEnd(DictationEnd end, {required bool heardWords}) {
     if (!mounted) return;
@@ -208,6 +228,11 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
     final locales = await _speech.locales();
     if (!mounted || _dictation != null) return;
     final localeId = matchSpeechLocale([for (final l in locales) l.localeId], languageCode);
+    // Speech is added after what's already in the box (typed, or dictated
+    // before a stop), never over it.
+    final before = _titleController.text.trim();
+    final part = _spoken.length;
+    _spoken.add('');
     final dictation = ContinuousDictation(
       startSession: (onResult) => _speech.listen(
         // Android reports roughly -2 (silence) to 10 dB; mapped to 0–1.
@@ -225,9 +250,11 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
         ),
       ),
       stopSession: _speech.stop,
-      onText: (text) {
+      onText: (heard) {
         if (!mounted) return;
+        final text = '$before $heard'.trim();
         setState(() {
+          _spoken[part] = heard.trim();
           _titleController.text = text;
           _titleController.selection = TextSelection.collapsed(offset: text.length);
         });
@@ -237,9 +264,35 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
     setState(() {
       _voiceError = null;
       _dictation = dictation;
+      _lastDictation = dictation;
       _setListening(true);
     });
     await dictation.start();
+  }
+
+  /// Whether the title box still holds words from the mic. Spoken words the
+  /// person has since edited count as typed.
+  bool get _hasSpokenText =>
+      _spoken.any((s) => s.isNotEmpty && _titleController.text.contains(s));
+
+  /// The × in the title box: takes out the spoken words, keeps the typed
+  /// ones, and ends any voice input so no words on their way come back.
+  void _removeSpoken() {
+    _lastDictation?.dispose();
+    var text = _titleController.text;
+    for (final s in _spoken.reversed) {
+      final at = s.isEmpty ? -1 : text.lastIndexOf(s);
+      if (at >= 0) text = text.replaceRange(at, at + s.length, '');
+    }
+    text = text.replaceAll(RegExp(' {2,}'), ' ').trim();
+    setState(() {
+      _dictation = null;
+      _setListening(false);
+      _voiceError = null;
+      _spoken.clear();
+      _titleController.text = text;
+      _titleController.selection = TextSelection.collapsed(offset: text.length);
+    });
   }
 
   Future<void> _pickDate() async {
@@ -379,7 +432,9 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
   Future<void> _openSmart() async {
     final text = _titleController.text.trim();
     if (text.isEmpty) return;
-    if (_isListening) await _speech.stop();
+    // Ends the whole voice input, not just the recognizer's current session,
+    // so nothing restarts behind the confirmation.
+    await _dictation?.stop();
     if (!mounted) return;
     final ctx = ParseContext(
       now: ref.read(smartTaskClockProvider)(),
@@ -501,6 +556,14 @@ class _QuickAddTaskSheetState extends ConsumerState<_QuickAddTaskSheet> {
                   filled: true,
                   fillColor: context.colors.background,
                   contentPadding: const EdgeInsets.all(16),
+                  suffixIcon: !_hasSpokenText
+                      ? null
+                      : IconButton(
+                          key: const Key('quickAddClear'),
+                          tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                          onPressed: _removeSpoken,
+                          icon: const Icon(Icons.close_rounded),
+                        ),
                 ),
                 textCapitalization: TextCapitalization.sentences,
                 onChanged: (_) => setState(() {}),
