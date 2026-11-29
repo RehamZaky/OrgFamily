@@ -1,8 +1,8 @@
 # Integration report: security × reminders × voice (final)
 
-Branch **`feature/voice-listening-indicator`** (worktree `D:\wt\mic`), up to `1ed94fb` (finding D, events) plus this report update.
-Status: **Firestore rules deployed to `orgfamily-c40ae` (2026-11-28, see section 8); branch pushed to `origin`; not merged into `main`.**
-Date: 2026-11-28 (first version 2026-11-16, APK 2012; rules unchanged since `1ed94fb`, 2026-11-23).
+Branch **`feature/voice-listening-indicator`** (worktree `D:\wt\mic`), up to `584f937` (older tasks and events fix) plus this report update.
+Status: **Firestore rules deployed to `orgfamily-c40ae` (2026-11-28, see section 8; updated 2026-11-29, see section 9); branch pushed to `origin`; not merged into `main`.**
+Date: 2026-11-29 (first version 2026-11-16, APK 2012; rules last changed in `584f937`, 2026-11-29).
 
 > ⚠️ **These Firestore rules are live. Every family phone needs build 2022 or newer** (built from the finding D events commit or later). The rules refuse an event without its creator, so a phone on an older build has its new events refused. Mariam's and Reem's phones were not checked (section 6).
 
@@ -77,6 +77,7 @@ Remaining limits after the A fix:
 |---|---|
 | Full Flutter suite (2026-11-23, `1ed94fb`) | **978 / 978** |
 | Firestore rules, emulator (Java 21), re-run 2026-11-28 | **168 / 168**, 28 suites, 0 failed / cancelled / skipped (125 earlier + 19 for finding A + 9 for finding C + 15 for finding D, events) |
+| Firestore rules, emulator, at `584f937` (2026-11-29) | **201 / 201**, 35 suites, 0 failed / cancelled / skipped (168 + 33 in `legacy_records.test.mjs`) |
 | Mutation checks (each condition removed in turn) | finding A 6 / 6, finding C 3 / 3, finding D events: rules 8 / 8, app 3 / 3 caught |
 | `flutter analyze` | 2 findings, both baseline (files unchanged since `a028502`); no new ones |
 | Baseline failures | none |
@@ -139,7 +140,7 @@ Open:
 | Command | `firebase deploy --only firestore:rules --project orgfamily-c40ae` from `D:\wt\mic` (nothing else deployed) |
 | Result | **Deploy complete.** Ruleset `5edd10e9-2398-4232-b01d-be5368c96e4f`, released 2026-11-28 11:21 UTC; the live content was read back and is identical to `firestore.rules` at `1ed94fb`. |
 
-Note: the previous production ruleset (`adff4261`) was released on 2026-11-23 although its content was the October V2.2 rules, so the old rules were re-deployed from an older tree that day. Deploy rules only from this branch (or `main` after the merge), or the old rules come back.
+Note: the previous production ruleset (`adff4261`) was released on 2026-11-23 although its content was the October V2.2 rules, so the old rules were re-deployed from an older tree that day. Deploy rules only from this branch (or `main` after the merge), or the old rules come back. The ruleset of this section was replaced on 2026-11-29 (section 9).
 
 Next steps (each needs approval): the open device checks above; the pull request into `main`.
 
@@ -148,3 +149,24 @@ Rollback: Firebase Console → Firestore → Rules → history → restore rules
 Deferred to a later branch (after the merge): shorter "can't change" messages (task edit, task delete, event; "مالك العائلة" instead of "المالك") with their tests, and translated event reminder texts.
 
 The repository is **public**: this report and the other `docs/security` files describe weaknesses. A, C and D (events) are fixed in the deployed rules; **B** and **D** for shopping lists, shopping items and responsibilities are still live in production.
+
+## 9. Older tasks and events fix (2026-11-29)
+
+**Bug (live from 2026-11-28 to 2026-11-29).** A task or event uploaded before creators were recorded has no `createdByUid` key in the cloud, while the app sends it as null with every upload. The update rules counted adding the empty key as changing the creator, so every change to such a record was refused, **including the Owner's**, and the phone restored the cloud version. Found by code review of the pull request and reproduced in the emulator. It was missed because the device checks used new items and the rules tests did not send a full upload over a record without the key. How many records in the family's data were affected was not counted.
+
+**Fix (`584f937`).** `ownerAddsEmptyCreator`: only the Owner may add the empty key to a record that has none. A recorded creator still cannot be changed, emptied or removed; members gain nothing. Rules only: no new app build.
+
+**Remaining limits.**
+- Other members, including the assignee, cannot tick or edit such a task until the Owner has changed it once.
+- Changes refused before the fix are not sent again; they have to be made again.
+
+**Deployment.**
+
+| | |
+|---|---|
+| Before | Ruleset `5edd10e9-2398-4232-b01d-be5368c96e4f`; live content identical to `1ed94fb`. Backup: `D:\projects\OrgFamily-releases\rules-backup\firestore.rules.production-live-2026-11-29_ruleset-5edd10e9.rules` |
+| Tests | 201 / 201 on the deployed content |
+| Result | Firestore rules only, ruleset `823741bd-932b-4fef-b69c-6bc128bcdeaf`, released 2026-11-29 14:10 UTC; read back identical to `firestore.rules` at `584f937` |
+| Device check | Checked on the Owner's phone after the deploy (reported by the family, no problem reported; the item used and the Cloud sync status were not recorded). No second phone or non-Owner check. |
+
+Rollback: restore ruleset `5edd10e9`. This brings the bug back.
