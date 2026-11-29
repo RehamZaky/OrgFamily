@@ -118,14 +118,15 @@ Done:
 - [x] Offline conflict, Kareem + Haitham on APK 2022 (2026-11-28): Kareem offline ticks a test task done (older change); Haitham then ticks and unticks it (newer change); Kareem reconnects. Result: both phones show it not done and Cloud sync says up to date, so the older waiting change did not overwrite the newer one. Kareem took a few minutes to show the newer version (upload retry wait after the offline failure).
 
 - [x] After the rules deploy, Kareem's phone (Owner, APK 2022, 2026-11-28): signed in; on opening the app Cloud sync showed **Synced / Up to date** with no "Changes not accepted", so the task-creator backfill's uploads (if any were waiting) were accepted. A test task was added, edited (title, priority) and ticked done; Cloud sync was **Up to date** afterwards with nothing refused, so the new rules accepted all three uploads.
+- [x] Assigned reminder, Kareem + Haitham (2026-11-29, tested by the family): Kareem assigned a task to Haitham and only Haitham's phone rang.
+- [x] Two-phone sync under the live rules (2026-11-29): Kareem assigned the task "Phone sync test" to Haitham, Haitham completed it, and Kareem's phone showed it done.
 
-Limits of those post-deploy checks:
-- They ran on the **Owner's** phone only, so they show the Owner's normal writes still work; they don't exercise an adult's limits under the live rules.
-- No second phone was checked for the test task arriving; propagation was judged from Kareem's "Up to date" only.
+Limits of the post-deploy checks:
+- The 2026-11-28 checks ran on the **Owner's** phone only. The 2026-11-29 tests added a second phone and one completion by a non-Owner assignee.
+- No change that the live rules should refuse was attempted from a phone; refusals are covered by the emulator tests.
 - Mariam's and Reem's phones: **intentionally not checked** (section 6).
 
 Open:
-- [ ] Assigned reminder: Kareem assigns to Haitham → only Haitham's phone rings (waiting for the reminder time).
 - [ ] Owner removes a **test** adult account; the removed phone shows one notice, no reminders ring.
 - [ ] Refused-upload recovery (message, "Changes not accepted", family version restored): **not verified on a physical device.** Build 2022 blocks such changes in the app before uploading (the Owner may change everything; an adult sees the lock note), so only an older build would trigger a real refusal. Covered by the 14 refused-upload app tests, passing at `1ed94fb`.
 
