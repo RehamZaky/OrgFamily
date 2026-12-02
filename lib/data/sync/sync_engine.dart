@@ -28,10 +28,16 @@ class SyncEngine {
   /// another phone. Must only *read* and react: never write back.
   void Function(SyncEntityType type, String id)? onRemoteApplied;
 
+  /// [onRemoteApplied] runs here, outside any database transaction: what it
+  /// starts outlives the transaction that applied the change, and inside
+  /// that zone its later queries (and any queued behind them, such as a
+  /// person's own save) would hit a closed transaction.
+  final Zone _hookZone = Zone.current;
+
   Future<void> _applyRemote(SyncAdapter adapter, String id, Map<String, dynamic> data, DateTime updatedAt) async {
     await adapter.applyRemoteUpsert(id, data, updatedAt);
     await _rememberVersion(adapter.entityType, id, updatedAt);
-    onRemoteApplied?.call(adapter.entityType, id);
+    _hookZone.run(() => onRemoteApplied?.call(adapter.entityType, id));
   }
 
   /// The cloud version this phone has seen — see SyncVersions.

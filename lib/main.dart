@@ -6,7 +6,6 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'app/app.dart';
 import 'core/ads/ad_config.dart';
 import 'core/auth/auth_config.dart';
-import 'core/notifications/boot_detector.dart';
 import 'core/preferences/app_preferences.dart';
 import 'data/providers.dart';
 import 'features/family/providers/family_providers.dart';
@@ -30,11 +29,8 @@ void main() async {
   await container.read(notificationServiceProvider).init();
   // Precise reminders: read before anything is scheduled this run.
   await container.read(notificationServiceProvider).refreshExactAlarmCapability();
-  // Task reminders are reconciled by RootScaffold on every start, once
-  // this phone's person is known (family assigned reminders).
-  if (await hasRebootedSinceLastCheck()) {
-    await container.read(eventRepositoryProvider).resyncReminders();
-  }
+  // Task and event reminders are rebuilt by RootScaffold on every start,
+  // once this phone's person is known — after a reboot too.
   await container.read(shoppingRepositoryProvider).seedDefaultCategoriesIfEmpty();
   runApp(UncontrolledProviderScope(container: container, child: const OrgFamilyApp()));
 }

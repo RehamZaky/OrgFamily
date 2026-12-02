@@ -445,6 +445,7 @@ class NotificationService {
     required String title,
     required DateTime startAt,
     int? minutesBefore = 15,
+    bool askPermission = true,
   }) async {
     final id = _eventNotificationId(eventId);
     final at = eventNotificationAt(startAt, minutesBefore);
@@ -455,6 +456,7 @@ class NotificationService {
       body: minutesBefore == 0 ? 'Starting now' : 'Starting in $minutesBefore minutes',
       at: at,
       payload: 'event:$eventId',
+      askPermission: askPermission,
     );
   }
 

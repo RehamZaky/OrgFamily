@@ -52,21 +52,45 @@ class EventRepository {
         .getSingleOrNull();
   }
 
-  /// Re-schedules every event's reminder from current DB state. Called
-  /// after detecting a reboot (see [hasRebootedSinceLastCheck] in
-  /// boot_detector.dart) as a correctness backstop on top of the native
-  /// BOOT_COMPLETED replay, which replays a snapshot rather than live data.
+  /// Re-schedules every event's reminder from current DB state, and cancels
+  /// deleted events' ones. Called once this phone's person is known (every
+  /// start, a reboot included — never before, or their setting isn't loaded
+  /// yet) and when the setting or access changes. Never asks for permission.
   Future<void> resyncReminders() async {
-    final events = await (_db.select(_db.events)..where((e) => e.deletedAt.isNull())).get();
-    for (final e in events) {
-      await _notifications.scheduleEventReminder(
+    final ids = await (_db.selectOnly(_db.events)..addColumns([_db.events.id]))
+        .map((r) => r.read(_db.events.id)!)
+        .get();
+    for (final id in ids) {
+      // Read just before scheduling: a change arriving meanwhile counts.
+      final e = await _row(id);
+      if (e == null || e.deletedAt != null) {
+        await _notifications.cancelEventReminder(id);
+      } else {
+        await _schedule(e);
+      }
+    }
+  }
+
+  /// Brings one event's reminder on this phone in line with its stored
+  /// state, after a change arriving by sync: added, moved or deleted on
+  /// another phone. Never asks for permission.
+  Future<void> reconcileReminder(String id) async {
+    // First, so an event moved to a time already past keeps no old reminder.
+    await _notifications.cancelEventReminder(id);
+    final e = await _row(id);
+    if (e != null && e.deletedAt == null) await _schedule(e);
+  }
+
+  Future<Event?> _row(String id) =>
+      (_db.select(_db.events)..where((e) => e.id.equals(id))).getSingleOrNull();
+
+  Future<void> _schedule(Event e) => _notifications.scheduleEventReminder(
         eventId: e.id,
         title: e.title,
         startAt: e.startAt,
         minutesBefore: _eventReminderMinutes(),
+        askPermission: false,
       );
-    }
-  }
 
   Stream<List<Event>> watchAll() {
     return (_db.select(_db.events)

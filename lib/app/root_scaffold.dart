@@ -130,12 +130,16 @@ class _RootScaffoldState extends ConsumerState<RootScaffold>
         if (previous != next) ref.read(eventRepositoryProvider).resyncReminders();
       },
     );
-    // Task reminders follow the person they're for (family assigned
+    // Task and event reminders follow changes pulled from other phones.
+    // Task reminders also follow the person they're for (family assigned
     // reminders): changes pulled from other phones are reconciled one by
     // one; a full pass runs once this phone's person is known (start-up,
     // after a reboot) and whenever it changes (sign-in/out, another
     // account) — which also clears reminders that belonged to someone else.
     ref.read(syncEngineProvider).onRemoteApplied = (type, id) {
+      if (type == SyncEntityType.event) {
+        unawaited(ref.read(eventRepositoryProvider).reconcileReminder(id));
+      }
       if (type != SyncEntityType.task) return;
       unawaited(ref
           .read(reminderReconcilerProvider)
@@ -144,6 +148,8 @@ class _RootScaffoldState extends ConsumerState<RootScaffold>
     };
     ref.listenManual(taskReminderPersonProvider, (previous, next) {
       if (next is PersonUnknown || next == previous) return;
+      // Event reminders too, now that this person's setting is known.
+      unawaited(ref.read(eventRepositoryProvider).resyncReminders());
       unawaited(ref
           .read(reminderReconcilerProvider)
           .reconcileAll()

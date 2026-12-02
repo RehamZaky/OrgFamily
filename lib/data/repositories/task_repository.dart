@@ -93,9 +93,8 @@ class TaskRepository {
   }
 
   /// Re-schedules every incomplete, dated task's reminders from current DB
-  /// state. Called after detecting a reboot (see [hasRebootedSinceLastCheck]
-  /// in boot_detector.dart) as a correctness backstop on top of the native
-  /// BOOT_COMPLETED replay, which replays a snapshot rather than live data.
+  /// state — a correctness backstop on top of the native BOOT_COMPLETED
+  /// replay, which replays a snapshot rather than live data.
   Future<void> resyncReminders() => _reminders.reconcileAll();
 
   Stream<List<Task>> watchAll() {

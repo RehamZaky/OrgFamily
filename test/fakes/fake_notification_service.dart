@@ -150,13 +150,18 @@ class FakeNotificationService implements NotificationService {
   final eventReminders = <String, int>{};
   final eventReminderTimes = <String, DateTime>{};
 
+  /// Event schedules that were allowed to bring up the permission dialog.
+  int eventPermissionAsks = 0;
+
   @override
   Future<void> scheduleEventReminder({
     required String eventId,
     required String title,
     required DateTime startAt,
     int? minutesBefore = 15,
+    bool askPermission = true,
   }) async {
+    if (askPermission) eventPermissionAsks++;
     if (minutesBefore == null) {
       eventReminders.remove(eventId);
       eventReminderTimes.remove(eventId);
