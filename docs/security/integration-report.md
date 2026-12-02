@@ -20,6 +20,9 @@ Date: 2026-11-29 (first version 2026-11-16, APK 2012; rules last changed in `584
 | `c2df976` | Finding A fix (rules + emulator tests) and this report |
 | `e2d50e8` | Finding C fix (family doc fields) |
 | `1ed94fb` | Finding D, events part: events record their creator (schema 22); only the creator or the Owner changes or deletes an event |
+| `584f937` | Rules fix: the Owner can change tasks and events uploaded before creators were recorded (section 9) |
+| `6f95bd5` | Review fixes: an edit made during an upload is kept; voice input adds to the text, × removes only the spoken words, a reopened sheet still hears the recognizer (section 10) |
+| `d37f93b` | Review fixes: reminders follow events synced from other phones and the person's setting at start-up; a save during a sync update keeps its reminder (section 10) |
 
 `feature/security-p0` and `feature/assigned-reminders` have no commits of their own (both at `a028502`); their work was uncommitted in `D:\wt\sec`, `D:\projects\OrgFamily` and `D:\wt\b2010`/`D:\wt\od`. Audit (2026-11-19): every line those trees add is in this branch or was deliberately replaced later (schema 20 → 21, shortened removal message, Overdue's account-aware checks, the `_applyRemote` hook, the once-only removal notice). Not included, by decision: the 13 unrelated files in `D:\projects\OrgFamily` (docs, avatar, budget, member profile and their strings).
 
@@ -76,6 +79,7 @@ Remaining limits after the A fix:
 | Check | Result |
 |---|---|
 | Full Flutter suite (2026-11-23, `1ed94fb`) | **978 / 978** |
+| Full Flutter suite (2026-12-02, `d37f93b`) | **988 / 988** (978 + 2 stale upload + 3 voice + 5 sync reminders) |
 | Firestore rules, emulator (Java 21), re-run 2026-11-28 | **168 / 168**, 28 suites, 0 failed / cancelled / skipped (125 earlier + 19 for finding A + 9 for finding C + 15 for finding D, events) |
 | Firestore rules, emulator, at `584f937` (2026-11-29) | **201 / 201**, 35 suites, 0 failed / cancelled / skipped (168 + 33 in `legacy_records.test.mjs`) |
 | Mutation checks (each condition removed in turn) | finding A 6 / 6, finding C 3 / 3, finding D events: rules 8 / 8, app 3 / 3 caught |
@@ -170,3 +174,41 @@ The repository is **public**: this report and the other `docs/security` files de
 | Device check | Checked on the Owner's phone after the deploy (reported by the family, no problem reported; the item used and the Cloud sync status were not recorded). No second phone or non-Owner check. |
 
 Rollback: restore ruleset `5edd10e9`. This brings the bug back.
+
+## 10. Review fixes in the app (2026-11-29 to 2026-12-02)
+
+Found by code review of the pull request; each was reproduced in a test that fails without the fix.
+
+| Finding | Problem | Fix |
+|---|---|---|
+| 2 | An edit made while the previous upload of the same item was in flight could be undone: the phone remembered the server version of the upload and dropped the newer edit as stale. Also, "upload" chosen in review could lose to the cloud copy when the phone's clock was behind. | `6f95bd5`: the version is remembered only when the uploaded fields match the cloud copy; "upload" after review remembers the server's version first. |
+| 4 | A quick add sheet opened a second time did not hear the recognizer's status or errors (the plugin keeps the listeners of its first start), so the microphone could stay on or not restart. | `6f95bd5`: the listeners are set on every start; Smart add stops dictation first. |
+| 3 | A task saved while a sync-started reminder update was running could fail with "transaction was used after being closed", and its reminder was not scheduled. | `d37f93b`: the sync hook runs outside the upload's database transaction. |
+| 6 | Events added, moved or deleted on another phone did not change this phone's event reminders; the resync also skipped deleted events. | `d37f93b`: each synced event's reminder is cancelled and rescheduled; the resync cancels deleted events. Sync never asks for notification permission. |
+| 9 | After a reboot, event reminders could be rebuilt with the default 15 minutes instead of the person's choice, including "none". | `d37f93b`: the boot check (`boot_detector.dart`) is removed; event reminders are rebuilt on every start once the person's choice is known. |
+
+Also in `6f95bd5` (requested during the device test): speaking again adds to the text instead of replacing it, and an × removes only the spoken words.
+
+Finding 5 (Smart add while listening) was a false alarm: Smart add is hidden while listening.
+
+**Behaviour changes.** Every family phone now rings for every family event, including events made on another phone, using that phone's own setting. A signed-out phone of a cloud family uses the default 15 minutes.
+
+**Builds.**
+
+| | |
+|---|---|
+| APK 2023 | `OrgFamily-voice-clear-2023-arm64.apk`: voice and lost-edit fixes, before the × change |
+| APK 2024 | `OrgFamily-reminders-sync-2024-arm64.apk`, SHA-256 `c0f962024283edc658ee806acff02b6d2571de1a91b33363c90da323a69ecec8`; source `6f95bd5` plus the changes later committed unchanged as `d37f93b`; same signing certificate |
+| Kareem | 2024, adb, 2026-11-30; data kept (first install 2026-10-06 unchanged) |
+| Haitham | 2024, APK file sent by the family, 2026-11-30; version not read by adb |
+
+**Device checks.**
+- [x] Voice: speaking again after stop adds to the text (APK 2023, Kareem, 2026-11-29).
+- [x] An event added on Haitham's phone rang on Kareem's phone without a restart (APK 2024, 2026-11-30).
+- [x] An event moved on Haitham's phone to 16:30 rang on Kareem's at 16:15 (15 minutes before); the old 16:05 alarm was gone. An event deleted on Haitham's phone did not ring.
+- [x] With Kareem's event reminder set to "none", nothing rang; after setting it back, the reminders arrived (2026-12-01 to 2026-12-02, reported by the family).
+
+Limits:
+- Not tried on a phone: the × removing only the spoken words, and the lost-edit fix.
+- The "none" check did not include a full close and reopen of the app while "none" was set; the start-up case is covered by the tests.
+- Mariam's and Reem's phones are on build 2022 or unknown; they get these fixes only with build 2024 or newer.
