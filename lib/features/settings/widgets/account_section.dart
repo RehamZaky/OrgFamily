@@ -10,6 +10,7 @@ import '../../auth/screens/sign_in_screen.dart';
 import '../../family/providers/family_providers.dart';
 import '../../family/screens/invite_family_member_screen.dart';
 import 'settings_group.dart';
+import 'sync_rejections_sheet.dart';
 import 'sync_review_sheet.dart';
 
 /// Settings' Account section: one grouped card instead of a stack of
@@ -56,6 +57,7 @@ class AccountSection extends ConsumerWidget {
     final failed = summary?.failed ?? 0;
     final pending = summary?.pending ?? 0;
     final reviewCount = summary?.reviewCount ?? 0;
+    final rejectedCount = ref.watch(openSyncRejectionsProvider).valueOrNull?.length ?? 0;
     final status = _SyncStatus.from(
       access: access,
       failed: failed,
@@ -70,6 +72,15 @@ class AccountSection extends ConsumerWidget {
           label: user.email ?? user.displayName ?? user.uid,
           status: status,
         ),
+        if (rejectedCount > 0)
+          SettingsRow(
+            icon: Icons.block_rounded,
+            color: context.colors.warning,
+            title: l10n.syncRejectedRow(rejectedCount),
+            subtitle: l10n.syncRejectedHint,
+            highlighted: true,
+            onTap: () => showSyncRejectionsSheet(context),
+          ),
         if (reviewCount > 0)
           SettingsRow(
             icon: Icons.rule_rounded,

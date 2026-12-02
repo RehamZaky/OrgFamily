@@ -26,9 +26,17 @@ class EventFormScreen extends ConsumerStatefulWidget {
     this.initialDate,
     this.existing,
     this.initialMemberId,
+    this.initialTitle,
+    this.initialStartAt,
+    this.initialCategory,
   });
 
   final DateTime? initialDate;
+
+  /// Pre-fill for a new event (from Smart add's "Edit details").
+  final String? initialTitle;
+  final DateTime? initialStartAt;
+  final EventCategory? initialCategory;
   final Event? existing;
   final String? initialMemberId;
 
@@ -38,7 +46,7 @@ class EventFormScreen extends ConsumerStatefulWidget {
 
 class _EventFormScreenState extends ConsumerState<EventFormScreen> {
   late final _titleController =
-      TextEditingController(text: widget.existing?.title);
+      TextEditingController(text: widget.existing?.title ?? widget.initialTitle);
   late final _locationController =
       TextEditingController(text: widget.existing?.location);
   late final _descController =
@@ -68,8 +76,8 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       });
     } else {
       final base = widget.initialDate ?? DateTime.now();
-      _startAt = DateTime(base.year, base.month, base.day, 9, 0);
-      _category = EventCategory.other;
+      _startAt = widget.initialStartAt ?? DateTime(base.year, base.month, base.day, 9, 0);
+      _category = widget.initialCategory ?? EventCategory.other;
       if (widget.initialMemberId != null) _memberIds = {widget.initialMemberId!};
     }
   }
@@ -194,6 +202,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
     if (!checkPermission(context, ref, FamilyAction.manageCalendar)) return;
+    if (widget.existing != null && !checkEventChange(context, ref, widget.existing!)) return;
     final location =
         _locationController.text.trim().isEmpty ? null : _locationController.text.trim();
     final description =
@@ -254,6 +263,7 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
     );
     if (confirmed != true || !mounted) return;
     if (!checkPermission(context, ref, FamilyAction.manageCalendar)) return;
+    if (!checkEventChange(context, ref, widget.existing!)) return;
     await ref.read(eventRepositoryProvider).deleteEvent(
           widget.existing!.id,
           actingRole: ref.read(activeRoleProvider),
@@ -318,6 +328,22 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
         children: [
+          // Anyone can open and read an event; only its creator or the
+          // Owner can change or delete it.
+          if (isEditing && !eventChangeAllowed(ref, widget.existing!)) ...[
+            Row(
+              key: const Key('eventLockedNote'),
+              children: [
+                Icon(Icons.lock_outline, size: 18, color: context.colors.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.eventChangeNotAllowed,
+                      style: TextStyle(color: context.colors.textSecondary)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(
             isEditing ? l10n.eventFormSubtitleEdit : l10n.eventFormSubtitleNew,
             style: TextStyle(color: context.colors.textSecondary),

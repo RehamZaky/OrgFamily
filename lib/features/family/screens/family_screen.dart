@@ -12,10 +12,11 @@ import '../../../core/widgets/member_avatar.dart';
 import '../../../data/local/database.dart';
 import '../../../data/providers.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../shopping/providers/shopping_providers.dart';
 import '../../tasks/providers/task_providers.dart';
 import '../providers/family_providers.dart';
 import '../widgets/family_activity_feed.dart';
+import '../../../core/widgets/section_header.dart';
+import 'family_activity_screen.dart';
 import 'add_member_screen.dart';
 import 'member_profile_screen.dart';
 
@@ -44,6 +45,27 @@ class FamilyScreen extends ConsumerWidget {
     );
     if (confirmed == true && context.mounted) {
       if (!checkPermission(context, ref, FamilyAction.manageMembers)) return;
+      // A member with their own account is removed from the family on the
+      // server first — their access ends — and only then from the list.
+      // If that can't be done now (offline), nothing changes.
+      final member = (ref.read(familyMembersProvider).valueOrNull ?? [])
+          .where((m) => m.id == memberId)
+          .firstOrNull;
+      final profile = ref.read(familyProfileStreamProvider).valueOrNull;
+      final uid = member?.linkedUid;
+      if (uid != null && profile?.familyId != null && uid != profile?.ownerUid) {
+        try {
+          await ref.read(cloudMembershipRepositoryProvider).revoke(profile!.familyId!, uid);
+        } catch (_) {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(l10n.removeMemberOffline(name))),
+            );
+          }
+          return;
+        }
+      }
+      if (!context.mounted) return;
       await ref.read(familyRepositoryProvider).deleteMember(
             memberId,
             actingRole: ref.read(activeRoleProvider),
@@ -57,7 +79,6 @@ class FamilyScreen extends ConsumerWidget {
     final members = ref.watch(familyMembersProvider).valueOrNull ?? [];
     final me = ref.watch(actingMemberProvider);
     final tasks = ref.watch(allTasksProvider).valueOrNull ?? [];
-    final lists = ref.watch(shoppingListsProvider).valueOrNull ?? [];
     final pointsByMember = ref.watch(familyPointsThisWeekProvider);
     final tasksDoneThisWeek = ref.watch(tasksDoneThisWeekProvider);
     final familyPoints = ref.watch(familyPointsTotalThisWeekProvider);
@@ -222,13 +243,17 @@ class FamilyScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
               ],
             const SizedBox(height: 16),
-            Text(l10n.sectionFamilyActivity,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            SectionHeader(
+              title: l10n.sectionFamilyActivity,
+              onViewAll: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const FamilyActivityScreen()),
+              ),
+            ),
             const SizedBox(height: 10),
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: FamilyActivityFeed(tasks: tasks, lists: lists),
+                child: const FamilyActivityFeed(),
               ),
             ),
           ],

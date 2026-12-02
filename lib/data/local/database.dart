@@ -3,6 +3,8 @@ import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables/budget_table.dart';
 import 'tables/events_table.dart';
+import 'tables/family_activities_table.dart';
+import 'tables/family_settings_table.dart';
 import 'tables/family_members_table.dart';
 import 'tables/family_profile_table.dart';
 import 'tables/notes_table.dart';
@@ -10,6 +12,8 @@ import 'tables/responsibilities_table.dart';
 import 'tables/savings_goals_table.dart';
 import 'tables/shopping_table.dart';
 import 'tables/sync_outbox_table.dart';
+import 'tables/sync_rejections_table.dart';
+import 'tables/sync_versions_table.dart';
 import 'tables/tasks_table.dart';
 
 part 'database.g.dart';
@@ -42,6 +46,10 @@ const defaultShoppingCategories = [
     BudgetSettings,
     SavingsGoals,
     SyncOutbox,
+    FamilyActivities,
+    FamilySettings,
+    SyncRejections,
+    SyncVersions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -49,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 22;
 
   /// Whether [table] already has [column] — lets a migration step check
   /// before altering, so it's safe to resume after a partial failure (see
@@ -262,6 +270,46 @@ class AppDatabase extends _$AppDatabase {
               "'familyProfile,familyMember,task,event,shoppingList,shoppingItem' "
               'WHERE initial_cloud_migration_completed_at IS NOT NULL',
             );
+          }
+          if (from < 18) {
+            // V2.1 Family Activity log (family_activities_table.dart).
+            if (!await _tableExists('family_activities')) {
+              await m.createTable(familyActivities);
+            }
+          }
+          if (from < 19) {
+            // V2.2 family-wide settings (family_settings_table.dart). Left
+            // empty: no row means the defaults until the Owner saves.
+            if (!await _tableExists('family_settings')) {
+              await m.createTable(familySettings);
+            }
+          }
+          if (from < 20) {
+            // P0 security: the creating account (tasks_table.dart).
+            if (!await _columnExists('tasks', 'created_by_uid')) {
+              await m.addColumn(tasks, tasks.createdByUid);
+            }
+            if (!await _columnExists('family_profile', 'removed_at')) {
+              await m.addColumn(familyProfile, familyProfile.removedAt);
+            }
+            if (!await _tableExists('sync_rejections')) {
+              await m.createTable(syncRejections);
+            }
+          }
+          if (from < 21) {
+            // Last adopted cloud version per item (sync_versions_table.dart).
+            // Starts empty: until an item syncs again, an upload falls back
+            // to comparing edit times.
+            if (!await _tableExists('sync_versions')) {
+              await m.createTable(syncVersions);
+            }
+          }
+          if (from < 22) {
+            // Release audit finding D: the creating account of an event
+            // (events_table.dart). Existing events keep none (Owner-only).
+            if (!await _columnExists('events', 'created_by_uid')) {
+              await m.addColumn(events, events.createdByUid);
+            }
           }
         },
       );

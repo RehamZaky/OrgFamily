@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import '../features/tasks/domain/reminder_reconciler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth_config.dart';
 import '../core/notifications/notification_service.dart';
+import '../features/settings/providers/reminder_providers.dart';
+import 'activity/activity_log.dart';
 import 'local/database.dart';
 import 'local/tables/sync_outbox_table.dart';
 import 'repositories/auth_repository.dart';
@@ -15,14 +18,19 @@ import 'repositories/event_repository.dart';
 import 'repositories/family_invite_repository.dart';
 import 'repositories/family_profile_repository.dart';
 import 'repositories/family_repository.dart';
+import 'repositories/family_settings_repository.dart';
 import 'repositories/note_repository.dart';
 import 'repositories/responsibility_repository.dart';
 import 'repositories/savings_goal_repository.dart';
 import 'repositories/shopping_repository.dart';
 import 'repositories/task_repository.dart';
+import 'sync/sync_rejections.dart';
+import '../features/tasks/domain/task_access.dart';
+import 'sync/adapters/activity_sync_adapter.dart';
 import 'sync/adapters/event_sync_adapter.dart';
 import 'sync/adapters/family_member_sync_adapter.dart';
 import 'sync/adapters/family_profile_sync_adapter.dart';
+import 'sync/adapters/family_settings_sync_adapter.dart';
 import 'sync/adapters/responsibility_sync_adapter.dart';
 import 'sync/adapters/shopping_item_sync_adapter.dart';
 import 'sync/adapters/shopping_list_sync_adapter.dart';
@@ -74,6 +82,8 @@ final syncEngineProvider = Provider<SyncEngine>((ref) {
     ShoppingListSyncAdapter(db),
     ShoppingItemSyncAdapter(db),
     ResponsibilitySyncAdapter(db),
+    ActivitySyncAdapter(db),
+    FamilySettingsSyncAdapter(db),
   ]);
 });
 
@@ -142,7 +152,8 @@ final membershipVerificationProvider =
       profile?.joinedUid != uid) {
     await profiles.markJoined(uid);
   } else if (status == MembershipStatus.notMember && profile?.joinedUid == uid) {
-    await profiles.clearJoined();
+    // It had joined, and now the server refuses it: the Owner removed it.
+    await profiles.markRemoved();
   }
   return status;
 });
@@ -170,6 +181,10 @@ final cloudAccessProvider = Provider<CloudAccess>((ref) {
   final familyId = profile?.familyId;
   if (profile == null || familyId == null) return CloudAccess.none;
   if (profile.ownerUid == user.uid) return CloudAccess.member;
+  // Removed by the Owner (P0): not a member until it joins again with a new
+  // invite (markJoined clears removedAt) — so Settings offers "Join family"
+  // rather than "waiting for the Owner", and sync never starts.
+  if (profile.removedAt != null) return CloudAccess.notMember;
   final hasLocalRecord = profile.joinedUid == user.uid;
   final verification = membershipVerificationProvider((familyId, user.uid));
   // No owner linked yet and nothing recorded for this account: wait for the
@@ -199,6 +214,38 @@ final activeSyncProvider = Provider<({String familyId, String uid})?>((ref) {
   final uid = ref.watch(authStateProvider).valueOrNull?.uid;
   if (familyId == null || uid == null) return null;
   return (familyId: familyId, uid: uid);
+});
+
+/// This phone was removed from its family and keeps a read-only copy of
+/// the family's data (see FamilyProfile.removedAt). Every guarded action
+/// is refused while it's true (permission_ui.dart).
+final familyReadOnlyProvider = Provider<bool>((ref) {
+  return ref.watch(familyProfileStreamProvider).valueOrNull?.removedAt != null;
+});
+
+/// The "removed from the family" notice is due only when a family that was
+/// already loaded on this phone changes to removed — never at start-up (an
+/// app restart on a removed phone), never twice.
+bool removedNoticeDue(FamilyProfileData? was, FamilyProfileData? now) =>
+    now?.removedAt != null && was != null && was.removedAt == null;
+
+/// This phone's reminders must be cancelled (removed member): whenever it's
+/// in the removed state and that state is new to the listener — start-up
+/// included.
+bool removedCleanupDue(FamilyProfileData? was, FamilyProfileData? now) =>
+    now?.removedAt != null && now?.removedAt != was?.removedAt;
+
+/// The account the server will see for this phone's task writes — see
+/// [TaskAccount]. Null for a family that has never been in the cloud (no
+/// `ownerUid`) or while signed out. Deliberately not tied to
+/// [activeSyncProvider]: changes made while signed in but not syncing are
+/// queued and uploaded later as this same account, so they must carry it
+/// (and pass the same checks) too.
+final taskAccountProvider = Provider<TaskAccount?>((ref) {
+  final uid = ref.watch(authStateProvider).valueOrNull?.uid;
+  final ownerUid = ref.watch(familyProfileStreamProvider).valueOrNull?.ownerUid;
+  if (uid == null || ownerUid == null) return null;
+  return TaskAccount(uid: uid, isOwner: ownerUid == uid);
 });
 
 final activeSyncFamilyIdProvider = Provider<String?>((ref) {
@@ -234,8 +281,27 @@ class SyncOutboxSummary {
 
   /// Distinct entities in [review] — an entity edited several times is
   /// queued several times but is one change to the person reviewing it.
-  int get reviewCount => review.map((r) => (r.entityType, r.entityId)).toSet().length;
+  /// Activity entries aren't counted: each follows the decision on the
+  /// change it describes (see `SyncEngine.inspectReview`).
+  int get reviewCount => review
+      .where((r) => r.entityType != SyncEntityType.activity)
+      .map((r) => (r.entityType, r.entityId))
+      .toSet()
+      .length;
 }
+
+final syncRejectionsRepositoryProvider = Provider<SyncRejectionsRepository>((ref) {
+  return SyncRejectionsRepository(ref.watch(databaseProvider));
+});
+
+/// Changes the cloud refused for this phone's family that the person
+/// hasn't dealt with yet — shown in Settings › Cloud sync. Follows the
+/// local family, not sync, so a removed member still sees them.
+final openSyncRejectionsProvider = StreamProvider<List<RejectedChange>>((ref) {
+  final familyId = ref.watch(familyProfileStreamProvider).valueOrNull?.familyId;
+  if (familyId == null) return Stream.value(const []);
+  return ref.watch(syncRejectionsRepositoryProvider).watchOpen(familyId);
+});
 
 final syncOutboxSummaryProvider = StreamProvider<SyncOutboxSummary?>((ref) {
   final active = ref.watch(activeSyncProvider);
@@ -244,19 +310,50 @@ final syncOutboxSummaryProvider = StreamProvider<SyncOutboxSummary?>((ref) {
   return (db.select(db.syncOutbox)..where((o) => o.familyId.equals(active.familyId)))
       .watch()
       .map((rows) {
+    // Another account's family-settings change waits for that account (see
+    // SyncEngine._needsReview) — neither this account's nor reviewable.
+    bool waitsForItsAccount(SyncOutboxData r) =>
+        r.entityType == SyncEntityType.familySettings &&
+        r.originUid != null &&
+        r.originUid != active.uid;
     bool needsReview(SyncOutboxData r) =>
-        r.status == SyncOutboxStatus.held || r.originUid != active.uid;
-    final mine = rows.where((r) => !needsReview(r));
+        !waitsForItsAccount(r) &&
+        (r.status == SyncOutboxStatus.held || r.originUid != active.uid);
+    final mine = rows.where((r) => !needsReview(r) && !waitsForItsAccount(r));
     return SyncOutboxSummary(
-      pending: mine.where((r) => r.status != SyncOutboxStatus.failed).length,
+      // A refused change awaiting recovery isn't waiting to upload: it
+      // never will (see SyncOutboxStatus.rejected).
+      pending: mine
+          .where((r) => r.status != SyncOutboxStatus.failed && r.status != SyncOutboxStatus.rejected)
+          .length,
       failed: mine.where((r) => r.status == SyncOutboxStatus.failed).length,
       review: rows.where(needsReview).toList(),
     );
   });
 });
 
+/// One per app: the actor it stamps on entries is kept current by
+/// `RootScaffold`.
+final activityLogProvider = Provider<ActivityLog>((ref) {
+  return ActivityLog(ref.watch(syncEngineProvider));
+});
+
+final familySettingsRepositoryProvider = Provider<FamilySettingsRepository>((ref) {
+  return FamilySettingsRepository(ref.watch(databaseProvider), ref.watch(syncEngineProvider));
+});
+
+/// The family's week — school days and week start — shared by everyone,
+/// set by the Owner; [FamilySchedule.defaults] until the Owner saves one.
+final familyScheduleProvider = StreamProvider<FamilySchedule>((ref) {
+  return ref.watch(familySettingsRepositoryProvider).watchSchedule();
+});
+
 final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
-  return FamilyRepository(ref.watch(databaseProvider), ref.watch(syncEngineProvider));
+  return FamilyRepository(
+    ref.watch(databaseProvider),
+    ref.watch(syncEngineProvider),
+    activity: ref.watch(activityLogProvider),
+  );
 });
 
 /// Always constructible (unlike [syncEngineProvider], no inert variant
@@ -273,11 +370,26 @@ final familyProfileRepositoryProvider = Provider<FamilyProfileRepository>((ref) 
   return FamilyProfileRepository(ref.watch(databaseProvider), ref.watch(syncEngineProvider));
 });
 
+/// The one owner of this phone's task reminders — shared by
+/// [TaskRepository] (local changes) and the sync hook (incoming changes),
+/// so all of them go through one queue.
+final reminderReconcilerProvider = Provider<ReminderReconciler>((ref) {
+  return ReminderReconciler(
+    ref.watch(databaseProvider),
+    ref.watch(notificationServiceProvider),
+    person: () => ref.read(taskReminderPersonProvider),
+  );
+});
+
 final taskRepositoryProvider = Provider<TaskRepository>((ref) {
   return TaskRepository(
     ref.watch(databaseProvider),
     ref.watch(notificationServiceProvider),
     ref.watch(syncEngineProvider),
+    activity: ref.watch(activityLogProvider),
+    reminders: ref.watch(reminderReconcilerProvider),
+    // Read at write time, so the repository isn't rebuilt on sign-in.
+    account: () => ref.read(taskAccountProvider),
   );
 });
 
@@ -286,15 +398,28 @@ final eventRepositoryProvider = Provider<EventRepository>((ref) {
     ref.watch(databaseProvider),
     ref.watch(notificationServiceProvider),
     ref.watch(syncEngineProvider),
+    activity: ref.watch(activityLogProvider),
+    // A removed member's read-only copy reminds nobody (null cancels).
+    eventReminderMinutes: () =>
+        ref.read(familyReadOnlyProvider) ? null : ref.read(phoneReminderPreferencesProvider).eventMinutes,
+    account: () => ref.read(taskAccountProvider),
   );
 });
 
 final shoppingRepositoryProvider = Provider<ShoppingRepository>((ref) {
-  return ShoppingRepository(ref.watch(databaseProvider), ref.watch(syncEngineProvider));
+  return ShoppingRepository(
+    ref.watch(databaseProvider),
+    ref.watch(syncEngineProvider),
+    activity: ref.watch(activityLogProvider),
+  );
 });
 
 final responsibilityRepositoryProvider = Provider<ResponsibilityRepository>((ref) {
-  return ResponsibilityRepository(ref.watch(databaseProvider), ref.watch(syncEngineProvider));
+  return ResponsibilityRepository(
+    ref.watch(databaseProvider),
+    ref.watch(syncEngineProvider),
+    activity: ref.watch(activityLogProvider),
+  );
 });
 
 final noteRepositoryProvider = Provider<NoteRepository>((ref) {

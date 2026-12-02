@@ -52,6 +52,14 @@ class Tasks extends Table {
   /// able to make someone else's task disappear entirely.
   TextColumn get createdByMemberId =>
       text().nullable().references(FamilyMembers, #id)();
+  /// The signed-in *account* (Firebase uid) that created this task — the
+  /// server-verifiable twin of [createdByMemberId] (a profile the phone
+  /// picks freely). Set once at insert and never changed, except by the
+  /// Owner's one-time backfill of older tasks. Null for a family that
+  /// doesn't sync, and for older tasks until the backfill fills them in.
+  /// `firestore.rules` checks it on create and uses it for "the creator may
+  /// edit/delete" (see docs/security/P0-remediation-plan.md, Option A).
+  TextColumn get createdByUid => text().nullable()();
   BoolColumn get isCompleted => boolean().withDefault(const Constant(false))();
   DateTimeColumn get completedAt => dateTime().nullable()();
   /// Who last marked this task done — cleared back to null if it's

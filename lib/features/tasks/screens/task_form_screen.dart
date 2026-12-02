@@ -20,6 +20,11 @@ import '../../../l10n/app_localizations.dart';
 import '../../family/providers/family_providers.dart';
 import '../domain/task_status_calculator.dart';
 import '../widgets/reminder_picker_sheet.dart';
+import '../../settings/providers/reminder_providers.dart';
+import '../domain/default_reminder.dart';
+import '../../smart_tasks/call/call_task.dart';
+import '../../smart_tasks/call/dialer.dart';
+import '../domain/task_date_range.dart';
 
 class TaskFormScreen extends ConsumerStatefulWidget {
   const TaskFormScreen({
@@ -27,11 +32,14 @@ class TaskFormScreen extends ConsumerStatefulWidget {
     this.existing,
     this.initialTitle,
     this.initialDueDate,
+    this.initialDueTimeMinutes,
     this.initialPriority,
     this.initialAssigneeId,
     this.initialReminderType,
     this.initialReminderOffsetMinutes,
     this.initialReminderAt,
+    this.initialReminderIsDefault = false,
+    this.initialNotes,
   });
 
   final Task? existing;
@@ -41,11 +49,23 @@ class TaskFormScreen extends ConsumerStatefulWidget {
   /// [existing] is set.
   final String? initialTitle;
   final DateTime? initialDueDate;
+
+  /// The due time, minutes after midnight (Smart add's "Edit details"
+  /// passes the time it understood). Ignored when [existing] is set.
+  final int? initialDueTimeMinutes;
   final TaskPriority? initialPriority;
   final String? initialAssigneeId;
   final TaskReminderType? initialReminderType;
   final int? initialReminderOffsetMinutes;
   final DateTime? initialReminderAt;
+
+  /// The initial reminder came from the "default task reminder" setting
+  /// (e.g. passed on from the quick-add sheet untouched) — treat it as the
+  /// default here too, so it follows a due time picked in this form.
+  final bool initialReminderIsDefault;
+
+  /// Pre-filled notes (Smart add's "Edit details" passes a call line).
+  final String? initialNotes;
 
   @override
   ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -55,7 +75,48 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   late final _titleController = TextEditingController(
       text: widget.existing?.title ?? widget.initialTitle);
   late final _descController =
-      TextEditingController(text: widget.existing?.description);
+      TextEditingController(text: widget.existing?.description ?? widget.initialNotes);
+
+  /// The "Call task" switch, once the person has touched it.
+  bool? _callChoice;
+
+  /// The task was a call task only because of its title (no call line):
+  /// if a rename drops the call word, saving adds the call line so the
+  /// Call behaviour isn't silently lost (Smart Tasks Phase 2).
+  late final bool _wasCallByTitle = widget.existing != null &&
+      CallTask.isCallTitle(widget.existing!.title) &&
+      !CallTask.hasCallLine(widget.existing!.description);
+
+  bool get _titleIsCall => CallTask.isCallTitle(_titleController.text);
+
+  bool get _callOn =>
+      _titleIsCall ||
+      (_callChoice ?? (CallTask.hasCallLine(_descController.text) || _wasCallByTitle));
+
+  void _onTextChanged() => setState(() {});
+
+  void _setCall(bool on) {
+    final l10n = AppLocalizations.of(context)!;
+    setState(() {
+      _callChoice = on;
+      _descController.text = on
+          ? CallTask.withCallLine(_descController.text, label: l10n.callTaskLineLabel)
+          : (CallTask.withoutCallLine(_descController.text) ?? '');
+    });
+  }
+
+  /// The notes to save: the call line added when the task should stay a
+  /// call task but nothing else marks it, removed when switched off.
+  String? _notesToSave(AppLocalizations l10n) {
+    final text = _descController.text.trim();
+    String? notes = text.isEmpty ? null : text;
+    if (_callOn && !_titleIsCall && !CallTask.hasCallLine(notes)) {
+      notes = CallTask.withCallLine(notes, label: l10n.callTaskLineLabel);
+    } else if (!_callOn && CallTask.hasCallLine(notes)) {
+      notes = CallTask.withoutCallLine(notes);
+    }
+    return notes;
+  }
   DateTime? _dueDate;
   int? _dueTimeMinutes;
   late TaskPriority _priority;
@@ -66,24 +127,44 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   int? _reminderOffsetMinutes;
   DateTime? _reminderAt;
 
+  /// The reminder is still the setting's default (new task, not changed in
+  /// the reminder picker) — re-derived on save from the final due time.
+  late bool _reminderIsDefault;
+
   @override
   void initState() {
     super.initState();
+    _titleController.addListener(_onTextChanged);
+    _descController.addListener(_onTextChanged);
     final e = widget.existing;
     final initialDue = e?.dueDate ?? widget.initialDueDate;
     _dueDate = initialDue == null
         ? null
         : DateTime(initialDue.year, initialDue.month, initialDue.day);
-    _dueTimeMinutes = e?.dueTimeMinutes;
+    _dueTimeMinutes = e != null ? e.dueTimeMinutes : (_dueDate == null ? null : widget.initialDueTimeMinutes);
     _priority = e?.priority ?? widget.initialPriority ?? TaskPriority.normal;
     _category = e?.category ?? TaskCategory.other;
     _recurrence = e?.recurrence ?? TaskRecurrence.none;
     _assigneeId = e?.assigneeId ?? widget.initialAssigneeId;
-    _reminderType =
-        e?.reminderType ?? widget.initialReminderType ?? TaskReminderType.dueTime;
-    _reminderOffsetMinutes = e?.reminderOffsetMinutes ?? widget.initialReminderOffsetMinutes;
-    _reminderAt = e?.reminderAt ?? widget.initialReminderAt;
+    _reminderIsDefault =
+        e == null && (widget.initialReminderType == null || widget.initialReminderIsDefault);
+    if (_reminderIsDefault) {
+      final d = _defaultReminder();
+      _reminderType = d.type;
+      _reminderOffsetMinutes = d.offsetMinutes;
+      _reminderAt = null;
+    } else {
+      _reminderType =
+          e?.reminderType ?? widget.initialReminderType ?? TaskReminderType.dueTime;
+      _reminderOffsetMinutes = e?.reminderOffsetMinutes ?? widget.initialReminderOffsetMinutes;
+      _reminderAt = e?.reminderAt ?? widget.initialReminderAt;
+    }
   }
+
+  ({TaskReminderType type, int? offsetMinutes}) _defaultReminder() => defaultTaskReminder(
+    ref.read(phoneReminderPreferencesProvider).taskDefault,
+    dueTimeMinutes: _dueTimeMinutes,
+  );
 
   @override
   void dispose() {
@@ -103,11 +184,12 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
 
   Future<void> _pickDate() async {
     _unfocus();
+    final range = taskDateRange(isNewTask: widget.existing == null, current: _dueDate);
     final date = await showDatePicker(
       context: context,
-      initialDate: _dueDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 365)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 3)),
+      initialDate: range.initial,
+      firstDate: range.first,
+      lastDate: range.last,
     );
     _unfocus();
     if (date == null) return;
@@ -237,6 +319,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     _unfocus();
     if (result == null) return;
     setState(() {
+      _reminderIsDefault = false;
       _reminderType = result.type;
       _reminderOffsetMinutes = result.offsetMinutes;
       _reminderAt = result.reminderAt;
@@ -252,16 +335,22 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   Future<void> _save() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) return;
+    final notes = _notesToSave(AppLocalizations.of(context)!);
     final actingRole = ref.read(activeRoleProvider);
     final actingMemberId = ref.read(actingMemberIdProvider);
     final repo = ref.read(taskRepositoryProvider);
     if (widget.existing == null) {
       if (!checkPermission(context, ref, FamilyAction.createTask)) return;
+      if (_reminderIsDefault) {
+        // The due time may have been set after the form opened.
+        final d = _defaultReminder();
+        _reminderType = d.type;
+        _reminderOffsetMinutes = d.offsetMinutes;
+      }
       await repo.addTask(
         id: const Uuid().v4(),
         title: title,
-        description:
-            _descController.text.trim().isEmpty ? null : _descController.text.trim(),
+        description: notes,
         dueDate: _dueDate,
         dueTimeMinutes: _dueTimeMinutes,
         priority: _priority,
@@ -277,8 +366,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     } else {
       final updated = widget.existing!.copyWith(
         title: title,
-        description: Value(
-            _descController.text.trim().isEmpty ? null : _descController.text.trim()),
+        description: Value(notes),
         dueDate: Value(_dueDate),
         dueTimeMinutes: Value(_dueTimeMinutes),
         priority: _priority,
@@ -292,6 +380,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       final requiredAction =
           taskUpdateAction(widget.existing!, updated, actingMemberId);
       if (!checkPermission(context, ref, requiredAction)) return;
+      if (!checkTaskEdit(context, ref, widget.existing!)) return;
       await repo.updateTask(
         updated,
         actingRole: actingRole,
@@ -307,6 +396,8 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     final members = ref.watch(familyMembersProvider).valueOrNull ?? [];
     final assignee = members.where((m) => m.id == _assigneeId).firstOrNull;
     final isEditing = widget.existing != null;
+    // Someone who may not change this task can still open and read it.
+    final locked = isEditing && !taskEditAllowed(ref, widget.existing!);
 
     return Scaffold(
       appBar: AppBar(
@@ -322,6 +413,19 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
+          if (locked) ...[
+            Row(
+              children: [
+                Icon(Icons.lock_outline, size: 18, color: context.colors.textSecondary),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l10n.taskEditNotAllowed,
+                      style: TextStyle(color: context.colors.textSecondary)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           Text(l10n.taskFormQuestion,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           const SizedBox(height: 8),
@@ -335,6 +439,13 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
             textCapitalization: TextCapitalization.sentences,
             autofocus: !isEditing,
             maxLength: 100,
+          ),
+          _CallSection(
+            callOn: _callOn,
+            canSwitch: !_titleIsCall,
+            numbers: CallTask.numbersToDial(_titleController.text, _descController.text),
+            onSwitch: _setCall,
+            onCall: (numbers) => startCall(context, ref, numbers),
           ),
           const SizedBox(height: 8),
           DetailRowCard(
@@ -673,6 +784,56 @@ class _PriorityChip extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Call tasks (Smart Tasks Phase 2): a **Call** button that opens the
+/// phone's dialer (with the number, empty, or after picking one of
+/// several), and a "Call task" switch that adds or removes the call line
+/// in the notes. The switch is fixed on while the title itself starts with
+/// a call word.
+class _CallSection extends StatelessWidget {
+  const _CallSection({
+    required this.callOn,
+    required this.canSwitch,
+    required this.numbers,
+    required this.onSwitch,
+    required this.onCall,
+  });
+
+  final bool callOn;
+  final bool canSwitch;
+  final List<String> numbers;
+  final void Function(bool) onSwitch;
+  final void Function(List<String>) onCall;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SwitchListTile(
+          key: const Key('taskCallSwitch'),
+          contentPadding: EdgeInsets.zero,
+          secondary: const Icon(Icons.call_outlined),
+          title: Text(l10n.callTaskSwitch),
+          subtitle: Text(l10n.callTaskSwitchHint),
+          value: callOn,
+          onChanged: canSwitch ? onSwitch : null,
+        ),
+        if (callOn)
+          OutlinedButton.icon(
+            key: const Key('taskCallButton'),
+            icon: const Icon(Icons.call),
+            label: Text(
+              numbers.length == 1 ? l10n.callActionWithNumber(CallTask.display(numbers.single)) : l10n.callAction,
+              textAlign: TextAlign.center,
+            ),
+            onPressed: () => onCall(numbers),
+          ),
+      ],
     );
   }
 }

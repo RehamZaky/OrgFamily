@@ -126,6 +126,14 @@ describe('families/{familyId}/tasks — content is member-only, via either acces
       await assertSucceeds(
         setDoc(doc(adult.firestore(), 'families/fam-1/tasks/task-3'), {
           title: 'Third task',
+          createdByUid: 'adult-uid',
+          updatedAt: serverTimestamp(),
+        }),
+      );
+      // P0 (2026-11-15): a new task must name its creating account.
+      await assertFails(
+        setDoc(doc(adult.firestore(), 'families/fam-1/tasks/task-4'), {
+          title: 'No creator',
           updatedAt: serverTimestamp(),
         }),
       );

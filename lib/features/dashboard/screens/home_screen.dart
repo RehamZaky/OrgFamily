@@ -10,7 +10,7 @@ import '../../../core/permissions/permission_ui.dart';
 import '../../../core/theme/app_color_scheme.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/avatar_photo_store.dart';
-import '../../../core/utils/date_format_x.dart' show DateFormatX;
+import '../../../core/utils/date_format_x.dart' show DateFormatX, formatTime;
 import '../../../core/utils/enum_display.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/banner_ad_widget.dart';
@@ -28,6 +28,7 @@ import '../../family/providers/family_providers.dart';
 import '../../family/providers/responsibility_providers.dart';
 import '../../family/responsibility_schedule.dart';
 import '../../family/widgets/family_activity_feed.dart';
+import '../../family/screens/family_activity_screen.dart';
 import '../../notes/providers/note_providers.dart';
 import '../../notes/screens/note_form_screen.dart';
 import '../../shopping/providers/shopping_providers.dart';
@@ -62,7 +63,7 @@ String _relativeDayAndTime(BuildContext context, AppLocalizations l10n, DateTime
       : _isTomorrow(dt)
           ? l10n.tomorrow
           : DateFormat('EEEE', locale).format(dt);
-  final time = DateFormat('h:mm a', locale).format(dt);
+  final time = formatTime(context, dt);
   return '$day • $time';
 }
 
@@ -346,12 +347,17 @@ class HomeScreen extends ConsumerWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  SectionHeader(title: l10n.sectionFamilyActivity),
+                  SectionHeader(
+                    title: l10n.sectionFamilyActivity,
+                    onViewAll: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const FamilyActivityScreen()),
+                    ),
+                  ),
                   const SizedBox(height: 10),
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: FamilyActivityFeed(tasks: allTasks, lists: lists),
+                      child: const FamilyActivityFeed(),
                     ),
                   ),
                   const SizedBox(height: 20),

@@ -25,6 +25,13 @@ class FamilyProfile extends Table {
   // invitations".
   TextColumn get joinedUid => text().nullable()();
 
+  /// When the Owner removed this device's joined account from the family
+  /// (Firestore refused it after it had joined). Local only, never synced.
+  /// While set, this phone keeps the family's data as a read-only copy:
+  /// sync is off and the app refuses changes (P0 decision, 2026-11-15).
+  /// Cleared if the account joins again with a new invite.
+  DateTimeColumn get removedAt => dateTime().nullable()();
+
   /// Comma-separated `SyncEntityType` names whose one-time initial
   /// reconciliation has completed. Per collection, so a collection that
   /// starts syncing after the family first linked (e.g. responsibilities)

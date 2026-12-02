@@ -7,6 +7,7 @@ import {
   getDoc,
   getDocs,
   query,
+  serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
@@ -262,8 +263,28 @@ describe('invites/{code}', () => {
       await assertSucceeds(
         updateDoc(doc(joiner.firestore(), 'invites/CODE10'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
         }),
+      );
+    });
+
+    test("a claim must stamp the server's time, never a client-chosen usedAt", async () => {
+      // Joining is allowed only within an hour of usedAt (joinedUids), so a
+      // forged far-future usedAt would stretch that window to the invite's
+      // expiry.
+      await seedFamily('fam-1', 'owner-uid');
+      await testEnv.withSecurityRulesDisabled(async (ctx) => {
+        await setDoc(doc(ctx.firestore(), 'invites/CODE10B'), validInvite());
+      });
+      const joiner = testEnv.authenticatedContext('joiner-uid');
+      for (const usedAt of [Timestamp.fromDate(futureTimestamp(5)), Timestamp.now(), null]) {
+        await assertFails(
+          updateDoc(doc(joiner.firestore(), 'invites/CODE10B'), { usedByUid: 'joiner-uid', usedAt }),
+        );
+      }
+      await assertFails(updateDoc(doc(joiner.firestore(), 'invites/CODE10B'), { usedByUid: 'joiner-uid' }));
+      await assertSucceeds(
+        updateDoc(doc(joiner.firestore(), 'invites/CODE10B'), { usedByUid: 'joiner-uid', usedAt: serverTimestamp() }),
       );
     });
 
@@ -279,7 +300,7 @@ describe('invites/{code}', () => {
       await assertFails(
         updateDoc(doc(secondJoiner.firestore(), 'invites/CODE11'), {
           usedByUid: 'second-joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
         }),
       );
       // Not even a retry by the uid that legitimately claimed it first.
@@ -287,7 +308,7 @@ describe('invites/{code}', () => {
       await assertFails(
         updateDoc(doc(firstJoiner.firestore(), 'invites/CODE11'), {
           usedByUid: 'first-joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
         }),
       );
     });
@@ -304,7 +325,7 @@ describe('invites/{code}', () => {
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE12'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
         }),
       );
     });
@@ -320,28 +341,28 @@ describe('invites/{code}', () => {
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE13'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
           familyId: 'fam-hijack',
         }),
       );
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE13'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
           createdByUid: 'joiner-uid',
         }),
       );
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE13'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
           expiresAt: Timestamp.fromDate(futureTimestamp(365)),
         }),
       );
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE13'), {
           usedByUid: 'joiner-uid',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
           inviterName: 'Someone else',
         }),
       );
@@ -356,7 +377,7 @@ describe('invites/{code}', () => {
       await assertFails(
         updateDoc(doc(joiner.firestore(), 'invites/CODE14'), {
           usedByUid: 'someone-else-entirely',
-          usedAt: Timestamp.now(),
+          usedAt: serverTimestamp(),
         }),
       );
     });

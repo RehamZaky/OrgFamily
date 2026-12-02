@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/notifications/notification_service.dart';
 import '../core/permissions/active_profile_provider.dart';
 import '../core/permissions/family_permissions.dart';
+import '../core/preferences/app_preferences.dart';
 import '../core/theme/app_color_scheme.dart';
 import '../core/widgets/banner_ad_widget.dart';
 import '../data/backup/money_backup_providers.dart';
@@ -14,10 +16,16 @@ import '../features/budget/widgets/add_transaction_sheet.dart';
 import '../features/calendar/screens/calendar_screen.dart';
 import '../features/dashboard/screens/home_screen.dart';
 import '../features/family/providers/family_providers.dart';
+import '../features/family/daily_responsibility_reminders.dart';
 import '../features/family/screens/family_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/quick_add/quick_add_sheet.dart';
+import '../features/reminders/precise_reminders_coordinator.dart';
+import '../features/settings/providers/reminder_providers.dart';
 import '../features/shopping/screens/shopping_screen.dart';
+import '../data/local/tables/sync_outbox_table.dart';
+import '../features/tasks/domain/notification_prompt.dart';
+import '../features/tasks/domain/reminder_recipient.dart';
 import '../features/tasks/screens/tasks_screen.dart';
 import '../features/tasks/widgets/quick_add_task_sheet.dart';
 import '../l10n/app_localizations.dart';
@@ -32,10 +40,16 @@ class RootScaffold extends ConsumerStatefulWidget {
 class _RootScaffoldState extends ConsumerState<RootScaffold>
     with WidgetsBindingObserver {
   int _index = 0;
+  StreamSubscription<void>? _rejectionsSub;
 
   @override
   void initState() {
     super.initState();
+    // The saved start tab is applied once, here — never on a rebuild, so
+    // navigating elsewhere sticks. (StartTab's order matches the tabs. If
+    // it's Money and this profile can't see finances, build() falls back
+    // to Home without touching the saved choice.)
+    _index = ref.read(startTabProvider).index;
     WidgetsBinding.instance.addObserver(this);
     // Starts/stops SyncEngine as sign-in/link state changes — fireImmediately
     // so a fresh app boot that's already linked resumes syncing right away,
@@ -50,15 +64,180 @@ class _RootScaffoldState extends ConsumerState<RootScaffold>
         sync.stop();
       }
     }, fireImmediately: true);
+    // P0 phase E: a change the cloud refused was kept and the family's
+    // version restored — say so right away (details in Settings).
+    _rejectionsSub = ref.read(syncEngineProvider).rejectionsRecorded.listen((_) {
+      if (!mounted) return;
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.syncRejectedSnack)),
+      );
+    });
+    // P0 security, a removed member's phone (FamilyProfile.removedAt):
+    // - every time it's in that state (start-up included): cancel this
+    //   family's event reminders — task reminders and the daily chores
+    //   reminder follow their own providers, which then say "nobody";
+    // - once, when an already-loaded family changes to removed: the notice.
+    ref.listenManual(familyProfileStreamProvider, (previous, next) {
+      final was = previous?.valueOrNull;
+      final now = next.valueOrNull;
+      if (!removedCleanupDue(was, now)) return;
+      unawaited(ref.read(eventRepositoryProvider).resyncReminders());
+      if (!removedNoticeDue(was, now) || !mounted) return;
+      final l10n = AppLocalizations.of(context)!;
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.familyRemovedTitle),
+          content: Text(l10n.familyRemovedBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+    }, fireImmediately: true);
+    // P0 security: the Owner's phone fills in the creating account on
+    // older tasks (TaskRepository.backfillCreators) whenever it starts
+    // syncing as the Owner. A no-op once every task has one.
+    ref.listenManual(taskAccountProvider, (previous, next) {
+      if (next != null && next.isOwner && previous?.isOwner != true) {
+        ref.read(taskRepositoryProvider).backfillCreators().catchError((Object e) {
+          debugPrint('Task creator backfill failed: $e');
+          return 0;
+        });
+      }
+    }, fireImmediately: true);
     // Changes made while not syncing are still queued (held for review),
     // tagged with whoever was signed in — see SyncEngine.enqueueUpsert.
     ref.listenManual(authStateProvider, (previous, next) {
       ref.read(syncEngineProvider).setSignedInUid(next.valueOrNull?.uid);
+      _updateActivityActor();
     }, fireImmediately: true);
+    // The daily responsibilities reminder follows the acting profile, its
+    // setting, its chores and the family's school days — any change (an
+    // account or profile switch included) re-plans it from scratch.
+    ref.listenManual(
+      dailyReminderInputsProvider,
+      (_, _) => ref.read(dailyResponsibilityRemindersProvider).replan(),
+      fireImmediately: true,
+    );
+    // Event reminders on this phone follow whoever is acting's setting.
+    ref.listenManual(
+      phoneReminderPreferencesProvider.select((p) => p.eventMinutes),
+      (previous, next) {
+        if (previous != next) ref.read(eventRepositoryProvider).resyncReminders();
+      },
+    );
+    // Task and event reminders follow changes pulled from other phones.
+    // Task reminders also follow the person they're for (family assigned
+    // reminders): changes pulled from other phones are reconciled one by
+    // one; a full pass runs once this phone's person is known (start-up,
+    // after a reboot) and whenever it changes (sign-in/out, another
+    // account) — which also clears reminders that belonged to someone else.
+    ref.read(syncEngineProvider).onRemoteApplied = (type, id) {
+      if (type == SyncEntityType.event) {
+        unawaited(ref.read(eventRepositoryProvider).reconcileReminder(id));
+      }
+      if (type != SyncEntityType.task) return;
+      unawaited(ref
+          .read(reminderReconcilerProvider)
+          .reconcileTask(id)
+          .then((_) => _maybePromptNotifications()));
+    };
+    ref.listenManual(taskReminderPersonProvider, (previous, next) {
+      if (next is PersonUnknown || next == previous) return;
+      // Event reminders too, now that this person's setting is known.
+      unawaited(ref.read(eventRepositoryProvider).resyncReminders());
+      unawaited(ref
+          .read(reminderReconcilerProvider)
+          .reconcileAll()
+          .then((_) => _maybePromptNotifications()));
+    }, fireImmediately: true);
+    // Precise reminders: if access changed since reminders were last
+    // scheduled (e.g. revoked while the app was closed — Android cancelled
+    // its exact alarms), rebuild the future ones in the current mode.
+    unawaited(_applyPreciseReminderChanges(reread: false));
+    // Android refused a precise alarm (access turned off while running):
+    // remember "off" and rebuild the rest inexact. Never asks for access.
+    final notifications = ref.read(notificationServiceProvider);
+    notifications.onExactAlarmsLost = () {
+      if (mounted) unawaited(_applyPreciseReminderChanges(reread: false));
+    };
+    _notificationsForLoss = notifications;
+    // Who family activity entries are credited to (see ActivityLog).
+    ref.listenManual(actingMemberIdProvider, (_, _) => _updateActivityActor(),
+        fireImmediately: true);
+  }
+
+  NotificationService? _notificationsForLoss;
+
+  /// See [PreciseRemindersCoordinator.apply].
+  Future<void> _applyPreciseReminderChanges({required bool reread}) =>
+      ref.read(preciseRemindersProvider).apply(reread: reread);
+
+  bool _prompting = false;
+
+  /// The one-time "notifications are off" prompt (family assigned
+  /// reminders): only in the foreground, only when this phone's person has
+  /// task reminders that should ring here, and once per person per phone.
+  Future<void> _maybePromptNotifications() async {
+    if (_prompting || !mounted) return;
+    final person = ref.read(taskReminderPersonProvider);
+    final prefs = ref.read(appPreferencesProvider);
+    final notifications = ref.read(notificationServiceProvider);
+    _prompting = true;
+    try {
+      final show = await shouldPromptForNotifications(
+        inForeground: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+        person: person,
+        alreadyShown: prefs.notificationPromptShown,
+        ownUpcomingCount: ref.read(reminderReconcilerProvider).countOwnUpcoming,
+        notificationsEnabled: notifications.notificationsEnabled,
+      );
+      if (!show || !mounted || person is! PersonMember) return;
+      if (prefs.notificationPromptShown(person.memberId)) return;
+      prefs.markNotificationPromptShown(person.memberId);
+      final l10n = AppLocalizations.of(context)!;
+      final open = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          key: const Key('notificationPrompt'),
+          icon: const Icon(Icons.notifications_off_outlined),
+          title: Text(l10n.notificationPromptTitle),
+          content: Text(l10n.notificationPromptBody),
+          actions: [
+            TextButton(
+              key: const Key('notificationPromptNotNow'),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.notificationPromptNotNow),
+            ),
+            FilledButton(
+              key: const Key('notificationPromptOpenSettings'),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.notificationPromptOpenSettings),
+            ),
+          ],
+        ),
+      );
+      if (open == true) await notifications.openNotificationSettings();
+    } finally {
+      _prompting = false;
+    }
+  }
+
+  void _updateActivityActor() {
+    ref.read(activityLogProvider).setActor(
+          uid: ref.read(authStateProvider).valueOrNull?.uid,
+          memberId: ref.read(actingMemberIdProvider),
+        );
   }
 
   @override
   void dispose() {
+    _notificationsForLoss?.onExactAlarmsLost = null;
+    _rejectionsSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -71,6 +250,12 @@ class _RootScaffoldState extends ConsumerState<RootScaffold>
     // backgrounded for a while, so give it an immediate nudge on resume
     // rather than waiting for its scheduled retry.
     if (state == AppLifecycleState.resumed) {
+      unawaited(_maybePromptNotifications());
+      // Back from Settings: precise access may have been switched on or off.
+      unawaited(_applyPreciseReminderChanges(reread: true));
+      // A new day may have started — today's reminder text and the
+      // 7-day plan move on with it.
+      ref.read(dailyResponsibilityRemindersProvider).replan();
       final sync = ref.read(syncEngineProvider);
       unawaited(sync.drainNow());
       sync.reconnectNow();

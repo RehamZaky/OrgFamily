@@ -497,20 +497,212 @@ abstract class AppLocalizations {
   /// No description provided for @activityCompleted.
   ///
   /// In en, this message translates to:
-  /// **'completed \"{title}\"'**
-  String activityCompleted(Object title);
+  /// **'{actor} completed a task'**
+  String activityCompleted(Object actor);
 
   /// No description provided for @activityAdded.
   ///
   /// In en, this message translates to:
-  /// **'added \"{item}\" to {list}'**
-  String activityAdded(Object item, Object list);
+  /// **'{actor} added to {list}'**
+  String activityAdded(Object actor, Object list);
 
   /// No description provided for @activitySomeone.
   ///
   /// In en, this message translates to:
   /// **'Someone'**
   String get activitySomeone;
+
+  /// No description provided for @activityTaskCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} added a task'**
+  String activityTaskCreated(Object actor);
+
+  /// No description provided for @activityTaskAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} assigned a task to {assignee}'**
+  String activityTaskAssigned(Object actor, Object assignee);
+
+  /// No description provided for @activityEventCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} added an event'**
+  String activityEventCreated(Object actor);
+
+  /// No description provided for @activityEventChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} updated an event'**
+  String activityEventChanged(Object actor);
+
+  /// No description provided for @activityEventCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} cancelled an event'**
+  String activityEventCancelled(Object actor);
+
+  /// No description provided for @activityItemBought.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} bought an item'**
+  String activityItemBought(Object actor);
+
+  /// No description provided for @activityItemRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} removed from {list}'**
+  String activityItemRemoved(Object actor, Object list);
+
+  /// No description provided for @activityMemberJoined.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} joined the family'**
+  String activityMemberJoined(Object actor);
+
+  /// No description provided for @activityResponsibilityDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{actor} finished a responsibility'**
+  String activityResponsibilityDone(Object actor);
+
+  /// No description provided for @activityThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get activityThisWeek;
+
+  /// No description provided for @activityStatTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks done'**
+  String get activityStatTasks;
+
+  /// No description provided for @activityStatEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Event updates'**
+  String get activityStatEvents;
+
+  /// No description provided for @activityStatShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'List updates'**
+  String get activityStatShopping;
+
+  /// No description provided for @activityStatChores.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores done'**
+  String get activityStatChores;
+
+  /// No description provided for @activityLoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older activity'**
+  String get activityLoadOlder;
+
+  /// No description provided for @activityNoOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'No older activity on this phone'**
+  String get activityNoOlder;
+
+  /// No description provided for @activityFilterEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get activityFilterEveryone;
+
+  /// No description provided for @activityFilterTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get activityFilterTasks;
+
+  /// No description provided for @activityFilterEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get activityFilterEvents;
+
+  /// No description provided for @activityFilterShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get activityFilterShopping;
+
+  /// No description provided for @activityEmptyFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity matches these filters'**
+  String get activityEmptyFiltered;
+
+  /// No description provided for @activityWholeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole family · {range}'**
+  String activityWholeFamily(Object range);
+
+  /// No description provided for @activityStatTasksShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get activityStatTasksShort;
+
+  /// No description provided for @activityStatEventsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get activityStatEventsShort;
+
+  /// No description provided for @activityStatListsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get activityStatListsShort;
+
+  /// No description provided for @activityStatChoresShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Chores'**
+  String get activityStatChoresShort;
+
+  /// No description provided for @activityTimeline.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity timeline'**
+  String get activityTimeline;
+
+  /// No description provided for @activityFilterAllTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'All types'**
+  String get activityFilterAllTypes;
+
+  /// No description provided for @activityFilterResponsibilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsibilities'**
+  String get activityFilterResponsibilities;
+
+  /// No description provided for @activityFilterMembers.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get activityFilterMembers;
+
+  /// No description provided for @activityFilterByMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Show activity by'**
+  String get activityFilterByMember;
+
+  /// No description provided for @activityFilterByType.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity type'**
+  String get activityFilterByType;
 
   /// No description provided for @today.
   ///
@@ -529,6 +721,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get later;
+
+  /// No description provided for @tasksNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get tasksNoDate;
 
   /// No description provided for @tasksTabAll.
   ///
@@ -805,6 +1003,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preferences'**
   String get settingsPreferences;
+
+  /// No description provided for @settingsTimeFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Time format'**
+  String get settingsTimeFormat;
+
+  /// No description provided for @settingsTimeFormatSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get settingsTimeFormatSystem;
+
+  /// No description provided for @settingsTimeFormat12.
+  ///
+  /// In en, this message translates to:
+  /// **'12-hour'**
+  String get settingsTimeFormat12;
+
+  /// No description provided for @settingsTimeFormat24.
+  ///
+  /// In en, this message translates to:
+  /// **'24-hour'**
+  String get settingsTimeFormat24;
+
+  /// No description provided for @settingsTimeFormatExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: {time}'**
+  String settingsTimeFormatExample(Object time);
+
+  /// No description provided for @settingsStartTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the app on'**
+  String get settingsStartTab;
+
+  /// No description provided for @settingsReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get settingsReminders;
+
+  /// No description provided for @settingsRemindersFor.
+  ///
+  /// In en, this message translates to:
+  /// **'These are {name}\'s reminders on this phone — switching profile doesn\'t change them.'**
+  String settingsRemindersFor(Object name);
+
+  /// No description provided for @settingsTaskReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'New tasks'**
+  String get settingsTaskReminder;
+
+  /// No description provided for @settingsTaskReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The starting reminder for tasks you create from now on; existing tasks keep theirs. Date-only tasks are reminded at 9 AM that day. \"No reminder\" turns it off for all new tasks, date-only ones included.'**
+  String get settingsTaskReminderHint;
+
+  /// No description provided for @settingsEventReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get settingsEventReminder;
+
+  /// No description provided for @settingsEventReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only changes reminders on this phone, not the event for anyone else.'**
+  String get settingsEventReminderHint;
+
+  /// No description provided for @settingsDailyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily responsibilities'**
+  String get settingsDailyReminder;
+
+  /// No description provided for @settingsDailyReminderOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settingsDailyReminderOff;
+
+  /// No description provided for @settingsDailyReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One reminder a day with what\'s left. Open the app at least once a week to keep it coming.'**
+  String get settingsDailyReminderHint;
+
+  /// No description provided for @settingsFamilySchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Family schedule'**
+  String get settingsFamilySchedule;
+
+  /// No description provided for @settingsSchoolDays.
+  ///
+  /// In en, this message translates to:
+  /// **'School days'**
+  String get settingsSchoolDays;
+
+  /// No description provided for @settingsSchoolDaysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When \"School days\" responsibilities are due. The calendar\'s weekend stays the same.'**
+  String get settingsSchoolDaysHint;
+
+  /// No description provided for @settingsWeekStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Week starts on'**
+  String get settingsWeekStart;
+
+  /// No description provided for @settingsFamilyScheduleOwnerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the family Owner for everyone.'**
+  String get settingsFamilyScheduleOwnerOnly;
+
+  /// No description provided for @dailyReminderLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 responsibility left today 💜 {names}} other{{count} responsibilities left today 💜 {names}}}'**
+  String dailyReminderLeft(int count, Object names);
+
+  /// No description provided for @dailyReminderGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Check today\'s responsibilities 💜'**
+  String get dailyReminderGeneric;
+
+  /// No description provided for @memberResponsibilitiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s responsibilities'**
+  String memberResponsibilitiesTitle(Object name);
+
+  /// No description provided for @responsibilitiesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get responsibilitiesAll;
+
+  /// No description provided for @responsibilitiesNoneToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing due today 🎉'**
+  String get responsibilitiesNoneToday;
 
   /// No description provided for @accountSectionTitle.
   ///
@@ -1873,6 +2221,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Voice input isn\'t available on this device'**
   String get quickAddTaskVoiceUnavailable;
+
+  /// No description provided for @quickAddTaskListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening…'**
+  String get quickAddTaskListening;
+
+  /// No description provided for @quickAddTaskStopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get quickAddTaskStopListening;
+
+  /// No description provided for @quickAddTaskVoiceNotHeard.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t catch that. Try again.'**
+  String get quickAddTaskVoiceNotHeard;
+
+  /// No description provided for @quickAddTaskVoiceLanguageUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input in this language isn\'t available on this phone.'**
+  String get quickAddTaskVoiceLanguageUnavailable;
 
   /// No description provided for @quickAddTaskDateShort.
   ///
@@ -3166,7 +3538,7 @@ abstract class AppLocalizations {
   /// No description provided for @responsibilitySchoolDays.
   ///
   /// In en, this message translates to:
-  /// **'School days (Sun–Thu)'**
+  /// **'School days'**
   String get responsibilitySchoolDays;
 
   /// No description provided for @responsibilityCustom.
@@ -3288,6 +3660,1080 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join family'**
   String get joinFamilyButton;
+
+  /// No description provided for @drawerGroupMySpace.
+  ///
+  /// In en, this message translates to:
+  /// **'My space'**
+  String get drawerGroupMySpace;
+
+  /// No description provided for @drawerGroupFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get drawerGroupFamily;
+
+  /// No description provided for @drawerGroupApp.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get drawerGroupApp;
+
+  /// No description provided for @drawerInviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite member'**
+  String get drawerInviteMember;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine'**
+  String get remindersMine;
+
+  /// No description provided for @remindersEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get remindersEveryone;
+
+  /// No description provided for @remindersKindTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get remindersKindTask;
+
+  /// No description provided for @remindersKindEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Event'**
+  String get remindersKindEvent;
+
+  /// No description provided for @remindersWholeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole family'**
+  String get remindersWholeFamily;
+
+  /// No description provided for @remindersFooter.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders this phone will show over the next 7 days. To save battery, Android may show one a few minutes late.'**
+  String get remindersFooter;
+
+  /// No description provided for @remindersEmptyMine.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders for you in the next 7 days'**
+  String get remindersEmptyMine;
+
+  /// No description provided for @remindersEmptyEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminders in the next 7 days'**
+  String get remindersEmptyEveryone;
+
+  /// No description provided for @remindersEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks remind at their due time or the reminder you chose. Event and daily responsibility reminders are set in Settings › Reminders.'**
+  String get remindersEmptyHint;
+
+  /// No description provided for @remindersOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder settings'**
+  String get remindersOpenSettings;
+
+  /// No description provided for @remindersPermissionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for OrgFamily on this phone, so none of these reminders will appear.'**
+  String get remindersPermissionOff;
+
+  /// No description provided for @remindersPermissionStillOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are still off. Turn them on in your phone\'s Settings › Apps › OrgFamily › Notifications.'**
+  String get remindersPermissionStillOff;
+
+  /// No description provided for @remindersPermissionAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get remindersPermissionAllow;
+
+  /// No description provided for @insightsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Family insights'**
+  String get insightsTitle;
+
+  /// No description provided for @insightsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get insightsWeek;
+
+  /// No description provided for @insightsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get insightsMonth;
+
+  /// No description provided for @insightsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get insightsThisMonth;
+
+  /// No description provided for @insightsTasksCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks completed'**
+  String get insightsTasksCompleted;
+
+  /// No description provided for @insightsResponsibilitiesDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsibilities done'**
+  String get insightsResponsibilitiesDone;
+
+  /// No description provided for @insightsShoppingAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping items added'**
+  String get insightsShoppingAdded;
+
+  /// No description provided for @insightsShoppingPurchased.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping items bought'**
+  String get insightsShoppingPurchased;
+
+  /// No description provided for @insightsEventUpdates.
+  ///
+  /// In en, this message translates to:
+  /// **'Event updates'**
+  String get insightsEventUpdates;
+
+  /// No description provided for @insightsVsLastWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. same time last week'**
+  String get insightsVsLastWeek;
+
+  /// No description provided for @insightsVsLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs. same time last month'**
+  String get insightsVsLastMonth;
+
+  /// No description provided for @insightsSameAs.
+  ///
+  /// In en, this message translates to:
+  /// **'No change {comparison}'**
+  String insightsSameAs(Object comparison);
+
+  /// No description provided for @insightsWhoCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Who completed what'**
+  String get insightsWhoCompleted;
+
+  /// No description provided for @insightsLegendTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get insightsLegendTasks;
+
+  /// No description provided for @insightsLegendResponsibilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsibilities'**
+  String get insightsLegendResponsibilities;
+
+  /// No description provided for @insightsMemberSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} — tasks: {tasks}, responsibilities: {responsibilities}'**
+  String insightsMemberSemantics(Object name, int tasks, int responsibilities);
+
+  /// No description provided for @insightsHistoryFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone\'s activity starts on {date}, so earlier days are missing.'**
+  String insightsHistoryFrom(Object date);
+
+  /// No description provided for @insightsHowCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted from the activity on this phone: each task once, each responsibility once per day. Older activity may be incomplete — responsibilities, purchases and event changes are only recorded since Family Activity was added, and a phone that joined later only has the last 30 days.'**
+  String get insightsHowCounted;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get helpTitle;
+
+  /// No description provided for @helpFaqHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Common questions'**
+  String get helpFaqHeader;
+
+  /// No description provided for @helpGuidesHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Guides'**
+  String get helpGuidesHeader;
+
+  /// No description provided for @helpSwitchProfileQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I switch to another family member?'**
+  String get helpSwitchProfileQ;
+
+  /// No description provided for @helpSwitchProfileA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the menu and tap the role under your name (for example \"Owner\"), then pick a family member. The app then shows their tasks and responsibilities and acts as them. Tap it again to switch back. Your reminders on this phone stay yours.'**
+  String get helpSwitchProfileA;
+
+  /// No description provided for @helpInviteQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I add someone to the family?'**
+  String get helpInviteQ;
+
+  /// No description provided for @helpInviteA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the menu › Invite member (or Settings › Account › Invite a family member) and share the code. They install OrgFamily, sign in, and choose Settings › Account › Join with an invite code. Each code works once and expires.'**
+  String get helpInviteA;
+
+  /// No description provided for @helpRolesQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can change what?'**
+  String get helpRolesQ;
+
+  /// No description provided for @helpRolesA.
+  ///
+  /// In en, this message translates to:
+  /// **'The Owner can do everything, including managing members and the family schedule. Adults can do everything else: tasks, events, lists, responsibilities and Money. Children can add tasks and shopping items, complete their own tasks and responsibilities, and move their own task\'s due date.'**
+  String get helpRolesA;
+
+  /// No description provided for @helpResponsibilitiesQ.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s the difference between tasks and responsibilities?'**
+  String get helpResponsibilitiesQ;
+
+  /// No description provided for @helpResponsibilitiesA.
+  ///
+  /// In en, this message translates to:
+  /// **'A task is a one-off job with a deadline and a reminder, like \"Finish science homework by 7 PM\". A responsibility is a recurring everyday expectation that\'s simply done today or not, like \"Make your bed\" — every day, on school days, or on days you choose.'**
+  String get helpResponsibilitiesA;
+
+  /// No description provided for @helpRemindersQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Why didn\'t a reminder appear?'**
+  String get helpRemindersQ;
+
+  /// No description provided for @helpRemindersA.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that notifications are allowed for OrgFamily (My reminders shows a warning when they\'re off) and that battery saving isn\'t restricting the app. Android may show a reminder a few minutes late. The daily responsibilities reminder is planned a week ahead, so open the app at least once a week.'**
+  String get helpRemindersA;
+
+  /// No description provided for @helpOfflineQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Does OrgFamily work offline?'**
+  String get helpOfflineQ;
+
+  /// No description provided for @helpOfflineA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. Everything you change is saved on your phone straight away and sent to your family as soon as you\'re back online. Settings › Account › Cloud sync shows whether anything is still waiting to be sent.'**
+  String get helpOfflineA;
+
+  /// No description provided for @helpMoneyQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see our Money?'**
+  String get helpMoneyQ;
+
+  /// No description provided for @helpMoneyA.
+  ///
+  /// In en, this message translates to:
+  /// **'Money (transactions, budget and savings goals) stays on this phone only — it isn\'t shared with the family. Children can\'t open it. The Owner can make an encrypted backup from Settings › Money backup.'**
+  String get helpMoneyA;
+
+  /// No description provided for @helpLanguageQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I change the language or theme?'**
+  String get helpLanguageQ;
+
+  /// No description provided for @helpLanguageA.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Settings › Preferences to choose Arabic or English, light or dark mode, 12- or 24-hour time, and which tab the app opens on.'**
+  String get helpLanguageA;
+
+  /// No description provided for @insightsWelcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your family\'s progress starts here! 💜'**
+  String get insightsWelcomeTitle;
+
+  /// No description provided for @insightsWelcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'More insights will appear as your family uses OrgFamily.'**
+  String get insightsWelcomeBody;
+
+  /// No description provided for @smartAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart add'**
+  String get smartAdd;
+
+  /// No description provided for @smartPreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your task'**
+  String get smartPreviewTitle;
+
+  /// No description provided for @smartFieldDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get smartFieldDate;
+
+  /// No description provided for @smartFieldTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get smartFieldTime;
+
+  /// No description provided for @smartFieldReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get smartFieldReminder;
+
+  /// No description provided for @smartNoTime.
+  ///
+  /// In en, this message translates to:
+  /// **'No time'**
+  String get smartNoTime;
+
+  /// No description provided for @smartOtherTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get smartOtherTime;
+
+  /// No description provided for @smartPickDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day'**
+  String get smartPickDay;
+
+  /// No description provided for @smartReminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get smartReminderNone;
+
+  /// No description provided for @smartReminderMinutesBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min before'**
+  String smartReminderMinutesBefore(int minutes);
+
+  /// No description provided for @smartReminderHourBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 hour before'**
+  String get smartReminderHourBefore;
+
+  /// No description provided for @smartReminderDayBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'1 day before'**
+  String get smartReminderDayBefore;
+
+  /// No description provided for @smartReminderAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String smartReminderAt(String time);
+
+  /// No description provided for @smartRepeatedFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} — first time (before the clocks change)'**
+  String smartRepeatedFirst(String time);
+
+  /// No description provided for @smartRepeatedSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} — second time (after the clocks change)'**
+  String smartRepeatedSecond(String time);
+
+  /// No description provided for @smartIssueAmbiguousTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning or evening? Pick a time.'**
+  String get smartIssueAmbiguousTime;
+
+  /// No description provided for @smartIssueAmbiguousReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the reminder time (morning or evening).'**
+  String get smartIssueAmbiguousReminderTime;
+
+  /// No description provided for @smartIssuePartOfDayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an exact time.'**
+  String get smartIssuePartOfDayOnly;
+
+  /// No description provided for @smartIssueVagueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a day.'**
+  String get smartIssueVagueDate;
+
+  /// No description provided for @smartIssuePastDate.
+  ///
+  /// In en, this message translates to:
+  /// **'This date has passed. Pick another date.'**
+  String get smartIssuePastDate;
+
+  /// No description provided for @smartIssueSuggestNextYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {date}'**
+  String smartIssueSuggestNextYear(String date);
+
+  /// No description provided for @smartIssueInvalidDate.
+  ///
+  /// In en, this message translates to:
+  /// **'That date doesn\'t exist. Pick another date.'**
+  String get smartIssueInvalidDate;
+
+  /// No description provided for @smartIssueConflictingDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Two different dates were found. Pick one.'**
+  String get smartIssueConflictingDates;
+
+  /// No description provided for @smartIssueConflictingTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Two different times were found. Pick one.'**
+  String get smartIssueConflictingTimes;
+
+  /// No description provided for @smartIssueReminderWithoutTime.
+  ///
+  /// In en, this message translates to:
+  /// **'A reminder before the task needs a time. Add a time or change the reminder.'**
+  String get smartIssueReminderWithoutTime;
+
+  /// No description provided for @smartIssueNonexistentTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time doesn\'t exist on that day because the clocks change. Pick another time.'**
+  String get smartIssueNonexistentTime;
+
+  /// No description provided for @smartIssueRepeatedTime.
+  ///
+  /// In en, this message translates to:
+  /// **'This time happens twice that day because the clocks change. Which one?'**
+  String get smartIssueRepeatedTime;
+
+  /// No description provided for @smartIssueRecurrence.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart add saves this once for now. The repeat ({repeat}) will not be saved.'**
+  String smartIssueRecurrence(String repeat);
+
+  /// No description provided for @smartRecurrenceAck.
+  ///
+  /// In en, this message translates to:
+  /// **'Save once, without repeating'**
+  String get smartRecurrenceAck;
+
+  /// No description provided for @smartRepeatDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'every day'**
+  String get smartRepeatDaily;
+
+  /// No description provided for @smartRepeatWeekly.
+  ///
+  /// In en, this message translates to:
+  /// **'every week'**
+  String get smartRepeatWeekly;
+
+  /// No description provided for @smartRepeatWeeklyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'every {day}'**
+  String smartRepeatWeeklyOn(String day);
+
+  /// No description provided for @smartRepeatMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'every month'**
+  String get smartRepeatMonthly;
+
+  /// No description provided for @smartRepeatMonthlyOn.
+  ///
+  /// In en, this message translates to:
+  /// **'every month on day {day}'**
+  String smartRepeatMonthlyOn(int day);
+
+  /// No description provided for @smartSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save task'**
+  String get smartSave;
+
+  /// No description provided for @smartEditDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit details'**
+  String get smartEditDetails;
+
+  /// No description provided for @smartSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Your text is kept — try again.'**
+  String get smartSaveFailed;
+
+  /// No description provided for @smartPickTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time'**
+  String get smartPickTime;
+
+  /// No description provided for @smartWhichTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Which {time}?'**
+  String smartWhichTime(String time);
+
+  /// No description provided for @smartReminderAtDueTime.
+  ///
+  /// In en, this message translates to:
+  /// **'At the due time'**
+  String get smartReminderAtDueTime;
+
+  /// No description provided for @smartReminderFromSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} (your setting)'**
+  String smartReminderFromSettings(String value);
+
+  /// No description provided for @smartYouSaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You said'**
+  String get smartYouSaid;
+
+  /// No description provided for @smartFieldPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get smartFieldPriority;
+
+  /// No description provided for @smartFieldStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts'**
+  String get smartFieldStart;
+
+  /// No description provided for @smartFieldEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends'**
+  String get smartFieldEnd;
+
+  /// No description provided for @smartNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end time'**
+  String get smartNoEnd;
+
+  /// No description provided for @smartSaveEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save event'**
+  String get smartSaveEvent;
+
+  /// No description provided for @smartSaveAsEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as event'**
+  String get smartSaveAsEvent;
+
+  /// No description provided for @smartSaveAsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as task'**
+  String get smartSaveAsTask;
+
+  /// No description provided for @smartSaveTextOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Save text only'**
+  String get smartSaveTextOnly;
+
+  /// No description provided for @smartSaveTextOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves your words as the title of a task due today. The detected type, date, time, reminder, priority and repeat are dropped.'**
+  String get smartSaveTextOnlyHint;
+
+  /// No description provided for @smartSavedInTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved in Tasks'**
+  String get smartSavedInTasks;
+
+  /// No description provided for @smartSavedInCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be saved in the Calendar'**
+  String get smartSavedInCalendar;
+
+  /// No description provided for @smartIssueEventNeedsTime.
+  ///
+  /// In en, this message translates to:
+  /// **'An event needs a start time. Pick a time.'**
+  String get smartIssueEventNeedsTime;
+
+  /// No description provided for @smartIssueEndBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'The end time must be after the start time.'**
+  String get smartIssueEndBeforeStart;
+
+  /// No description provided for @smartMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get smartMoreOptions;
+
+  /// No description provided for @smartPreviewTitleEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your event'**
+  String get smartPreviewTitleEvent;
+
+  /// No description provided for @callTaskLineLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callTaskLineLabel;
+
+  /// No description provided for @callAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Call'**
+  String get callAction;
+
+  /// No description provided for @callActionWithNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {number}'**
+  String callActionWithNumber(String number);
+
+  /// No description provided for @callCantOpenDialer.
+  ///
+  /// In en, this message translates to:
+  /// **'Can\'t open the phone app'**
+  String get callCantOpenDialer;
+
+  /// No description provided for @callPickNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Which number?'**
+  String get callPickNumber;
+
+  /// No description provided for @callTaskSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Call task'**
+  String get callTaskSwitch;
+
+  /// No description provided for @callTaskSwitchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows a Call button here and on its reminder'**
+  String get callTaskSwitchHint;
+
+  /// No description provided for @callTaskGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This task no longer exists'**
+  String get callTaskGone;
+
+  /// No description provided for @callNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This reminder is from a family this account can\'t open'**
+  String get callNotAllowed;
+
+  /// No description provided for @notificationPromptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on reminders?'**
+  String get notificationPromptTitle;
+
+  /// No description provided for @notificationPromptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have tasks with reminders, but notifications are off for OrgFamily on this phone, so they won\'t ring.'**
+  String get notificationPromptBody;
+
+  /// No description provided for @notificationPromptOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get notificationPromptOpenSettings;
+
+  /// No description provided for @notificationPromptNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notificationPromptNotNow;
+
+  /// No description provided for @remindersMissedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed reminders'**
+  String get remindersMissedTitle;
+
+  /// No description provided for @remindersMissedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These were due while this phone wasn\'t up to date. They won\'t ring now.'**
+  String get remindersMissedHint;
+
+  /// No description provided for @remindersUnlinkedWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'{names} isn\'t signed in on their own phone, so their task reminders won\'t ring anywhere. Ask them to join the family with an invite.'**
+  String remindersUnlinkedWarning(String names);
+
+  /// No description provided for @remindersPreciseOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders may arrive up to an hour late. Turn on precise reminders so they ring on time.'**
+  String get remindersPreciseOff;
+
+  /// No description provided for @remindersPreciseAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable precise reminders'**
+  String get remindersPreciseAction;
+
+  /// No description provided for @overdueShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show overdue tasks'**
+  String get overdueShow;
+
+  /// No description provided for @overdueHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide overdue tasks'**
+  String get overdueHide;
+
+  /// No description provided for @overdueManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage overdue tasks'**
+  String get overdueManage;
+
+  /// No description provided for @overdueRescheduleAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule all'**
+  String get overdueRescheduleAll;
+
+  /// No description provided for @overdueRemoveDueDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due dates'**
+  String get overdueRemoveDueDates;
+
+  /// No description provided for @overdueDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get overdueDeleteAll;
+
+  /// No description provided for @overdueRescheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule overdue tasks'**
+  String get overdueRescheduleTitle;
+
+  /// No description provided for @overdueRescheduleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Move 1 overdue task to:} other{Move {count} overdue tasks to:}}'**
+  String overdueRescheduleBody(int count);
+
+  /// No description provided for @overdueKeepEachTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each task’s time'**
+  String get overdueKeepEachTime;
+
+  /// No description provided for @overdueSetTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a time'**
+  String get overdueSetTime;
+
+  /// No description provided for @overdueSwitchFixedReminders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task has a fixed-time reminder that has passed. Remind at the new due time instead} other{{count} tasks have fixed-time reminders that have passed. Remind at the new due time instead}}'**
+  String overdueSwitchFixedReminders(int count);
+
+  /// No description provided for @overdueFixedRemindersLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task has a fixed-time reminder that has passed. You can’t change it, so it won’t ring.} other{{count} tasks have fixed-time reminders that have passed. You can’t change them, so they won’t ring.}}'**
+  String overdueFixedRemindersLocked(int count);
+
+  /// No description provided for @overdueStillOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Some tasks would still be overdue then. Pick a later date or time.'**
+  String get overdueStillOverdue;
+
+  /// No description provided for @overdueRescheduleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reschedule'**
+  String get overdueRescheduleAction;
+
+  /// No description provided for @overdueRemoveDatesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove due dates?'**
+  String get overdueRemoveDatesTitle;
+
+  /// No description provided for @overdueRemoveDatesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 overdue task stays in your task list without a due date. Its reminder is cancelled.} other{{count} overdue tasks stay in your task list without a due date. Their reminders are cancelled.}}'**
+  String overdueRemoveDatesBody(int count);
+
+  /// No description provided for @overdueRemoveDatesAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove dates'**
+  String get overdueRemoveDatesAction;
+
+  /// No description provided for @overdueDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete overdue tasks?'**
+  String get overdueDeleteTitle;
+
+  /// No description provided for @overdueDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 overdue task will be deleted for the whole family. This can’t be undone.} other{{count} overdue tasks will be deleted for the whole family. This can’t be undone.}}'**
+  String overdueDeleteBody(int count);
+
+  /// No description provided for @overdueKeptRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 repeating task is kept — open it to change the series.} other{{count} repeating tasks are kept — open them to change the series.}}'**
+  String overdueKeptRecurring(int count);
+
+  /// No description provided for @overdueKeptNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task you can’t change is kept.} other{{count} tasks you can’t change are kept.}}'**
+  String overdueKeptNotAllowed(int count);
+
+  /// No description provided for @overdueDoneRescheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task rescheduled} other{{count} tasks rescheduled}}'**
+  String overdueDoneRescheduled(int count);
+
+  /// No description provided for @overdueDoneUndated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task kept without a due date} other{{count} tasks kept without a due date}}'**
+  String overdueDoneUndated(int count);
+
+  /// No description provided for @overdueDoneDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 task deleted} other{{count} tasks deleted}}'**
+  String overdueDoneDeleted(int count);
+
+  /// No description provided for @overdueDoneSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 skipped — changed meanwhile or not allowed} other{{count} skipped — changed meanwhile or not allowed}}'**
+  String overdueDoneSkipped(int count);
+
+  /// No description provided for @overdueDoneRemindersKept.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{1 fixed-time reminder kept as it was} other{{count} fixed-time reminders kept as they were}}'**
+  String overdueDoneRemindersKept(int count);
+
+  /// No description provided for @overdueDoneRemindersFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved, but some reminders couldn’t be updated. They’ll be fixed when OrgFamily next opens.'**
+  String get overdueDoneRemindersFailed;
+
+  /// No description provided for @overdueNothingChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing changed — these tasks were already updated.'**
+  String get overdueNothingChanged;
+
+  /// No description provided for @taskEditNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the task\'s creator, the person it\'s assigned to or the Owner can change this task.'**
+  String get taskEditNotAllowed;
+
+  /// No description provided for @taskDeleteNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the task\'s creator or the Owner can delete this task.'**
+  String get taskDeleteNotAllowed;
+
+  /// No description provided for @eventChangeNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the event\'s creator or the Owner can change or delete this event.'**
+  String get eventChangeNotAllowed;
+
+  /// No description provided for @removeMemberOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t remove {name} right now. Check the connection and try again.'**
+  String removeMemberOffline(String name);
+
+  /// No description provided for @familyReadOnlyCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer a family member.'**
+  String get familyReadOnlyCopy;
+
+  /// No description provided for @familyRemovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from the family'**
+  String get familyRemovedTitle;
+
+  /// No description provided for @familyRemovedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s Owner removed your account. Your phone keeps a read-only copy of the family\'s data, and it no longer syncs. To join again, ask the Owner for a new invite.'**
+  String get familyRemovedBody;
+
+  /// No description provided for @syncRejectedRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not accepted: {count}'**
+  String syncRejectedRow(int count);
+
+  /// No description provided for @syncRejectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s version was restored. What you entered is kept here.'**
+  String get syncRejectedHint;
+
+  /// No description provided for @syncRejectedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'A change wasn\'t accepted by the family. See Settings › Cloud sync.'**
+  String get syncRejectedSnack;
+
+  /// No description provided for @syncRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes not accepted'**
+  String get syncRejectedTitle;
+
+  /// No description provided for @syncRejectedIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s cloud refused these changes because this account isn\'t allowed to make them. Nothing was overwritten, and what you entered is saved below.'**
+  String get syncRejectedIntro;
+
+  /// No description provided for @syncRejectedRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'The family\'s version is back on this phone.'**
+  String get syncRejectedRestored;
+
+  /// No description provided for @syncRejectedNotAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added to the family. It stays only on this phone.'**
+  String get syncRejectedNotAdded;
+
+  /// No description provided for @syncRejectedItem.
+  ///
+  /// In en, this message translates to:
+  /// **'A change'**
+  String get syncRejectedItem;
+
+  /// No description provided for @syncRejectedNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing left to review.'**
+  String get syncRejectedNone;
+
+  /// No description provided for @syncRejectedDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get syncRejectedDismiss;
+
+  /// No description provided for @syncRejectedSaveAsTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save as my own task'**
+  String get syncRejectedSaveAsTask;
+
+  /// No description provided for @syncRejectedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as your own new task.'**
+  String get syncRejectedSaved;
 }
 
 class _AppLocalizationsDelegate

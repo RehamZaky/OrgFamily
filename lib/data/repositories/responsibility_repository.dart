@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart';
 
 import '../../core/permissions/family_permissions.dart';
+import '../../features/family/responsibility_schedule.dart';
 import '../local/database.dart';
 import '../local/tables/family_members_table.dart';
 import '../local/tables/responsibilities_table.dart';
 import '../local/tables/sync_outbox_table.dart';
+import '../activity/activity_log.dart';
 import '../sync/sync_engine.dart';
 
 /// Per-member recurring chores. Deliberately separate from tasks (see
@@ -17,10 +19,18 @@ import '../sync/sync_engine.dart';
 /// (see family_permissions.dart): managing chores is Owner/Adult only, and a
 /// Child may tick only their own.
 class ResponsibilityRepository {
-  ResponsibilityRepository(this._db, this._sync);
+  ResponsibilityRepository(
+    this._db,
+    this._sync, {
+    ActivityLog? activity,
+    DateTime Function()? clock,
+  }) : _activity = activity,
+       _clock = clock ?? DateTime.now;
 
   final AppDatabase _db;
   final SyncEngine _sync;
+  final ActivityLog? _activity;
+  final DateTime Function() _clock;
 
   Stream<List<Responsibility>> watchForMember(String memberId) {
     return (_db.select(_db.responsibilities)
@@ -76,7 +86,7 @@ class ResponsibilityRepository {
     if (!canPerform(actingRole, action)) {
       throw FamilyPermissionException(action, actingRole);
     }
-    final now = DateTime.now();
+    final now = _clock();
     await _db.transaction(() async {
       await (_db.update(_db.responsibilities)..where((r) => r.id.equals(id))).write(
         ResponsibilitiesCompanion(
@@ -85,6 +95,15 @@ class ResponsibilityRepository {
         ),
       );
       await _sync.enqueueUpsert(db: _db, type: SyncEntityType.responsibility, entityId: id);
+      if (completed && !isDoneOn(row, now)) {
+        await _activity.maybeRecord(_db,
+            type: ActivityTypes.responsibilityCompleted,
+            entityType: SyncEntityType.responsibility.name,
+            entityId: id,
+            metadata: {'title': row.title, 'memberId': row.memberId},
+            onceId: ActivityLog.responsibilityCompletionId(id, now),
+            onceDay: now);
+      }
     });
   }
 

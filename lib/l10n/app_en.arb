@@ -1,18 +1,15 @@
 {
   "@@locale": "en",
-
   "appTitle": "OrgFamily",
   "navHome": "Home",
   "navTasks": "Tasks",
   "navCalendar": "Calendar",
   "navLists": "Lists",
   "navFamily": "Family",
-
   "drawerProfile": "Profile",
   "drawerSwitchProfile": "Switch profile",
   "drawerSettings": "Settings",
   "drawerAbout": "About",
-
   "ourFamily": "Our Family",
   "ourFamilyTagline": "Together we organize, plan and grow 💜",
   "familySummaryMembers": "Members",
@@ -48,7 +45,6 @@
   },
   "remove": "Remove",
   "you": "You",
-
   "greetingMorning": "Good morning",
   "greetingAfternoon": "Good afternoon",
   "greetingEvening": "Good evening",
@@ -60,19 +56,16 @@
     }
   },
   "greetingFallbackName": "there",
-
   "statTasksToday": "Tasks today",
   "statEvent": "Event",
   "statEvents": "Events",
   "statList": "List",
   "statLists": "Lists",
-
   "sectionTodaysPriorities": "Today",
   "sectionUpcomingEvents": "Upcoming",
   "sectionFamilyActivity": "Family activity",
   "sectionShopping": "Shopping",
   "viewAll": "View all",
-
   "emptyNothingDueToday": "Nothing due today 🎉",
   "emptyNoTasksYet": "No tasks yet",
   "emptyNoTasksHint": "Try: Buy groceries, Pay electricity bill, Clean the kitchen",
@@ -114,25 +107,108 @@
       "count": {}
     }
   },
-
-  "activityCompleted": "completed \"{title}\"",
+  "activityCompleted": "{actor} completed a task",
   "@activityCompleted": {
     "placeholders": {
-      "title": {}
+      "actor": {}
     }
   },
-  "activityAdded": "added \"{item}\" to {list}",
+  "activityAdded": "{actor} added to {list}",
   "@activityAdded": {
     "placeholders": {
-      "item": {},
+      "actor": {},
       "list": {}
     }
   },
   "activitySomeone": "Someone",
-
+  "activityTaskCreated": "{actor} added a task",
+  "@activityTaskCreated": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityTaskAssigned": "{actor} assigned a task to {assignee}",
+  "@activityTaskAssigned": {
+    "placeholders": {
+      "actor": {},
+      "assignee": {}
+    }
+  },
+  "activityEventCreated": "{actor} added an event",
+  "@activityEventCreated": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityEventChanged": "{actor} updated an event",
+  "@activityEventChanged": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityEventCancelled": "{actor} cancelled an event",
+  "@activityEventCancelled": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityItemBought": "{actor} bought an item",
+  "@activityItemBought": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityItemRemoved": "{actor} removed from {list}",
+  "@activityItemRemoved": {
+    "placeholders": {
+      "actor": {},
+      "list": {}
+    }
+  },
+  "activityMemberJoined": "{actor} joined the family",
+  "@activityMemberJoined": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityResponsibilityDone": "{actor} finished a responsibility",
+  "@activityResponsibilityDone": {
+    "placeholders": {
+      "actor": {}
+    }
+  },
+  "activityThisWeek": "This week",
+  "activityStatTasks": "Tasks done",
+  "activityStatEvents": "Event updates",
+  "activityStatShopping": "List updates",
+  "activityStatChores": "Chores done",
+  "activityLoadOlder": "Show older activity",
+  "activityNoOlder": "No older activity on this phone",
+  "activityFilterEveryone": "Everyone",
+  "activityFilterTasks": "Tasks",
+  "activityFilterEvents": "Events",
+  "activityFilterShopping": "Shopping",
+  "activityEmptyFiltered": "No activity matches these filters",
+  "activityWholeFamily": "Whole family · {range}",
+  "@activityWholeFamily": {
+    "placeholders": {
+      "range": {}
+    }
+  },
+  "activityStatTasksShort": "Tasks",
+  "activityStatEventsShort": "Events",
+  "activityStatListsShort": "Lists",
+  "activityStatChoresShort": "Chores",
+  "activityTimeline": "Activity timeline",
+  "activityFilterAllTypes": "All types",
+  "activityFilterResponsibilities": "Responsibilities",
+  "activityFilterMembers": "Members",
+  "activityFilterByMember": "Show activity by",
+  "activityFilterByType": "Activity type",
   "today": "Today",
   "tomorrow": "Tomorrow",
   "later": "Later",
+  "tasksNoDate": "No date",
   "tasksTabAll": "All",
   "justNow": "Just now",
   "minutesAgo": "{count} minutes ago",
@@ -153,7 +229,6 @@
       "count": {}
     }
   },
-
   "onboardingSkip": "Skip",
   "onboardingNext": "Next",
   "onboardingAddYourself": "Add yourself",
@@ -184,7 +259,6 @@
   "onboardingChecklistHappierFamily": "A happier family",
   "onboardingPage5Title": "Let's set up your family",
   "onboardingPage5Body": "Add yourself first — you can bring in the rest of the family right after.",
-
   "settingsTitle": "Settings",
   "settingsAppearance": "Appearance",
   "settingsThemeLight": "Light",
@@ -196,6 +270,54 @@
   "settingsLanguageArabic": "العربية",
   "settingsLanguageSystem": "System",
   "settingsPreferences": "Preferences",
+  "settingsTimeFormat": "Time format",
+  "settingsTimeFormatSystem": "Phone",
+  "settingsTimeFormat12": "12-hour",
+  "settingsTimeFormat24": "24-hour",
+  "settingsTimeFormatExample": "Example: {time}",
+  "@settingsTimeFormatExample": {
+    "placeholders": {
+      "time": {}
+    }
+  },
+  "settingsStartTab": "Open the app on",
+  "settingsReminders": "Reminders",
+  "settingsRemindersFor": "These are {name}'s reminders on this phone — switching profile doesn't change them.",
+  "@settingsRemindersFor": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "settingsTaskReminder": "New tasks",
+  "settingsTaskReminderHint": "The starting reminder for tasks you create from now on; existing tasks keep theirs. Date-only tasks are reminded at 9 AM that day. \"No reminder\" turns it off for all new tasks, date-only ones included.",
+  "settingsEventReminder": "Events",
+  "settingsEventReminderHint": "Only changes reminders on this phone, not the event for anyone else.",
+  "settingsDailyReminder": "Daily responsibilities",
+  "settingsDailyReminderOff": "Off",
+  "settingsDailyReminderHint": "One reminder a day with what's left. Open the app at least once a week to keep it coming.",
+  "settingsFamilySchedule": "Family schedule",
+  "settingsSchoolDays": "School days",
+  "settingsSchoolDaysHint": "When \"School days\" responsibilities are due. The calendar's weekend stays the same.",
+  "settingsWeekStart": "Week starts on",
+  "settingsFamilyScheduleOwnerOnly": "Set by the family Owner for everyone.",
+  "dailyReminderLeft": "{count, plural, =1{1 responsibility left today 💜 {names}} other{{count} responsibilities left today 💜 {names}}}",
+  "@dailyReminderLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {}
+    }
+  },
+  "dailyReminderGeneric": "Check today's responsibilities 💜",
+  "memberResponsibilitiesTitle": "{name}'s responsibilities",
+  "@memberResponsibilitiesTitle": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "responsibilitiesAll": "All",
+  "responsibilitiesNoneToday": "Nothing due today 🎉",
   "accountSectionTitle": "Account",
   "accountSignOutConfirmTitle": "Sign out?",
   "accountSignOutConfirmBody": "Your family stays on this phone. Changes made while signed out won't be shared until a family member signs in and reviews them.",
@@ -214,13 +336,17 @@
   "accountSyncPending": "{count} {count, plural, one{change} other{changes}} syncing",
   "@accountSyncPending": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountSyncFailed": "{count} {count, plural, one{change} other{changes}} couldn't sync",
   "@accountSyncFailed": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountSyncWaiting": "Starts once the family owner connects",
@@ -230,14 +356,15 @@
   "accountFamilyMembers": "{count} {count, plural, one{member} other{members}} · works offline",
   "@accountFamilyMembers": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "accountInviteRow": "Invite a family member",
   "accountInviteHint": "Share a code so another adult can join",
   "accountJoinRow": "Join with an invite code",
   "accountJoinHint": "This account isn't part of this family's cloud yet",
-
   "settingsMoneyGuide": "Income & Accounts Guide",
   "settingsMoneyGuideHint": "What Income Source, Account, and Transfer mean",
   "moneyGuideTitle": "Income & Accounts Guide",
@@ -252,7 +379,6 @@
   "moneyGuideExample1": "E£25,000 Salary → received into Bank",
   "moneyGuideExample2": "E£2,000 Freelance → received as Cash",
   "moneyGuideExample3": "Cash → Bank (Transfer): total balance unchanged",
-
   "aboutTitle": "About",
   "aboutAppName": "OrgFamily",
   "aboutVersion": "Version 1.0.0 · V1 MVP",
@@ -260,12 +386,10 @@
   "aboutBuiltWith": "Built with",
   "aboutTechStack": "Flutter, Riverpod, and Drift (local SQLite).",
   "aboutLocalNote": "Your family's data is saved on this phone and works offline. Connect an account to keep it up to date on every family member's device.",
-
   "taskPriorityLow": "Low",
   "taskPriorityNormal": "Normal",
   "taskPriorityHigh": "High",
   "taskPriorityUrgent": "Urgent",
-
   "taskCategoryHome": "Home",
   "taskCategoryShopping": "Shopping",
   "taskCategoryFinance": "Finance",
@@ -278,12 +402,10 @@
   "taskCategoryErrands": "Errands",
   "taskCategoryWork": "Work",
   "taskCategoryOther": "Other",
-
   "taskRecurrenceNone": "Does not repeat",
   "taskRecurrenceDaily": "Daily",
   "taskRecurrenceWeekly": "Weekly",
   "taskRecurrenceMonthly": "Monthly",
-
   "eventCategoryBirthday": "Birthday",
   "eventCategorySchool": "School",
   "eventCategoryAppointment": "Appointment",
@@ -292,7 +414,6 @@
   "eventCategoryHome": "Home",
   "eventCategoryFamily": "Family",
   "eventCategoryOther": "Other",
-
   "labelTitle": "Title",
   "labelCategory": "Category",
   "labelPriority": "Priority",
@@ -317,7 +438,9 @@
   "permissionDenied": "You don't have permission to do that as {role}.",
   "@permissionDenied": {
     "placeholders": {
-      "role": {"type": "String"}
+      "role": {
+        "type": "String"
+      }
     }
   },
   "save": "Save",
@@ -327,18 +450,15 @@
   "filter": "Filter",
   "search": "Search",
   "closeSearch": "Close search",
-
   "addItemScreenTitle": "Add Item",
   "addItemNameLabel": "Item name",
   "addItemNameHint": "Enter item name",
   "addItemAddToListLabel": "Add to list",
   "addItemNewListValue": "New \"Shopping\" list",
   "addItemButtonLabel": "Add Item",
-
   "taskDetailsScreenTitle": "Task Details",
   "taskDetailsNotesHint": "Write a notes or task description…",
   "taskDetailsNotesSaved": "Notes saved",
-
   "eventFormNewTitle": "New Event",
   "eventFormEditTitle": "Edit Event",
   "eventFormSubtitleNew": "Add the details of your event",
@@ -361,7 +481,6 @@
       "title": {}
     }
   },
-
   "listsSearchHint": "Search lists…",
   "newList": "New list",
   "noListsMatch": "No lists match your search",
@@ -380,11 +499,9 @@
   },
   "tasksSearchHint": "Search tasks…",
   "noTasksMatch": "No tasks match",
-
   "calendarSearchHint": "Search events…",
   "noEventsMatch": "No events match",
   "noEventsThisDay": "No events this day",
-
   "taskFormNewTitle": "New task",
   "taskFormEditTitle": "Edit task",
   "taskFormQuestion": "What needs to be done?",
@@ -421,10 +538,8 @@
   },
   "taskFormCreateButton": "Create Task",
   "saveChanges": "Save changes",
-
   "completed": "Completed",
   "tasksEmptyHint": "Tap + to add something the family needs to do.",
-
   "sectionNotes": "Notes",
   "notesSortByDate": "Sort by date",
   "notesSortByColor": "Sort by color",
@@ -435,18 +550,19 @@
   "quickAddEvent": "Event",
   "quickAddShopping": "Shopping",
   "quickAddNote": "Note",
-
   "quickAddTaskMoreOptions": "More options",
   "quickAddTaskMoreShort": "More",
   "quickAddTaskAdd": "Add task",
   "quickAddTaskVoiceInput": "Voice input",
   "quickAddTaskVoiceUnavailable": "Voice input isn't available on this device",
+  "quickAddTaskListening": "Listening…",
+  "quickAddTaskStopListening": "Stop listening",
+  "quickAddTaskVoiceNotHeard": "Didn't catch that. Try again.",
+  "quickAddTaskVoiceLanguageUnavailable": "Voice input in this language isn't available on this phone.",
   "quickAddTaskDateShort": "Date",
   "quickAddTaskAssignShort": "Assign",
-
   "navBudget": "Money",
   "quickAddTransaction": "Transaction",
-
   "moneyOverviewTitle": "Family Finances",
   "moneyOverviewTagline": "Together for a brighter tomorrow",
   "totalBalance": "Total Balance",
@@ -477,19 +593,19 @@
   "@goalsSavedSummary": {
     "placeholders": {
       "amount": {},
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "spendingByCategory": "Spending by Category",
   "thisMonth": "This month",
   "recentTransactions": "Recent Transactions",
-
   "transactionsTitle": "Transactions",
   "transactionsSearchHint": "Search transactions...",
   "transactionFilterAll": "All",
   "noTransactionsYet": "No transactions yet",
   "transactionsEmptyHint": "Tap + and choose Transaction to add one.",
-
   "budgetTitle": "Monthly Budget",
   "budgetUsedPercent": "{percent}%",
   "@budgetUsedPercent": {
@@ -518,7 +634,6 @@
       "amount": {}
     }
   },
-
   "addTransaction": "Add Transaction",
   "editTransaction": "Edit Transaction",
   "transactionAmount": "Amount",
@@ -532,14 +647,11 @@
   "transactionToAccountLabel": "To",
   "transactionDateLabel": "Date",
   "transactionNoteLabel": "Note (optional)",
-
   "warningApproachingLimit": "Approaching limit",
   "warningOverBudget": "Over budget",
-
   "transactionTypeExpense": "Expense",
   "transactionTypeIncome": "Income",
   "transactionTypeTransfer": "Transfer",
-
   "transactionCategoryGroceries": "Groceries",
   "transactionCategoryTransport": "Transport",
   "transactionCategoryBills": "Bills",
@@ -548,7 +660,6 @@
   "transactionCategoryEducation": "Education",
   "transactionCategoryFoodDrinks": "Food & Drinks",
   "transactionCategoryOther": "Other",
-
   "incomeSourceSalary": "Salary",
   "incomeSourceFreelance": "Freelance",
   "incomeSourceBusiness": "Business",
@@ -556,12 +667,10 @@
   "incomeSourceGift": "Gift",
   "incomeSourceRefund": "Refund",
   "incomeSourceOther": "Other",
-
   "accountCash": "Cash",
   "accountBank": "Bank",
   "accountWallet": "Wallet",
   "accountOther": "Other",
-
   "goalsTitle": "Savings Goals",
   "goalsBanner": "Big dreams start with small steps",
   "goalsBannerSubtitle": "Save today for a brighter tomorrow 💜",
@@ -593,7 +702,6 @@
   "contributeAmount": "Amount to add",
   "noGoalsYet": "No savings goals yet",
   "goalsEmptyHint": "Tap + to start a new goal.",
-
   "savingsGoalIconVacation": "Vacation",
   "savingsGoalIconGadget": "Gadget",
   "savingsGoalIconEmergency": "Emergency Fund",
@@ -602,7 +710,6 @@
   "savingsGoalIconCar": "Car",
   "savingsGoalIconGift": "Gift",
   "savingsGoalIconOther": "Other",
-
   "reportsTitle": "Reports",
   "reportsSpendingTab": "Spending",
   "reportsIncomeTab": "Income",
@@ -623,7 +730,6 @@
     }
   },
   "insightNoChange": "About the same as last month.",
-
   "inviteTitle": "Invite family member",
   "inviteSubtitle": "Bring someone into your family space",
   "inviteYourCode": "Your invite code",
@@ -675,7 +781,9 @@
   "syncReviewTitle": "{count} {count, plural, one{change} other{changes}} to review",
   "@syncReviewTitle": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncReviewBody": "Made while not syncing, or by another account. They won't upload until you choose.",
@@ -686,7 +794,9 @@
   "syncReviewConflicts": "{count} {count, plural, one{has} other{have}} a newer version in the cloud — set to use the cloud version.",
   "@syncReviewConflicts": {
     "placeholders": {
-      "count": {"type": "int"}
+      "count": {
+        "type": "int"
+      }
     }
   },
   "syncReviewStateNew": "Not in the cloud yet",
@@ -700,8 +810,12 @@
   "syncReviewApplying": "Applying {done} of {total}…",
   "@syncReviewApplying": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "syncReviewUpload": "Upload",
@@ -719,7 +833,9 @@
   "ageYearsOld": "{years} {years, plural, one{year} other{years}} old",
   "@ageYearsOld": {
     "placeholders": {
-      "years": {"type": "int"}
+      "years": {
+        "type": "int"
+      }
     }
   },
   "profileEdit": "Edit",
@@ -770,8 +886,12 @@
   "moneyBackupCounts": "{transactions} transactions · {goals} savings goals",
   "@moneyBackupCounts": {
     "placeholders": {
-      "transactions": {"type": "int"},
-      "goals": {"type": "int"}
+      "transactions": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      }
     }
   },
   "moneyBackupRestore": "Restore",
@@ -780,9 +900,15 @@
   "@moneyBackupRestoreBody": {
     "placeholders": {
       "when": {},
-      "transactions": {"type": "int"},
-      "limits": {"type": "int"},
-      "goals": {"type": "int"}
+      "transactions": {
+        "type": "int"
+      },
+      "limits": {
+        "type": "int"
+      },
+      "goals": {
+        "type": "int"
+      }
     }
   },
   "moneyBackupRestored": "Money records restored",
@@ -795,7 +921,7 @@
   "responsibilityTitleHint": "e.g. Make bed",
   "responsibilityRepeats": "Repeats",
   "responsibilityDaily": "Daily",
-  "responsibilitySchoolDays": "School days (Sun–Thu)",
+  "responsibilitySchoolDays": "School days",
   "responsibilityCustom": "Custom",
   "responsibilityAdd": "Add",
   "responsibilityEvery": "Every {days}",
@@ -822,8 +948,12 @@
   "homeResponsibilitiesProgress": "{done} of {total} done",
   "@homeResponsibilitiesProgress": {
     "placeholders": {
-      "done": {"type": "int"},
-      "total": {"type": "int"}
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "homeResponsibilitiesAllDone": "All done for today 🎉",
@@ -851,5 +981,303 @@
   },
   "joinFamilyUnnamed": "Your new family",
   "joinConfirmBody": "Tasks, events and shopping lists will be shared with you.",
-  "joinFamilyButton": "Join family"
+  "joinFamilyButton": "Join family",
+  "drawerGroupMySpace": "My space",
+  "drawerGroupFamily": "Family",
+  "drawerGroupApp": "App",
+  "drawerInviteMember": "Invite member",
+  "remindersTitle": "My reminders",
+  "remindersMine": "Mine",
+  "remindersEveryone": "Everyone",
+  "remindersKindTask": "Task",
+  "remindersKindEvent": "Event",
+  "remindersWholeFamily": "Whole family",
+  "remindersFooter": "Reminders this phone will show over the next 7 days. To save battery, Android may show one a few minutes late.",
+  "remindersEmptyMine": "No reminders for you in the next 7 days",
+  "remindersEmptyEveryone": "No reminders in the next 7 days",
+  "remindersEmptyHint": "Tasks remind at their due time or the reminder you chose. Event and daily responsibility reminders are set in Settings › Reminders.",
+  "remindersOpenSettings": "Reminder settings",
+  "remindersPermissionOff": "Notifications are turned off for OrgFamily on this phone, so none of these reminders will appear.",
+  "remindersPermissionStillOff": "Notifications are still off. Turn them on in your phone's Settings › Apps › OrgFamily › Notifications.",
+  "remindersPermissionAllow": "Allow notifications",
+  "insightsTitle": "Family insights",
+  "insightsWeek": "Week",
+  "insightsMonth": "Month",
+  "insightsThisMonth": "This month",
+  "insightsTasksCompleted": "Tasks completed",
+  "insightsResponsibilitiesDone": "Responsibilities done",
+  "insightsShoppingAdded": "Shopping items added",
+  "insightsShoppingPurchased": "Shopping items bought",
+  "insightsEventUpdates": "Event updates",
+  "insightsVsLastWeek": "vs. same time last week",
+  "insightsVsLastMonth": "vs. same time last month",
+  "insightsSameAs": "No change {comparison}",
+  "@insightsSameAs": {
+    "placeholders": {
+      "comparison": {}
+    }
+  },
+  "insightsWhoCompleted": "Who completed what",
+  "insightsLegendTasks": "Tasks",
+  "insightsLegendResponsibilities": "Responsibilities",
+  "insightsMemberSemantics": "{name} — tasks: {tasks}, responsibilities: {responsibilities}",
+  "@insightsMemberSemantics": {
+    "placeholders": {
+      "name": {},
+      "tasks": {
+        "type": "int"
+      },
+      "responsibilities": {
+        "type": "int"
+      }
+    }
+  },
+  "insightsHistoryFrom": "This phone's activity starts on {date}, so earlier days are missing.",
+  "@insightsHistoryFrom": {
+    "placeholders": {
+      "date": {}
+    }
+  },
+  "insightsHowCounted": "Counted from the activity on this phone: each task once, each responsibility once per day. Older activity may be incomplete — responsibilities, purchases and event changes are only recorded since Family Activity was added, and a phone that joined later only has the last 30 days.",
+  "helpTitle": "Help & support",
+  "helpFaqHeader": "Common questions",
+  "helpGuidesHeader": "Guides",
+  "helpSwitchProfileQ": "How do I switch to another family member?",
+  "helpSwitchProfileA": "Open the menu and tap the role under your name (for example \"Owner\"), then pick a family member. The app then shows their tasks and responsibilities and acts as them. Tap it again to switch back. Your reminders on this phone stay yours.",
+  "helpInviteQ": "How do I add someone to the family?",
+  "helpInviteA": "Open the menu › Invite member (or Settings › Account › Invite a family member) and share the code. They install OrgFamily, sign in, and choose Settings › Account › Join with an invite code. Each code works once and expires.",
+  "helpRolesQ": "Who can change what?",
+  "helpRolesA": "The Owner can do everything, including managing members and the family schedule. Adults can do everything else: tasks, events, lists, responsibilities and Money. Children can add tasks and shopping items, complete their own tasks and responsibilities, and move their own task's due date.",
+  "helpResponsibilitiesQ": "What's the difference between tasks and responsibilities?",
+  "helpResponsibilitiesA": "A task is a one-off job with a deadline and a reminder, like \"Finish science homework by 7 PM\". A responsibility is a recurring everyday expectation that's simply done today or not, like \"Make your bed\" — every day, on school days, or on days you choose.",
+  "helpRemindersQ": "Why didn't a reminder appear?",
+  "helpRemindersA": "Check that notifications are allowed for OrgFamily (My reminders shows a warning when they're off) and that battery saving isn't restricting the app. Android may show a reminder a few minutes late. The daily responsibilities reminder is planned a week ahead, so open the app at least once a week.",
+  "helpOfflineQ": "Does OrgFamily work offline?",
+  "helpOfflineA": "Yes. Everything you change is saved on your phone straight away and sent to your family as soon as you're back online. Settings › Account › Cloud sync shows whether anything is still waiting to be sent.",
+  "helpMoneyQ": "Who can see our Money?",
+  "helpMoneyA": "Money (transactions, budget and savings goals) stays on this phone only — it isn't shared with the family. Children can't open it. The Owner can make an encrypted backup from Settings › Money backup.",
+  "helpLanguageQ": "How do I change the language or theme?",
+  "helpLanguageA": "Go to Settings › Preferences to choose Arabic or English, light or dark mode, 12- or 24-hour time, and which tab the app opens on.",
+  "insightsWelcomeTitle": "Your family's progress starts here! 💜",
+  "insightsWelcomeBody": "More insights will appear as your family uses OrgFamily.",
+  "smartAdd": "Smart add",
+  "smartPreviewTitle": "Check your task",
+  "smartFieldDate": "Date",
+  "smartFieldTime": "Time",
+  "smartFieldReminder": "Reminder",
+  "smartNoTime": "No time",
+  "smartOtherTime": "Other time",
+  "smartPickDay": "Pick a day",
+  "smartReminderNone": "No reminder",
+  "smartReminderMinutesBefore": "{minutes} min before",
+  "@smartReminderMinutesBefore": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "smartReminderHourBefore": "1 hour before",
+  "smartReminderDayBefore": "1 day before",
+  "smartReminderAt": "At {time}",
+  "@smartReminderAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRepeatedFirst": "{time} — first time (before the clocks change)",
+  "@smartRepeatedFirst": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRepeatedSecond": "{time} — second time (after the clocks change)",
+  "@smartRepeatedSecond": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "smartIssueAmbiguousTime": "Morning or evening? Pick a time.",
+  "smartIssueAmbiguousReminderTime": "Pick the reminder time (morning or evening).",
+  "smartIssuePartOfDayOnly": "Pick an exact time.",
+  "smartIssueVagueDate": "Pick a day.",
+  "smartIssuePastDate": "This date has passed. Pick another date.",
+  "smartIssueSuggestNextYear": "Use {date}",
+  "@smartIssueSuggestNextYear": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "smartIssueInvalidDate": "That date doesn't exist. Pick another date.",
+  "smartIssueConflictingDates": "Two different dates were found. Pick one.",
+  "smartIssueConflictingTimes": "Two different times were found. Pick one.",
+  "smartIssueReminderWithoutTime": "A reminder before the task needs a time. Add a time or change the reminder.",
+  "smartIssueNonexistentTime": "This time doesn't exist on that day because the clocks change. Pick another time.",
+  "smartIssueRepeatedTime": "This time happens twice that day because the clocks change. Which one?",
+  "smartIssueRecurrence": "Smart add saves this once for now. The repeat ({repeat}) will not be saved.",
+  "@smartIssueRecurrence": {
+    "placeholders": {
+      "repeat": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRecurrenceAck": "Save once, without repeating",
+  "smartRepeatDaily": "every day",
+  "smartRepeatWeekly": "every week",
+  "smartRepeatWeeklyOn": "every {day}",
+  "@smartRepeatWeeklyOn": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "smartRepeatMonthly": "every month",
+  "smartRepeatMonthlyOn": "every month on day {day}",
+  "@smartRepeatMonthlyOn": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "smartSave": "Save task",
+  "smartEditDetails": "Edit details",
+  "smartSaveFailed": "Couldn't save. Your text is kept — try again.",
+  "smartPickTime": "Pick a time",
+  "smartWhichTime": "Which {time}?",
+  "@smartWhichTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "smartReminderAtDueTime": "At the due time",
+  "smartReminderFromSettings": "{value} (your setting)",
+  "@smartReminderFromSettings": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "smartYouSaid": "You said",
+  "smartFieldPriority": "Priority",
+  "smartFieldStart": "Starts",
+  "smartFieldEnd": "Ends",
+  "smartNoEnd": "No end time",
+  "smartSaveEvent": "Save event",
+  "smartSaveAsEvent": "Save as event",
+  "smartSaveAsTask": "Save as task",
+  "smartSaveTextOnly": "Save text only",
+  "smartSaveTextOnlyHint": "Saves your words as the title of a task due today. The detected type, date, time, reminder, priority and repeat are dropped.",
+  "smartSavedInTasks": "This will be saved in Tasks",
+  "smartSavedInCalendar": "This will be saved in the Calendar",
+  "smartIssueEventNeedsTime": "An event needs a start time. Pick a time.",
+  "smartIssueEndBeforeStart": "The end time must be after the start time.",
+  "smartMoreOptions": "More options",
+  "smartPreviewTitleEvent": "Check your event",
+  "callTaskLineLabel": "Call",
+  "callAction": "Call",
+  "callActionWithNumber": "Call {number}",
+  "callCantOpenDialer": "Can't open the phone app",
+  "callPickNumber": "Which number?",
+  "callTaskSwitch": "Call task",
+  "callTaskSwitchHint": "Shows a Call button here and on its reminder",
+  "callTaskGone": "This task no longer exists",
+  "callNotAllowed": "This reminder is from a family this account can't open",
+  "@callActionWithNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationPromptTitle": "Turn on reminders?",
+  "notificationPromptBody": "You have tasks with reminders, but notifications are off for OrgFamily on this phone, so they won't ring.",
+  "notificationPromptOpenSettings": "Open settings",
+  "notificationPromptNotNow": "Not now",
+  "remindersMissedTitle": "Missed reminders",
+  "remindersMissedHint": "These were due while this phone wasn't up to date. They won't ring now.",
+  "remindersUnlinkedWarning": "{names} isn't signed in on their own phone, so their task reminders won't ring anywhere. Ask them to join the family with an invite.",
+  "@remindersUnlinkedWarning": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "remindersPreciseOff": "Reminders may arrive up to an hour late. Turn on precise reminders so they ring on time.",
+  "remindersPreciseAction": "Enable precise reminders",
+  "overdueShow": "Show overdue tasks",
+  "overdueHide": "Hide overdue tasks",
+  "overdueManage": "Manage overdue tasks",
+  "overdueRescheduleAll": "Reschedule all",
+  "overdueRemoveDueDates": "Remove due dates",
+  "overdueDeleteAll": "Delete all",
+  "overdueRescheduleTitle": "Reschedule overdue tasks",
+  "overdueRescheduleBody": "{count, plural, one{Move 1 overdue task to:} other{Move {count} overdue tasks to:}}",
+  "@overdueRescheduleBody": {"placeholders": {"count": {"type": "int"}}},
+  "overdueKeepEachTime": "Keep each task’s time",
+  "overdueSetTime": "Set a time",
+  "overdueSwitchFixedReminders": "{count, plural, one{1 task has a fixed-time reminder that has passed. Remind at the new due time instead} other{{count} tasks have fixed-time reminders that have passed. Remind at the new due time instead}}",
+  "@overdueSwitchFixedReminders": {"placeholders": {"count": {"type": "int"}}},
+  "overdueFixedRemindersLocked": "{count, plural, one{1 task has a fixed-time reminder that has passed. You can’t change it, so it won’t ring.} other{{count} tasks have fixed-time reminders that have passed. You can’t change them, so they won’t ring.}}",
+  "@overdueFixedRemindersLocked": {"placeholders": {"count": {"type": "int"}}},
+  "overdueStillOverdue": "Some tasks would still be overdue then. Pick a later date or time.",
+  "overdueRescheduleAction": "Reschedule",
+  "overdueRemoveDatesTitle": "Remove due dates?",
+  "overdueRemoveDatesBody": "{count, plural, one{1 overdue task stays in your task list without a due date. Its reminder is cancelled.} other{{count} overdue tasks stay in your task list without a due date. Their reminders are cancelled.}}",
+  "@overdueRemoveDatesBody": {"placeholders": {"count": {"type": "int"}}},
+  "overdueRemoveDatesAction": "Remove dates",
+  "overdueDeleteTitle": "Delete overdue tasks?",
+  "overdueDeleteBody": "{count, plural, one{1 overdue task will be deleted for the whole family. This can’t be undone.} other{{count} overdue tasks will be deleted for the whole family. This can’t be undone.}}",
+  "@overdueDeleteBody": {"placeholders": {"count": {"type": "int"}}},
+  "overdueKeptRecurring": "{count, plural, one{1 repeating task is kept — open it to change the series.} other{{count} repeating tasks are kept — open them to change the series.}}",
+  "@overdueKeptRecurring": {"placeholders": {"count": {"type": "int"}}},
+  "overdueKeptNotAllowed": "{count, plural, one{1 task you can’t change is kept.} other{{count} tasks you can’t change are kept.}}",
+  "@overdueKeptNotAllowed": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneRescheduled": "{count, plural, one{1 task rescheduled} other{{count} tasks rescheduled}}",
+  "@overdueDoneRescheduled": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneUndated": "{count, plural, one{1 task kept without a due date} other{{count} tasks kept without a due date}}",
+  "@overdueDoneUndated": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneDeleted": "{count, plural, one{1 task deleted} other{{count} tasks deleted}}",
+  "@overdueDoneDeleted": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneSkipped": "{count, plural, one{1 skipped — changed meanwhile or not allowed} other{{count} skipped — changed meanwhile or not allowed}}",
+  "@overdueDoneSkipped": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneRemindersKept": "{count, plural, one{1 fixed-time reminder kept as it was} other{{count} fixed-time reminders kept as they were}}",
+  "@overdueDoneRemindersKept": {"placeholders": {"count": {"type": "int"}}},
+  "overdueDoneRemindersFailed": "Saved, but some reminders couldn’t be updated. They’ll be fixed when OrgFamily next opens.",
+  "overdueNothingChanged": "Nothing changed — these tasks were already updated.",
+  "taskEditNotAllowed": "Only the task's creator, the person it's assigned to or the Owner can change this task.",
+  "taskDeleteNotAllowed": "Only the task's creator or the Owner can delete this task.",
+  "eventChangeNotAllowed": "Only the event's creator or the Owner can change or delete this event.",
+  "removeMemberOffline": "Couldn't remove {name} right now. Check the connection and try again.",
+  "familyReadOnlyCopy": "No longer a family member.",
+  "familyRemovedTitle": "Removed from the family",
+  "familyRemovedBody": "The family's Owner removed your account. Your phone keeps a read-only copy of the family's data, and it no longer syncs. To join again, ask the Owner for a new invite.",
+  "@removeMemberOffline": {"placeholders": {"name": {"type": "String"}}},
+  "syncRejectedRow": "Changes not accepted: {count}",
+  "syncRejectedHint": "The family's version was restored. What you entered is kept here.",
+  "syncRejectedSnack": "A change wasn't accepted by the family. See Settings › Cloud sync.",
+  "syncRejectedTitle": "Changes not accepted",
+  "syncRejectedIntro": "The family's cloud refused these changes because this account isn't allowed to make them. Nothing was overwritten, and what you entered is saved below.",
+  "syncRejectedRestored": "The family's version is back on this phone.",
+  "syncRejectedNotAdded": "Not added to the family. It stays only on this phone.",
+  "syncRejectedItem": "A change",
+  "syncRejectedNone": "Nothing left to review.",
+  "syncRejectedDismiss": "Dismiss",
+  "syncRejectedSaveAsTask": "Save as my own task",
+  "syncRejectedSaved": "Saved as your own new task.",
+  "@syncRejectedRow": {"placeholders": {"count": {"type": "int"}}}
 }

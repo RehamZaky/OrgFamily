@@ -261,17 +261,133 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String activityCompleted(Object title) {
-    return 'أكمل \"$title\"';
+  String activityCompleted(Object actor) {
+    return 'تم إكمال مهمة بواسطة $actor';
   }
 
   @override
-  String activityAdded(Object item, Object list) {
-    return 'أضاف \"$item\" إلى $list';
+  String activityAdded(Object actor, Object list) {
+    return 'تمت الإضافة إلى $list بواسطة $actor';
   }
 
   @override
   String get activitySomeone => 'شخص ما';
+
+  @override
+  String activityTaskCreated(Object actor) {
+    return 'تمت إضافة مهمة بواسطة $actor';
+  }
+
+  @override
+  String activityTaskAssigned(Object actor, Object assignee) {
+    return 'تم إسناد مهمة إلى $assignee بواسطة $actor';
+  }
+
+  @override
+  String activityEventCreated(Object actor) {
+    return 'تمت إضافة موعد بواسطة $actor';
+  }
+
+  @override
+  String activityEventChanged(Object actor) {
+    return 'تم تعديل موعد بواسطة $actor';
+  }
+
+  @override
+  String activityEventCancelled(Object actor) {
+    return 'تم إلغاء موعد بواسطة $actor';
+  }
+
+  @override
+  String activityItemBought(Object actor) {
+    return 'تم شراء عنصر بواسطة $actor';
+  }
+
+  @override
+  String activityItemRemoved(Object actor, Object list) {
+    return 'تم الحذف من $list بواسطة $actor';
+  }
+
+  @override
+  String activityMemberJoined(Object actor) {
+    return 'انضمام $actor إلى العائلة';
+  }
+
+  @override
+  String activityResponsibilityDone(Object actor) {
+    return 'تم إنجاز مسؤولية بواسطة $actor';
+  }
+
+  @override
+  String get activityThisWeek => 'هذا الأسبوع';
+
+  @override
+  String get activityStatTasks => 'مهام منجزة';
+
+  @override
+  String get activityStatEvents => 'تحديثات المواعيد';
+
+  @override
+  String get activityStatShopping => 'تحديثات القوائم';
+
+  @override
+  String get activityStatChores => 'مسؤوليات منجزة';
+
+  @override
+  String get activityLoadOlder => 'عرض النشاط الأقدم';
+
+  @override
+  String get activityNoOlder => 'لا يوجد نشاط أقدم على هذا الجهاز';
+
+  @override
+  String get activityFilterEveryone => 'الجميع';
+
+  @override
+  String get activityFilterTasks => 'المهام';
+
+  @override
+  String get activityFilterEvents => 'المواعيد';
+
+  @override
+  String get activityFilterShopping => 'التسوق';
+
+  @override
+  String get activityEmptyFiltered => 'لا يوجد نشاط يطابق هذه الاختيارات';
+
+  @override
+  String activityWholeFamily(Object range) {
+    return 'كل العائلة · $range';
+  }
+
+  @override
+  String get activityStatTasksShort => 'المهام';
+
+  @override
+  String get activityStatEventsShort => 'المواعيد';
+
+  @override
+  String get activityStatListsShort => 'القوائم';
+
+  @override
+  String get activityStatChoresShort => 'المسؤوليات';
+
+  @override
+  String get activityTimeline => 'سجل النشاط';
+
+  @override
+  String get activityFilterAllTypes => 'كل الأنواع';
+
+  @override
+  String get activityFilterResponsibilities => 'المسؤوليات';
+
+  @override
+  String get activityFilterMembers => 'الأعضاء';
+
+  @override
+  String get activityFilterByMember => 'عرض نشاط';
+
+  @override
+  String get activityFilterByType => 'نوع النشاط';
 
   @override
   String get today => 'اليوم';
@@ -281,6 +397,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get later => 'لاحقًا';
+
+  @override
+  String get tasksNoDate => 'بدون تاريخ';
 
   @override
   String get tasksTabAll => 'الكل';
@@ -457,6 +576,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsPreferences => 'التفضيلات';
+
+  @override
+  String get settingsTimeFormat => 'تنسيق الوقت';
+
+  @override
+  String get settingsTimeFormatSystem => 'الجهاز';
+
+  @override
+  String get settingsTimeFormat12 => '١٢ ساعة';
+
+  @override
+  String get settingsTimeFormat24 => '٢٤ ساعة';
+
+  @override
+  String settingsTimeFormatExample(Object time) {
+    return 'مثال: $time';
+  }
+
+  @override
+  String get settingsStartTab => 'فتح التطبيق على';
+
+  @override
+  String get settingsReminders => 'التذكيرات';
+
+  @override
+  String settingsRemindersFor(Object name) {
+    return 'هذه تذكيرات $name على هذا الجهاز — تبديل الملف الشخصي لا يغيّرها.';
+  }
+
+  @override
+  String get settingsTaskReminder => 'المهام الجديدة';
+
+  @override
+  String get settingsTaskReminderHint =>
+      'التذكير المبدئي للمهام التي تنشئها من الآن؛ المهام الحالية تحتفظ بتذكيراتها. المهام بتاريخ فقط يُذكَّر بها الساعة ٩ صباحًا في يومها. «بدون تذكير» يوقفه لكل المهام الجديدة، بما فيها ذات التاريخ فقط.';
+
+  @override
+  String get settingsEventReminder => 'المواعيد';
+
+  @override
+  String get settingsEventReminderHint =>
+      'يغيّر التذكيرات على هذا الجهاز فقط، ولا يغيّر الموعد لأي شخص آخر.';
+
+  @override
+  String get settingsDailyReminder => 'المسؤوليات اليومية';
+
+  @override
+  String get settingsDailyReminderOff => 'متوقف';
+
+  @override
+  String get settingsDailyReminderHint =>
+      'تذكير واحد يوميًا بما تبقّى. افتح التطبيق مرة في الأسبوع على الأقل ليستمر.';
+
+  @override
+  String get settingsFamilySchedule => 'جدول العائلة';
+
+  @override
+  String get settingsSchoolDays => 'أيام الدراسة';
+
+  @override
+  String get settingsSchoolDaysHint =>
+      'متى تُستحق مسؤوليات «أيام الدراسة». عطلة نهاية الأسبوع في التقويم لا تتغير.';
+
+  @override
+  String get settingsWeekStart => 'بداية الأسبوع';
+
+  @override
+  String get settingsFamilyScheduleOwnerOnly => 'يحدده مالك العائلة للجميع.';
+
+  @override
+  String dailyReminderLeft(int count, Object names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تبقّت $count مسؤولية اليوم 💜 $names',
+      few: 'تبقّت $count مسؤوليات اليوم 💜 $names',
+      two: 'تبقّت مسؤوليتان اليوم 💜 $names',
+      one: 'تبقّت مسؤولية واحدة اليوم 💜 $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyReminderGeneric => 'تحقّق من مسؤوليات اليوم 💜';
+
+  @override
+  String memberResponsibilitiesTitle(Object name) {
+    return 'مسؤوليات $name';
+  }
+
+  @override
+  String get responsibilitiesAll => 'الكل';
+
+  @override
+  String get responsibilitiesNoneToday => 'لا شيء مستحق اليوم 🎉';
 
   @override
   String get accountSectionTitle => 'الحساب';
@@ -1052,6 +1266,19 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get quickAddTaskVoiceUnavailable =>
       'الإدخال الصوتي غير متاح على هذا الجهاز';
+
+  @override
+  String get quickAddTaskListening => 'جارٍ الاستماع…';
+
+  @override
+  String get quickAddTaskStopListening => 'إيقاف الاستماع';
+
+  @override
+  String get quickAddTaskVoiceNotHeard => 'لم أسمع شيئًا. حاول مرة أخرى.';
+
+  @override
+  String get quickAddTaskVoiceLanguageUnavailable =>
+      'الإدخال الصوتي بهذه اللغة غير متاح على هذا الهاتف.';
 
   @override
   String get quickAddTaskDateShort => 'التاريخ';
@@ -1806,7 +2033,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get responsibilityDaily => 'يوميًا';
 
   @override
-  String get responsibilitySchoolDays => 'أيام الدراسة (الأحد–الخميس)';
+  String get responsibilitySchoolDays => 'أيام الدراسة';
 
   @override
   String get responsibilityCustom => 'مخصص';
@@ -1881,4 +2108,760 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get joinFamilyButton => 'انضمام إلى العائلة';
+
+  @override
+  String get drawerGroupMySpace => 'مساحتي';
+
+  @override
+  String get drawerGroupFamily => 'العائلة';
+
+  @override
+  String get drawerGroupApp => 'التطبيق';
+
+  @override
+  String get drawerInviteMember => 'دعوة فرد للعائلة';
+
+  @override
+  String get remindersTitle => 'تذكيراتي';
+
+  @override
+  String get remindersMine => 'تذكيراتي';
+
+  @override
+  String get remindersEveryone => 'الجميع';
+
+  @override
+  String get remindersKindTask => 'مهمة';
+
+  @override
+  String get remindersKindEvent => 'حدث';
+
+  @override
+  String get remindersWholeFamily => 'كل العائلة';
+
+  @override
+  String get remindersFooter =>
+      'التذكيرات التي سيعرضها هذا الهاتف خلال الأيام السبعة القادمة. قد يتأخر أندرويد في عرض التذكير بضع دقائق لتوفير البطارية.';
+
+  @override
+  String get remindersEmptyMine =>
+      'لا توجد تذكيرات لك خلال الأيام السبعة القادمة';
+
+  @override
+  String get remindersEmptyEveryone =>
+      'لا توجد تذكيرات خلال الأيام السبعة القادمة';
+
+  @override
+  String get remindersEmptyHint =>
+      'تذكّر المهام في موعد استحقاقها أو في الوقت الذي اخترته. أما تذكيرات الأحداث والمسؤوليات اليومية فتُضبط من الإعدادات › التذكيرات.';
+
+  @override
+  String get remindersOpenSettings => 'إعدادات التذكيرات';
+
+  @override
+  String get remindersPermissionOff =>
+      'الإشعارات متوقفة لتطبيق OrgFamily على هذا الهاتف، لذلك لن يظهر أي من هذه التذكيرات.';
+
+  @override
+  String get remindersPermissionStillOff =>
+      'الإشعارات ما زالت متوقفة. فعّلها من إعدادات الهاتف › التطبيقات › OrgFamily › الإشعارات.';
+
+  @override
+  String get remindersPermissionAllow => 'السماح بالإشعارات';
+
+  @override
+  String get insightsTitle => 'إحصائيات العائلة';
+
+  @override
+  String get insightsWeek => 'أسبوع';
+
+  @override
+  String get insightsMonth => 'شهر';
+
+  @override
+  String get insightsThisMonth => 'هذا الشهر';
+
+  @override
+  String get insightsTasksCompleted => 'مهام مكتملة';
+
+  @override
+  String get insightsResponsibilitiesDone => 'مسؤوليات منجزة';
+
+  @override
+  String get insightsShoppingAdded => 'عناصر تسوق مضافة';
+
+  @override
+  String get insightsShoppingPurchased => 'عناصر تسوق مشتراة';
+
+  @override
+  String get insightsEventUpdates => 'تحديثات الأحداث';
+
+  @override
+  String get insightsVsLastWeek => 'مقارنة بالفترة نفسها من الأسبوع الماضي';
+
+  @override
+  String get insightsVsLastMonth => 'مقارنة بالفترة نفسها من الشهر الماضي';
+
+  @override
+  String insightsSameAs(Object comparison) {
+    return 'بلا تغيير $comparison';
+  }
+
+  @override
+  String get insightsWhoCompleted => 'من أنجز ماذا';
+
+  @override
+  String get insightsLegendTasks => 'المهام';
+
+  @override
+  String get insightsLegendResponsibilities => 'المسؤوليات';
+
+  @override
+  String insightsMemberSemantics(Object name, int tasks, int responsibilities) {
+    return '$name — المهام: $tasks، المسؤوليات: $responsibilities';
+  }
+
+  @override
+  String insightsHistoryFrom(Object date) {
+    return 'يبدأ نشاط هذا الهاتف في $date، لذلك لا تتوفر الأيام السابقة.';
+  }
+
+  @override
+  String get insightsHowCounted =>
+      'تُحسب الأرقام من النشاط المسجل على هذا الهاتف: كل مهمة مرة واحدة، وكل مسؤولية مرة واحدة في اليوم. قد يكون النشاط الأقدم ناقصًا، فالمسؤوليات والمشتريات وتغييرات الأحداث تُسجَّل فقط منذ إضافة نشاط العائلة، والهاتف الذي انضم لاحقًا يحتفظ بآخر 30 يومًا فقط.';
+
+  @override
+  String get helpTitle => 'المساعدة والدعم';
+
+  @override
+  String get helpFaqHeader => 'أسئلة شائعة';
+
+  @override
+  String get helpGuidesHeader => 'أدلة';
+
+  @override
+  String get helpSwitchProfileQ => 'كيف أنتقل إلى ملف فرد آخر من العائلة؟';
+
+  @override
+  String get helpSwitchProfileA =>
+      'افتح القائمة واضغط على الدور تحت اسمك (مثل \"المالك\")، ثم اختر أحد أفراد العائلة. سيعرض التطبيق مهامه ومسؤولياته ويعمل باسمه. اضغط مرة أخرى للعودة. تبقى تذكيراتك على هذا الهاتف كما هي.';
+
+  @override
+  String get helpInviteQ => 'كيف أضيف شخصًا إلى العائلة؟';
+
+  @override
+  String get helpInviteA =>
+      'افتح القائمة › دعوة فرد للعائلة (أو الإعدادات › الحساب › دعوة فرد من العائلة) وشارك الرمز. يثبّت الشخص تطبيق OrgFamily ويسجل الدخول ثم يختار الإعدادات › الحساب › الانضمام برمز دعوة. كل رمز يُستخدم مرة واحدة وتنتهي صلاحيته.';
+
+  @override
+  String get helpRolesQ => 'من يستطيع تعديل ماذا؟';
+
+  @override
+  String get helpRolesA =>
+      'يستطيع المالك فعل كل شيء، بما في ذلك إدارة الأفراد وجدول العائلة. ويستطيع البالغون فعل كل ما عدا ذلك: المهام والأحداث والقوائم والمسؤوليات والأموال. ويستطيع الأطفال إضافة مهام وعناصر تسوق، وإكمال مهامهم ومسؤولياتهم، وتغيير موعد استحقاق مهامهم.';
+
+  @override
+  String get helpResponsibilitiesQ => 'ما الفرق بين المهام والمسؤوليات؟';
+
+  @override
+  String get helpResponsibilitiesA =>
+      'المهمة عمل لمرة واحدة له موعد نهائي وتذكير، مثل \"إنهاء واجب العلوم قبل السابعة مساءً\". أما المسؤولية فهي عادة يومية متكررة تُنجز اليوم أو لا، مثل \"ترتيب السرير\"، وتكون كل يوم أو في أيام الدراسة أو في أيام تختارها.';
+
+  @override
+  String get helpRemindersQ => 'لماذا لم يظهر التذكير؟';
+
+  @override
+  String get helpRemindersA =>
+      'تأكد من السماح بالإشعارات لتطبيق OrgFamily (تعرض شاشة تذكيراتي تنبيهًا عندما تكون متوقفة)، ومن أن توفير البطارية لا يقيّد التطبيق. قد يتأخر أندرويد في عرض التذكير بضع دقائق. يُخطَّط تذكير المسؤوليات اليومي لأسبوع مقدمًا، لذا افتح التطبيق مرة واحدة على الأقل كل أسبوع.';
+
+  @override
+  String get helpOfflineQ => 'هل يعمل OrgFamily دون إنترنت؟';
+
+  @override
+  String get helpOfflineA =>
+      'نعم. يُحفظ كل ما تغيّره على هاتفك فورًا ويُرسل إلى عائلتك عند عودة الاتصال. ويُظهر صف «ربط وتحديث ملفاتك على كل الأجهزة» في الإعدادات › الحساب ما إذا كان هناك شيء بانتظار الإرسال.';
+
+  @override
+  String get helpMoneyQ => 'من يستطيع رؤية أموالنا؟';
+
+  @override
+  String get helpMoneyA =>
+      'تبقى الأموال (المعاملات والميزانية وأهداف الادخار) على هذا الهاتف فقط ولا تُشارك مع العائلة، ولا يستطيع الأطفال فتحها. ويستطيع المالك إنشاء نسخة احتياطية مشفرة من الإعدادات › النسخ الاحتياطي للأموال.';
+
+  @override
+  String get helpLanguageQ => 'كيف أغيّر اللغة أو المظهر؟';
+
+  @override
+  String get helpLanguageA =>
+      'من الإعدادات › التفضيلات يمكنك اختيار العربية أو الإنجليزية، والوضع الفاتح أو الداكن، ونظام 12 أو 24 ساعة، والتبويب الذي يفتح عليه التطبيق.';
+
+  @override
+  String get insightsWelcomeTitle => 'هنا تبدأ إنجازات عائلتك! 💜';
+
+  @override
+  String get insightsWelcomeBody =>
+      'ستظهر المزيد من الإحصائيات كلما استخدمت عائلتك OrgFamily.';
+
+  @override
+  String get smartAdd => 'إضافة ذكية';
+
+  @override
+  String get smartPreviewTitle => 'راجع المهمة';
+
+  @override
+  String get smartFieldDate => 'التاريخ';
+
+  @override
+  String get smartFieldTime => 'الوقت';
+
+  @override
+  String get smartFieldReminder => 'التذكير';
+
+  @override
+  String get smartNoTime => 'بدون وقت';
+
+  @override
+  String get smartOtherTime => 'وقت آخر';
+
+  @override
+  String get smartPickDay => 'اختر يومًا';
+
+  @override
+  String get smartReminderNone => 'بدون تذكير';
+
+  @override
+  String smartReminderMinutesBefore(int minutes) {
+    return 'قبلها بـ$minutes دقيقة';
+  }
+
+  @override
+  String get smartReminderHourBefore => 'قبلها بساعة';
+
+  @override
+  String get smartReminderDayBefore => 'قبلها بيوم';
+
+  @override
+  String smartReminderAt(String time) {
+    return 'الساعة $time';
+  }
+
+  @override
+  String smartRepeatedFirst(String time) {
+    return '$time — المرة الأولى (قبل تغيير الساعة)';
+  }
+
+  @override
+  String smartRepeatedSecond(String time) {
+    return '$time — المرة الثانية (بعد تغيير الساعة)';
+  }
+
+  @override
+  String get smartIssueAmbiguousTime => 'صباحًا ولا مساءً؟ اختر الوقت.';
+
+  @override
+  String get smartIssueAmbiguousReminderTime =>
+      'اختر وقت التذكير (صباحًا أو مساءً).';
+
+  @override
+  String get smartIssuePartOfDayOnly => 'اختر وقتًا محددًا.';
+
+  @override
+  String get smartIssueVagueDate => 'اختر يومًا محددًا.';
+
+  @override
+  String get smartIssuePastDate => 'هذا التاريخ فات. اختر تاريخًا آخر.';
+
+  @override
+  String smartIssueSuggestNextYear(String date) {
+    return 'استخدم $date';
+  }
+
+  @override
+  String get smartIssueInvalidDate =>
+      'هذا التاريخ غير موجود. اختر تاريخًا آخر.';
+
+  @override
+  String get smartIssueConflictingDates =>
+      'تم العثور على تاريخين مختلفين. اختر واحدًا.';
+
+  @override
+  String get smartIssueConflictingTimes =>
+      'تم العثور على وقتين مختلفين. اختر واحدًا.';
+
+  @override
+  String get smartIssueReminderWithoutTime =>
+      'التذكير قبل المهمة يحتاج إلى وقت. أضف وقتًا أو غيّر التذكير.';
+
+  @override
+  String get smartIssueNonexistentTime =>
+      'هذا الوقت غير موجود في ذلك اليوم بسبب تغيير الساعة. اختر وقتًا آخر.';
+
+  @override
+  String get smartIssueRepeatedTime =>
+      'هذا الوقت يتكرر مرتين في ذلك اليوم بسبب تغيير الساعة. أيهما تقصد؟';
+
+  @override
+  String smartIssueRecurrence(String repeat) {
+    return 'الإضافة الذكية بتحفظ ده مرة واحدة حاليًا. التكرار ($repeat) مش هيتحفظ.';
+  }
+
+  @override
+  String get smartRecurrenceAck => 'احفظها مرة واحدة بدون تكرار';
+
+  @override
+  String get smartRepeatDaily => 'كل يوم';
+
+  @override
+  String get smartRepeatWeekly => 'كل أسبوع';
+
+  @override
+  String smartRepeatWeeklyOn(String day) {
+    return 'كل $day';
+  }
+
+  @override
+  String get smartRepeatMonthly => 'كل شهر';
+
+  @override
+  String smartRepeatMonthlyOn(int day) {
+    return 'كل شهر يوم $day';
+  }
+
+  @override
+  String get smartSave => 'حفظ المهمة';
+
+  @override
+  String get smartEditDetails => 'تعديل التفاصيل';
+
+  @override
+  String get smartSaveFailed => 'تعذّر الحفظ. نصك محفوظ — حاول مرة أخرى.';
+
+  @override
+  String get smartPickTime => 'اختر الوقت';
+
+  @override
+  String smartWhichTime(String time) {
+    return 'أي $time؟';
+  }
+
+  @override
+  String get smartReminderAtDueTime => 'في الميعاد';
+
+  @override
+  String smartReminderFromSettings(String value) {
+    return '$value (من الإعدادات)';
+  }
+
+  @override
+  String get smartYouSaid => 'قلت';
+
+  @override
+  String get smartFieldPriority => 'الأولوية';
+
+  @override
+  String get smartFieldStart => 'يبدأ';
+
+  @override
+  String get smartFieldEnd => 'ينتهي';
+
+  @override
+  String get smartNoEnd => 'بدون وقت نهاية';
+
+  @override
+  String get smartSaveEvent => 'حفظ الحدث';
+
+  @override
+  String get smartSaveAsEvent => 'احفظ كحدث';
+
+  @override
+  String get smartSaveAsTask => 'احفظ كمهمة';
+
+  @override
+  String get smartSaveTextOnly => 'احفظ النص فقط';
+
+  @override
+  String get smartSaveTextOnlyHint =>
+      'يحفظ كلامك كعنوان لمهمة النهارده، ومن غير النوع والتاريخ والوقت والتذكير والأولوية والتكرار اللي اتعرفوا.';
+
+  @override
+  String get smartSavedInTasks => 'هتتحفظ في المهام';
+
+  @override
+  String get smartSavedInCalendar => 'هيتحفظ في التقويم';
+
+  @override
+  String get smartIssueEventNeedsTime => 'الحدث محتاج وقت بداية. اختر الوقت.';
+
+  @override
+  String get smartIssueEndBeforeStart =>
+      'وقت النهاية لازم يكون بعد وقت البداية.';
+
+  @override
+  String get smartMoreOptions => 'خيارات أكتر';
+
+  @override
+  String get smartPreviewTitleEvent => 'راجع الحدث';
+
+  @override
+  String get callTaskLineLabel => 'اتصال';
+
+  @override
+  String get callAction => 'اتصال';
+
+  @override
+  String callActionWithNumber(String number) {
+    return 'اتصال $number';
+  }
+
+  @override
+  String get callCantOpenDialer => 'مش قادر يفتح تطبيق الاتصال';
+
+  @override
+  String get callPickNumber => 'أي رقم؟';
+
+  @override
+  String get callTaskSwitch => 'مهمة اتصال';
+
+  @override
+  String get callTaskSwitchHint => 'يظهر زر اتصال هنا وفي التذكير';
+
+  @override
+  String get callTaskGone => 'المهمة دي مش موجودة';
+
+  @override
+  String get callNotAllowed => 'التذكير ده من عيلة الحساب ده مش مسموحله يفتحها';
+
+  @override
+  String get notificationPromptTitle => 'تشغيل التذكيرات؟';
+
+  @override
+  String get notificationPromptBody =>
+      'عندك مهام ليها تذكيرات، بس إشعارات OrgFamily مقفولة على الموبايل ده، فمش هتوصلك.';
+
+  @override
+  String get notificationPromptOpenSettings => 'افتح الإعدادات';
+
+  @override
+  String get notificationPromptNotNow => 'مش دلوقتي';
+
+  @override
+  String get remindersMissedTitle => 'تذكيرات فاتت';
+
+  @override
+  String get remindersMissedHint =>
+      'دي كان ميعادها والموبايل ده مكانش متحدّث. مش هترن دلوقتي.';
+
+  @override
+  String remindersUnlinkedWarning(String names) {
+    return '$names مش داخل بحسابه على موبايله، فتذكيرات مهامه مش هترن عند حد. اطلب منه ينضم للعيلة بدعوة.';
+  }
+
+  @override
+  String get remindersPreciseOff =>
+      'التذكيرات ممكن توصل متأخرة لحد ساعة. شغّل التذكيرات الدقيقة علشان ترن في ميعادها.';
+
+  @override
+  String get remindersPreciseAction => 'تشغيل التذكيرات الدقيقة';
+
+  @override
+  String get overdueShow => 'اعرض المهام المتأخرة';
+
+  @override
+  String get overdueHide => 'اخفِ المهام المتأخرة';
+
+  @override
+  String get overdueManage => 'إدارة المهام المتأخرة';
+
+  @override
+  String get overdueRescheduleAll => 'إعادة جدولة الكل';
+
+  @override
+  String get overdueRemoveDueDates => 'إزالة المواعيد';
+
+  @override
+  String get overdueDeleteAll => 'حذف الكل';
+
+  @override
+  String get overdueRescheduleTitle => 'إعادة جدولة المهام المتأخرة';
+
+  @override
+  String overdueRescheduleBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'انقل $count مهمة متأخرة إلى:',
+      many: 'انقل $count مهمة متأخرة إلى:',
+      few: 'انقل $count مهام متأخرة إلى:',
+      two: 'انقل مهمتين متأخرتين إلى:',
+      one: 'انقل مهمة متأخرة واحدة إلى:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueKeepEachTime => 'احتفظ بوقت كل مهمة';
+
+  @override
+  String get overdueSetTime => 'حدد وقت';
+
+  @override
+  String overdueSwitchFixedReminders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      many:
+          '$count مهمة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      few:
+          '$count مهام ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      two: 'مهمتين ليهم تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+      one:
+          'مهمة واحدة ليها تذكير في وقت ثابت فات. خلّي التذكير في الميعاد الجديد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueFixedRemindersLocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      many:
+          '$count مهمة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      few:
+          '$count مهام ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      two: 'مهمتين ليهم تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+      one:
+          'مهمة واحدة ليها تذكير في وقت ثابت فات، ومش مسموح لك تغيّره، فمش هيرن.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueStillOverdue =>
+      'في مهام هتفضل متأخرة في الوقت ده. اختار تاريخ أو وقت بعد كده.';
+
+  @override
+  String get overdueRescheduleAction => 'إعادة جدولة';
+
+  @override
+  String get overdueRemoveDatesTitle => 'إزالة المواعيد؟';
+
+  @override
+  String overdueRemoveDatesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      many:
+          '$count مهمة متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      few:
+          '$count مهام متأخرة هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      two:
+          'مهمتين متأخرتين هيفضلوا في قائمة مهامك من غير ميعاد، وتذكيراتهم هتتلغي.',
+      one:
+          'مهمة متأخرة واحدة هتفضل في قائمة مهامك من غير ميعاد، وتذكيرها هيتلغي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueRemoveDatesAction => 'إزالة المواعيد';
+
+  @override
+  String get overdueDeleteTitle => 'حذف المهام المتأخرة؟';
+
+  @override
+  String overdueDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      many: '$count مهمة متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      few: '$count مهام متأخرة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+      two: 'مهمتين متأخرتين هيتحذفوا عند كل العيلة. مش هتقدر ترجّعهم.',
+      one: 'مهمة متأخرة واحدة هتتحذف عند كل العيلة. مش هتقدر ترجّعها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      many: '$count مهمة متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      few: '$count مهام متكررة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+      two: 'مهمتين متكررتين هيفضلوا زي ما هم — افتحهم لو عايز تغيّر التكرار.',
+      one: 'مهمة متكررة واحدة هتفضل زي ما هي — افتحها لو عايز تغيّر التكرار.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptNotAllowed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      many: '$count مهمة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      few: '$count مهام مش مسموح لك تغيّرها هتفضل زي ما هي.',
+      two: 'مهمتين مش مسموح لك تغيّرهم هيفضلوا زي ما هم.',
+      one: 'مهمة واحدة مش مسموح لك تغيّرها هتفضل زي ما هي.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRescheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتعاد جدولة $count مهمة',
+      many: 'اتعاد جدولة $count مهمة',
+      few: 'اتعاد جدولة $count مهام',
+      two: 'اتعاد جدولة مهمتين',
+      one: 'اتعاد جدولة مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneUndated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتشال الميعاد من $count مهمة',
+      many: 'اتشال الميعاد من $count مهمة',
+      few: 'اتشال الميعاد من $count مهام',
+      two: 'اتشال الميعاد من مهمتين',
+      one: 'اتشال الميعاد من مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'اتحذفت $count مهمة',
+      many: 'اتحذفت $count مهمة',
+      few: 'اتحذفت $count مهام',
+      two: 'اتحذفت مهمتين',
+      one: 'اتحذفت مهمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      many: '$count مهمة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      few: '$count مهام اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+      two: 'مهمتين اتسابوا — اتغيروا في نفس الوقت أو مش مسموح',
+      one: 'مهمة واحدة اتسابت — اتغيرت في نفس الوقت أو مش مسموح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRemindersKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count تذكير ثابت فضل زي ما هو',
+      many: '$count تذكير ثابت فضل زي ما هو',
+      few: '$count تذكيرات ثابتة فضلت زي ما هي',
+      two: 'تذكيرين ثابتين فضلوا زي ما هم',
+      one: 'تذكير ثابت واحد فضل زي ما هو',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueDoneRemindersFailed =>
+      'اتحفظ، بس في تذكيرات ماتحدّثتش. هتتظبط أول ما تفتح OrgFamily تاني.';
+
+  @override
+  String get overdueNothingChanged =>
+      'ماتغيرش حاجة — المهام دي اتحدّثت قبل كده.';
+
+  @override
+  String get taskEditNotAllowed =>
+      'يمكن فقط لمنشئ المهمة أو المكلَّف بها أو المالك تعديل هذه المهمة.';
+
+  @override
+  String get taskDeleteNotAllowed =>
+      'يمكن فقط لمنشئ المهمة أو المالك حذف هذه المهمة.';
+
+  @override
+  String get eventChangeNotAllowed =>
+      'يمكن فقط لمنشئ الحدث أو المالك تعديل هذا الحدث أو حذفه.';
+
+  @override
+  String removeMemberOffline(String name) {
+    return 'تعذّرت إزالة $name الآن. تحقّق من الاتصال وحاول مرة أخرى.';
+  }
+
+  @override
+  String get familyReadOnlyCopy => 'لم تعد عضوًا في العائلة.';
+
+  @override
+  String get familyRemovedTitle => 'تمت الإزالة من العائلة';
+
+  @override
+  String get familyRemovedBody =>
+      'قام مالك العائلة بإزالة حسابك. يحتفظ هاتفك بنسخة للقراءة فقط من بيانات العائلة، ولم يعد يزامنها. للانضمام مرة أخرى، اطلب من المالك دعوة جديدة.';
+
+  @override
+  String syncRejectedRow(int count) {
+    return 'تغييرات لم تُقبل: $count';
+  }
+
+  @override
+  String get syncRejectedHint =>
+      'تمت استعادة نسخة العائلة. ما أدخلته محفوظ هنا.';
+
+  @override
+  String get syncRejectedSnack =>
+      'لم تقبل العائلة أحد التغييرات. راجع الإعدادات › المزامنة السحابية.';
+
+  @override
+  String get syncRejectedTitle => 'تغييرات لم تُقبل';
+
+  @override
+  String get syncRejectedIntro =>
+      'رفضت سحابة العائلة هذه التغييرات لأن هذا الحساب غير مسموح له بإجرائها. لم يُستبدل شيء، وما أدخلته محفوظ أدناه.';
+
+  @override
+  String get syncRejectedRestored => 'عادت نسخة العائلة إلى هذا الهاتف.';
+
+  @override
+  String get syncRejectedNotAdded =>
+      'لم يُضف إلى العائلة. يبقى على هذا الهاتف فقط.';
+
+  @override
+  String get syncRejectedItem => 'تغيير';
+
+  @override
+  String get syncRejectedNone => 'لا يوجد شيء آخر للمراجعة.';
+
+  @override
+  String get syncRejectedDismiss => 'تجاهل';
+
+  @override
+  String get syncRejectedSaveAsTask => 'حفظ كمهمة خاصة بي';
+
+  @override
+  String get syncRejectedSaved => 'تم الحفظ كمهمة جديدة خاصة بك.';
 }

@@ -242,17 +242,133 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String activityCompleted(Object title) {
-    return 'completed \"$title\"';
+  String activityCompleted(Object actor) {
+    return '$actor completed a task';
   }
 
   @override
-  String activityAdded(Object item, Object list) {
-    return 'added \"$item\" to $list';
+  String activityAdded(Object actor, Object list) {
+    return '$actor added to $list';
   }
 
   @override
   String get activitySomeone => 'Someone';
+
+  @override
+  String activityTaskCreated(Object actor) {
+    return '$actor added a task';
+  }
+
+  @override
+  String activityTaskAssigned(Object actor, Object assignee) {
+    return '$actor assigned a task to $assignee';
+  }
+
+  @override
+  String activityEventCreated(Object actor) {
+    return '$actor added an event';
+  }
+
+  @override
+  String activityEventChanged(Object actor) {
+    return '$actor updated an event';
+  }
+
+  @override
+  String activityEventCancelled(Object actor) {
+    return '$actor cancelled an event';
+  }
+
+  @override
+  String activityItemBought(Object actor) {
+    return '$actor bought an item';
+  }
+
+  @override
+  String activityItemRemoved(Object actor, Object list) {
+    return '$actor removed from $list';
+  }
+
+  @override
+  String activityMemberJoined(Object actor) {
+    return '$actor joined the family';
+  }
+
+  @override
+  String activityResponsibilityDone(Object actor) {
+    return '$actor finished a responsibility';
+  }
+
+  @override
+  String get activityThisWeek => 'This week';
+
+  @override
+  String get activityStatTasks => 'Tasks done';
+
+  @override
+  String get activityStatEvents => 'Event updates';
+
+  @override
+  String get activityStatShopping => 'List updates';
+
+  @override
+  String get activityStatChores => 'Chores done';
+
+  @override
+  String get activityLoadOlder => 'Show older activity';
+
+  @override
+  String get activityNoOlder => 'No older activity on this phone';
+
+  @override
+  String get activityFilterEveryone => 'Everyone';
+
+  @override
+  String get activityFilterTasks => 'Tasks';
+
+  @override
+  String get activityFilterEvents => 'Events';
+
+  @override
+  String get activityFilterShopping => 'Shopping';
+
+  @override
+  String get activityEmptyFiltered => 'No activity matches these filters';
+
+  @override
+  String activityWholeFamily(Object range) {
+    return 'Whole family · $range';
+  }
+
+  @override
+  String get activityStatTasksShort => 'Tasks';
+
+  @override
+  String get activityStatEventsShort => 'Events';
+
+  @override
+  String get activityStatListsShort => 'Lists';
+
+  @override
+  String get activityStatChoresShort => 'Chores';
+
+  @override
+  String get activityTimeline => 'Activity timeline';
+
+  @override
+  String get activityFilterAllTypes => 'All types';
+
+  @override
+  String get activityFilterResponsibilities => 'Responsibilities';
+
+  @override
+  String get activityFilterMembers => 'Members';
+
+  @override
+  String get activityFilterByMember => 'Show activity by';
+
+  @override
+  String get activityFilterByType => 'Activity type';
 
   @override
   String get today => 'Today';
@@ -262,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get later => 'Later';
+
+  @override
+  String get tasksNoDate => 'No date';
 
   @override
   String get tasksTabAll => 'All';
@@ -411,6 +530,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsPreferences => 'Preferences';
+
+  @override
+  String get settingsTimeFormat => 'Time format';
+
+  @override
+  String get settingsTimeFormatSystem => 'Phone';
+
+  @override
+  String get settingsTimeFormat12 => '12-hour';
+
+  @override
+  String get settingsTimeFormat24 => '24-hour';
+
+  @override
+  String settingsTimeFormatExample(Object time) {
+    return 'Example: $time';
+  }
+
+  @override
+  String get settingsStartTab => 'Open the app on';
+
+  @override
+  String get settingsReminders => 'Reminders';
+
+  @override
+  String settingsRemindersFor(Object name) {
+    return 'These are $name\'s reminders on this phone — switching profile doesn\'t change them.';
+  }
+
+  @override
+  String get settingsTaskReminder => 'New tasks';
+
+  @override
+  String get settingsTaskReminderHint =>
+      'The starting reminder for tasks you create from now on; existing tasks keep theirs. Date-only tasks are reminded at 9 AM that day. \"No reminder\" turns it off for all new tasks, date-only ones included.';
+
+  @override
+  String get settingsEventReminder => 'Events';
+
+  @override
+  String get settingsEventReminderHint =>
+      'Only changes reminders on this phone, not the event for anyone else.';
+
+  @override
+  String get settingsDailyReminder => 'Daily responsibilities';
+
+  @override
+  String get settingsDailyReminderOff => 'Off';
+
+  @override
+  String get settingsDailyReminderHint =>
+      'One reminder a day with what\'s left. Open the app at least once a week to keep it coming.';
+
+  @override
+  String get settingsFamilySchedule => 'Family schedule';
+
+  @override
+  String get settingsSchoolDays => 'School days';
+
+  @override
+  String get settingsSchoolDaysHint =>
+      'When \"School days\" responsibilities are due. The calendar\'s weekend stays the same.';
+
+  @override
+  String get settingsWeekStart => 'Week starts on';
+
+  @override
+  String get settingsFamilyScheduleOwnerOnly =>
+      'Set by the family Owner for everyone.';
+
+  @override
+  String dailyReminderLeft(int count, Object names) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count responsibilities left today 💜 $names',
+      one: '1 responsibility left today 💜 $names',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dailyReminderGeneric => 'Check today\'s responsibilities 💜';
+
+  @override
+  String memberResponsibilitiesTitle(Object name) {
+    return '$name\'s responsibilities';
+  }
+
+  @override
+  String get responsibilitiesAll => 'All';
+
+  @override
+  String get responsibilitiesNoneToday => 'Nothing due today 🎉';
 
   @override
   String get accountSectionTitle => 'Account';
@@ -1005,6 +1218,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quickAddTaskVoiceUnavailable =>
       'Voice input isn\'t available on this device';
+
+  @override
+  String get quickAddTaskListening => 'Listening…';
+
+  @override
+  String get quickAddTaskStopListening => 'Stop listening';
+
+  @override
+  String get quickAddTaskVoiceNotHeard => 'Didn\'t catch that. Try again.';
+
+  @override
+  String get quickAddTaskVoiceLanguageUnavailable =>
+      'Voice input in this language isn\'t available on this phone.';
 
   @override
   String get quickAddTaskDateShort => 'Date';
@@ -1753,7 +1979,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get responsibilityDaily => 'Daily';
 
   @override
-  String get responsibilitySchoolDays => 'School days (Sun–Thu)';
+  String get responsibilitySchoolDays => 'School days';
 
   @override
   String get responsibilityCustom => 'Custom';
@@ -1828,4 +2054,723 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinFamilyButton => 'Join family';
+
+  @override
+  String get drawerGroupMySpace => 'My space';
+
+  @override
+  String get drawerGroupFamily => 'Family';
+
+  @override
+  String get drawerGroupApp => 'App';
+
+  @override
+  String get drawerInviteMember => 'Invite member';
+
+  @override
+  String get remindersTitle => 'My reminders';
+
+  @override
+  String get remindersMine => 'Mine';
+
+  @override
+  String get remindersEveryone => 'Everyone';
+
+  @override
+  String get remindersKindTask => 'Task';
+
+  @override
+  String get remindersKindEvent => 'Event';
+
+  @override
+  String get remindersWholeFamily => 'Whole family';
+
+  @override
+  String get remindersFooter =>
+      'Reminders this phone will show over the next 7 days. To save battery, Android may show one a few minutes late.';
+
+  @override
+  String get remindersEmptyMine => 'No reminders for you in the next 7 days';
+
+  @override
+  String get remindersEmptyEveryone => 'No reminders in the next 7 days';
+
+  @override
+  String get remindersEmptyHint =>
+      'Tasks remind at their due time or the reminder you chose. Event and daily responsibility reminders are set in Settings › Reminders.';
+
+  @override
+  String get remindersOpenSettings => 'Reminder settings';
+
+  @override
+  String get remindersPermissionOff =>
+      'Notifications are turned off for OrgFamily on this phone, so none of these reminders will appear.';
+
+  @override
+  String get remindersPermissionStillOff =>
+      'Notifications are still off. Turn them on in your phone\'s Settings › Apps › OrgFamily › Notifications.';
+
+  @override
+  String get remindersPermissionAllow => 'Allow notifications';
+
+  @override
+  String get insightsTitle => 'Family insights';
+
+  @override
+  String get insightsWeek => 'Week';
+
+  @override
+  String get insightsMonth => 'Month';
+
+  @override
+  String get insightsThisMonth => 'This month';
+
+  @override
+  String get insightsTasksCompleted => 'Tasks completed';
+
+  @override
+  String get insightsResponsibilitiesDone => 'Responsibilities done';
+
+  @override
+  String get insightsShoppingAdded => 'Shopping items added';
+
+  @override
+  String get insightsShoppingPurchased => 'Shopping items bought';
+
+  @override
+  String get insightsEventUpdates => 'Event updates';
+
+  @override
+  String get insightsVsLastWeek => 'vs. same time last week';
+
+  @override
+  String get insightsVsLastMonth => 'vs. same time last month';
+
+  @override
+  String insightsSameAs(Object comparison) {
+    return 'No change $comparison';
+  }
+
+  @override
+  String get insightsWhoCompleted => 'Who completed what';
+
+  @override
+  String get insightsLegendTasks => 'Tasks';
+
+  @override
+  String get insightsLegendResponsibilities => 'Responsibilities';
+
+  @override
+  String insightsMemberSemantics(Object name, int tasks, int responsibilities) {
+    return '$name — tasks: $tasks, responsibilities: $responsibilities';
+  }
+
+  @override
+  String insightsHistoryFrom(Object date) {
+    return 'This phone\'s activity starts on $date, so earlier days are missing.';
+  }
+
+  @override
+  String get insightsHowCounted =>
+      'Counted from the activity on this phone: each task once, each responsibility once per day. Older activity may be incomplete — responsibilities, purchases and event changes are only recorded since Family Activity was added, and a phone that joined later only has the last 30 days.';
+
+  @override
+  String get helpTitle => 'Help & support';
+
+  @override
+  String get helpFaqHeader => 'Common questions';
+
+  @override
+  String get helpGuidesHeader => 'Guides';
+
+  @override
+  String get helpSwitchProfileQ => 'How do I switch to another family member?';
+
+  @override
+  String get helpSwitchProfileA =>
+      'Open the menu and tap the role under your name (for example \"Owner\"), then pick a family member. The app then shows their tasks and responsibilities and acts as them. Tap it again to switch back. Your reminders on this phone stay yours.';
+
+  @override
+  String get helpInviteQ => 'How do I add someone to the family?';
+
+  @override
+  String get helpInviteA =>
+      'Open the menu › Invite member (or Settings › Account › Invite a family member) and share the code. They install OrgFamily, sign in, and choose Settings › Account › Join with an invite code. Each code works once and expires.';
+
+  @override
+  String get helpRolesQ => 'Who can change what?';
+
+  @override
+  String get helpRolesA =>
+      'The Owner can do everything, including managing members and the family schedule. Adults can do everything else: tasks, events, lists, responsibilities and Money. Children can add tasks and shopping items, complete their own tasks and responsibilities, and move their own task\'s due date.';
+
+  @override
+  String get helpResponsibilitiesQ =>
+      'What\'s the difference between tasks and responsibilities?';
+
+  @override
+  String get helpResponsibilitiesA =>
+      'A task is a one-off job with a deadline and a reminder, like \"Finish science homework by 7 PM\". A responsibility is a recurring everyday expectation that\'s simply done today or not, like \"Make your bed\" — every day, on school days, or on days you choose.';
+
+  @override
+  String get helpRemindersQ => 'Why didn\'t a reminder appear?';
+
+  @override
+  String get helpRemindersA =>
+      'Check that notifications are allowed for OrgFamily (My reminders shows a warning when they\'re off) and that battery saving isn\'t restricting the app. Android may show a reminder a few minutes late. The daily responsibilities reminder is planned a week ahead, so open the app at least once a week.';
+
+  @override
+  String get helpOfflineQ => 'Does OrgFamily work offline?';
+
+  @override
+  String get helpOfflineA =>
+      'Yes. Everything you change is saved on your phone straight away and sent to your family as soon as you\'re back online. Settings › Account › Cloud sync shows whether anything is still waiting to be sent.';
+
+  @override
+  String get helpMoneyQ => 'Who can see our Money?';
+
+  @override
+  String get helpMoneyA =>
+      'Money (transactions, budget and savings goals) stays on this phone only — it isn\'t shared with the family. Children can\'t open it. The Owner can make an encrypted backup from Settings › Money backup.';
+
+  @override
+  String get helpLanguageQ => 'How do I change the language or theme?';
+
+  @override
+  String get helpLanguageA =>
+      'Go to Settings › Preferences to choose Arabic or English, light or dark mode, 12- or 24-hour time, and which tab the app opens on.';
+
+  @override
+  String get insightsWelcomeTitle => 'Your family\'s progress starts here! 💜';
+
+  @override
+  String get insightsWelcomeBody =>
+      'More insights will appear as your family uses OrgFamily.';
+
+  @override
+  String get smartAdd => 'Smart add';
+
+  @override
+  String get smartPreviewTitle => 'Check your task';
+
+  @override
+  String get smartFieldDate => 'Date';
+
+  @override
+  String get smartFieldTime => 'Time';
+
+  @override
+  String get smartFieldReminder => 'Reminder';
+
+  @override
+  String get smartNoTime => 'No time';
+
+  @override
+  String get smartOtherTime => 'Other time';
+
+  @override
+  String get smartPickDay => 'Pick a day';
+
+  @override
+  String get smartReminderNone => 'No reminder';
+
+  @override
+  String smartReminderMinutesBefore(int minutes) {
+    return '$minutes min before';
+  }
+
+  @override
+  String get smartReminderHourBefore => '1 hour before';
+
+  @override
+  String get smartReminderDayBefore => '1 day before';
+
+  @override
+  String smartReminderAt(String time) {
+    return 'At $time';
+  }
+
+  @override
+  String smartRepeatedFirst(String time) {
+    return '$time — first time (before the clocks change)';
+  }
+
+  @override
+  String smartRepeatedSecond(String time) {
+    return '$time — second time (after the clocks change)';
+  }
+
+  @override
+  String get smartIssueAmbiguousTime => 'Morning or evening? Pick a time.';
+
+  @override
+  String get smartIssueAmbiguousReminderTime =>
+      'Pick the reminder time (morning or evening).';
+
+  @override
+  String get smartIssuePartOfDayOnly => 'Pick an exact time.';
+
+  @override
+  String get smartIssueVagueDate => 'Pick a day.';
+
+  @override
+  String get smartIssuePastDate => 'This date has passed. Pick another date.';
+
+  @override
+  String smartIssueSuggestNextYear(String date) {
+    return 'Use $date';
+  }
+
+  @override
+  String get smartIssueInvalidDate =>
+      'That date doesn\'t exist. Pick another date.';
+
+  @override
+  String get smartIssueConflictingDates =>
+      'Two different dates were found. Pick one.';
+
+  @override
+  String get smartIssueConflictingTimes =>
+      'Two different times were found. Pick one.';
+
+  @override
+  String get smartIssueReminderWithoutTime =>
+      'A reminder before the task needs a time. Add a time or change the reminder.';
+
+  @override
+  String get smartIssueNonexistentTime =>
+      'This time doesn\'t exist on that day because the clocks change. Pick another time.';
+
+  @override
+  String get smartIssueRepeatedTime =>
+      'This time happens twice that day because the clocks change. Which one?';
+
+  @override
+  String smartIssueRecurrence(String repeat) {
+    return 'Smart add saves this once for now. The repeat ($repeat) will not be saved.';
+  }
+
+  @override
+  String get smartRecurrenceAck => 'Save once, without repeating';
+
+  @override
+  String get smartRepeatDaily => 'every day';
+
+  @override
+  String get smartRepeatWeekly => 'every week';
+
+  @override
+  String smartRepeatWeeklyOn(String day) {
+    return 'every $day';
+  }
+
+  @override
+  String get smartRepeatMonthly => 'every month';
+
+  @override
+  String smartRepeatMonthlyOn(int day) {
+    return 'every month on day $day';
+  }
+
+  @override
+  String get smartSave => 'Save task';
+
+  @override
+  String get smartEditDetails => 'Edit details';
+
+  @override
+  String get smartSaveFailed =>
+      'Couldn\'t save. Your text is kept — try again.';
+
+  @override
+  String get smartPickTime => 'Pick a time';
+
+  @override
+  String smartWhichTime(String time) {
+    return 'Which $time?';
+  }
+
+  @override
+  String get smartReminderAtDueTime => 'At the due time';
+
+  @override
+  String smartReminderFromSettings(String value) {
+    return '$value (your setting)';
+  }
+
+  @override
+  String get smartYouSaid => 'You said';
+
+  @override
+  String get smartFieldPriority => 'Priority';
+
+  @override
+  String get smartFieldStart => 'Starts';
+
+  @override
+  String get smartFieldEnd => 'Ends';
+
+  @override
+  String get smartNoEnd => 'No end time';
+
+  @override
+  String get smartSaveEvent => 'Save event';
+
+  @override
+  String get smartSaveAsEvent => 'Save as event';
+
+  @override
+  String get smartSaveAsTask => 'Save as task';
+
+  @override
+  String get smartSaveTextOnly => 'Save text only';
+
+  @override
+  String get smartSaveTextOnlyHint =>
+      'Saves your words as the title of a task due today. The detected type, date, time, reminder, priority and repeat are dropped.';
+
+  @override
+  String get smartSavedInTasks => 'This will be saved in Tasks';
+
+  @override
+  String get smartSavedInCalendar => 'This will be saved in the Calendar';
+
+  @override
+  String get smartIssueEventNeedsTime =>
+      'An event needs a start time. Pick a time.';
+
+  @override
+  String get smartIssueEndBeforeStart =>
+      'The end time must be after the start time.';
+
+  @override
+  String get smartMoreOptions => 'More options';
+
+  @override
+  String get smartPreviewTitleEvent => 'Check your event';
+
+  @override
+  String get callTaskLineLabel => 'Call';
+
+  @override
+  String get callAction => 'Call';
+
+  @override
+  String callActionWithNumber(String number) {
+    return 'Call $number';
+  }
+
+  @override
+  String get callCantOpenDialer => 'Can\'t open the phone app';
+
+  @override
+  String get callPickNumber => 'Which number?';
+
+  @override
+  String get callTaskSwitch => 'Call task';
+
+  @override
+  String get callTaskSwitchHint =>
+      'Shows a Call button here and on its reminder';
+
+  @override
+  String get callTaskGone => 'This task no longer exists';
+
+  @override
+  String get callNotAllowed =>
+      'This reminder is from a family this account can\'t open';
+
+  @override
+  String get notificationPromptTitle => 'Turn on reminders?';
+
+  @override
+  String get notificationPromptBody =>
+      'You have tasks with reminders, but notifications are off for OrgFamily on this phone, so they won\'t ring.';
+
+  @override
+  String get notificationPromptOpenSettings => 'Open settings';
+
+  @override
+  String get notificationPromptNotNow => 'Not now';
+
+  @override
+  String get remindersMissedTitle => 'Missed reminders';
+
+  @override
+  String get remindersMissedHint =>
+      'These were due while this phone wasn\'t up to date. They won\'t ring now.';
+
+  @override
+  String remindersUnlinkedWarning(String names) {
+    return '$names isn\'t signed in on their own phone, so their task reminders won\'t ring anywhere. Ask them to join the family with an invite.';
+  }
+
+  @override
+  String get remindersPreciseOff =>
+      'Reminders may arrive up to an hour late. Turn on precise reminders so they ring on time.';
+
+  @override
+  String get remindersPreciseAction => 'Enable precise reminders';
+
+  @override
+  String get overdueShow => 'Show overdue tasks';
+
+  @override
+  String get overdueHide => 'Hide overdue tasks';
+
+  @override
+  String get overdueManage => 'Manage overdue tasks';
+
+  @override
+  String get overdueRescheduleAll => 'Reschedule all';
+
+  @override
+  String get overdueRemoveDueDates => 'Remove due dates';
+
+  @override
+  String get overdueDeleteAll => 'Delete all';
+
+  @override
+  String get overdueRescheduleTitle => 'Reschedule overdue tasks';
+
+  @override
+  String overdueRescheduleBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Move $count overdue tasks to:',
+      one: 'Move 1 overdue task to:',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueKeepEachTime => 'Keep each task’s time';
+
+  @override
+  String get overdueSetTime => 'Set a time';
+
+  @override
+  String overdueSwitchFixedReminders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tasks have fixed-time reminders that have passed. Remind at the new due time instead',
+      one:
+          '1 task has a fixed-time reminder that has passed. Remind at the new due time instead',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueFixedRemindersLocked(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count tasks have fixed-time reminders that have passed. You can’t change them, so they won’t ring.',
+      one:
+          '1 task has a fixed-time reminder that has passed. You can’t change it, so it won’t ring.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueStillOverdue =>
+      'Some tasks would still be overdue then. Pick a later date or time.';
+
+  @override
+  String get overdueRescheduleAction => 'Reschedule';
+
+  @override
+  String get overdueRemoveDatesTitle => 'Remove due dates?';
+
+  @override
+  String overdueRemoveDatesBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count overdue tasks stay in your task list without a due date. Their reminders are cancelled.',
+      one:
+          '1 overdue task stays in your task list without a due date. Its reminder is cancelled.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueRemoveDatesAction => 'Remove dates';
+
+  @override
+  String get overdueDeleteTitle => 'Delete overdue tasks?';
+
+  @override
+  String overdueDeleteBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count overdue tasks will be deleted for the whole family. This can’t be undone.',
+      one:
+          '1 overdue task will be deleted for the whole family. This can’t be undone.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptRecurring(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count repeating tasks are kept — open them to change the series.',
+      one: '1 repeating task is kept — open it to change the series.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueKeptNotAllowed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks you can’t change are kept.',
+      one: '1 task you can’t change is kept.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRescheduled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks rescheduled',
+      one: '1 task rescheduled',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneUndated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks kept without a due date',
+      one: '1 task kept without a due date',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneDeleted(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks deleted',
+      one: '1 task deleted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count skipped — changed meanwhile or not allowed',
+      one: '1 skipped — changed meanwhile or not allowed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueDoneRemindersKept(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fixed-time reminders kept as they were',
+      one: '1 fixed-time reminder kept as it was',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overdueDoneRemindersFailed =>
+      'Saved, but some reminders couldn’t be updated. They’ll be fixed when OrgFamily next opens.';
+
+  @override
+  String get overdueNothingChanged =>
+      'Nothing changed — these tasks were already updated.';
+
+  @override
+  String get taskEditNotAllowed =>
+      'Only the task\'s creator, the person it\'s assigned to or the Owner can change this task.';
+
+  @override
+  String get taskDeleteNotAllowed =>
+      'Only the task\'s creator or the Owner can delete this task.';
+
+  @override
+  String get eventChangeNotAllowed =>
+      'Only the event\'s creator or the Owner can change or delete this event.';
+
+  @override
+  String removeMemberOffline(String name) {
+    return 'Couldn\'t remove $name right now. Check the connection and try again.';
+  }
+
+  @override
+  String get familyReadOnlyCopy => 'No longer a family member.';
+
+  @override
+  String get familyRemovedTitle => 'Removed from the family';
+
+  @override
+  String get familyRemovedBody =>
+      'The family\'s Owner removed your account. Your phone keeps a read-only copy of the family\'s data, and it no longer syncs. To join again, ask the Owner for a new invite.';
+
+  @override
+  String syncRejectedRow(int count) {
+    return 'Changes not accepted: $count';
+  }
+
+  @override
+  String get syncRejectedHint =>
+      'The family\'s version was restored. What you entered is kept here.';
+
+  @override
+  String get syncRejectedSnack =>
+      'A change wasn\'t accepted by the family. See Settings › Cloud sync.';
+
+  @override
+  String get syncRejectedTitle => 'Changes not accepted';
+
+  @override
+  String get syncRejectedIntro =>
+      'The family\'s cloud refused these changes because this account isn\'t allowed to make them. Nothing was overwritten, and what you entered is saved below.';
+
+  @override
+  String get syncRejectedRestored =>
+      'The family\'s version is back on this phone.';
+
+  @override
+  String get syncRejectedNotAdded =>
+      'Not added to the family. It stays only on this phone.';
+
+  @override
+  String get syncRejectedItem => 'A change';
+
+  @override
+  String get syncRejectedNone => 'Nothing left to review.';
+
+  @override
+  String get syncRejectedDismiss => 'Dismiss';
+
+  @override
+  String get syncRejectedSaveAsTask => 'Save as my own task';
+
+  @override
+  String get syncRejectedSaved => 'Saved as your own new task.';
 }

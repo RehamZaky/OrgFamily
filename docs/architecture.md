@@ -406,6 +406,149 @@ runs from `RootScaffold` on the Owner's phone at most daily, skipping the
 upload when the content hash is unchanged. Key handling is a documented
 temporary trade-off — see docs/roadmap.md "Money backup".
 
+## Family activity log (V2.1)
+
+`FamilyActivities` (Drift) mirrors `families/{familyId}/activities`. The
+repositories record an entry through `ActivityLog` **inside the same
+transaction** as the change it describes (task created/assigned/
+completed, event created/changed/cancelled, shopping item added/bought/
+removed, member joined, responsibility done), so the entry and the change
+commit together and the entry's id is fixed then — a retry re-sends the
+same document. `RootScaffold` keeps the log's actor current: the signed-in
+`actorUid` (verified by the rules) and the acting member (`actorMemberId`,
+"on behalf of" data until children have accounts). A recurring task's
+next occurrence isn't logged — it's not a family action.
+
+- **Order**: `occurredAt` is a server timestamp, set on the first upload
+  and read back by the engine's normal post-push read; the rules require
+  `occurredAt == request.time` on create and allow nothing but an
+  unchanged re-send afterwards — no rewrite, re-timing or delete. An entry
+  with no server time yet is checked for in the cloud before it's sent,
+  so a retry whose first attempt landed reads it back instead.
+- **Once-only completions**: a task occurrence has at most one
+  `task.completed` entry (id `task.completed:<taskId>`; each recurring
+  occurrence is its own task), a responsibility at most one
+  `responsibility.completed` per local day (id
+  `responsibility.completed:<id>:<yyyy-MM-dd>`). Untick and re-tick finds
+  the id already on the phone and records nothing. Two phones recording
+  it before syncing write the same document: the later upload finds it
+  stored (checked before sending) and adopts it — or, uploading at the
+  same instant, is refused by the rules and adopts it then — so no
+  duplicate and no failed row. Other entries keep random ids.
+- **Read-back race** (all entities): an upload's read-back isn't applied
+  if the entity changed locally again while it was in flight — it would
+  overwrite the newer change (e.g. resurrect something deleted right
+  after being added); the newer change's own upload follows.
+- **Authorship and linkage** (rules): `actorUid` is the writer;
+  `actorMemberId` is null, the writer's own member, or an account-less
+  member (a child on a shared phone) — never an adult linked to another
+  account. The entry must be a supported type describing an existing
+  entity of the matching kind. The entity's *state* (e.g. completed) is
+  deliberately not checked: any member can already write that state
+  directly, and an offline complete-then-undo would get a genuine entry
+  rejected for good. V3's child/device entries need a rules change (not
+  a schema change).
+- **Upload order**: the engine drains the outbox in queue order and
+  holds an entry back while a change queued before it — its entity, or
+  its acting member — hasn't uploaded yet, so a failed or retrying change
+  never gets its entry rejected; both go once the change does.
+- **Window**: `ActivitySyncAdapter` is a `WindowedSyncAdapter`, so the
+  engine listens to and reconciles only the last 30 days of the
+  collection rather than the whole, ever-growing history.
+- **Review**: an entry made while not syncing is held like any other
+  change, but never listed on its own — `resolveReview` applies the
+  decision on the entity it describes to it (upload together; keep both
+  on the phone; or drop it when the cloud version wins). An uploaded
+  entry made under another account is re-credited to the uploader's uid
+  (the rules only accept an entry from the account it names).
+  Reconciling a collection for the first time also skips changes that
+  are awaiting review, rather than uploading them behind the review.
+- **Forward compatibility**: `type`/`entityType` are open strings and
+  readers skip types they don't know, so V3's child entries (`actorKind:
+  child`, `actorDeviceId`, `state`, `relatedActivityId`) need neither a
+  schema nor a rules change. Entity types use `SyncEntityType` names.
+- **UI**: `familyActivityProvider(days)` merges the log with history
+  derived from completed tasks and added items, skipping any the log
+  already has for that same task or item. Sentences carry the member's
+  name as a placeholder, so Arabic can use neutral passive phrasing
+  ("تم إكمال مهمة … بواسطة مريم") that fits every member without a
+  gender field. The Home card and Family screen show the latest four;
+  `FamilyActivityScreen` has the weekly summary, member/type filters, day
+  groups and "Show older activity".
+
+## Settings and preferences (V2.2)
+
+- **Per phone** (`AppPreferences`, SharedPreferences): theme, language,
+  start tab, time format, and reminder choices keyed by member
+  (`reminders.<memberId>.*`). Reminders belong to the phone's own person
+  (`reminderOwnerProvider`: the signed-in account's own profile, or the
+  Owner's in an all-local family) — **never the acting profile**, so
+  switching into a child's profile neither schedules nor cancels anything.
+  Loaded in `main()` before `runApp`, so the first frame already has the
+  saved theme/language. The start tab is read once in
+  `RootScaffold.initState` (rebuilds never reset navigation); Money falls
+  back to Home for a profile that can't see it without touching the saved
+  choice. The time format drives `MediaQuery.alwaysUse24HourFormat` (time
+  pickers) and every formatted time (`formatTime`, `TimeFormatting`).
+- **Reminders**: the task default only pre-fills *new* tasks
+  (`defaultTaskReminder`; date-only tasks keep the 9 AM on-the-day
+  reminder). The event offset re-arms this phone's notifications
+  (`EventRepository.resyncReminders`); shared events never change. The
+  daily responsibilities reminder (`DailyResponsibilityReminders`) is a
+  rolling 7-day plan in fixed per-date slots — today names what's left,
+  later days use generic text; every plan cancels all slots first, so an
+  account/profile switch leaves nothing of the previous person's. Re-planned
+  on any input change (`dailyReminderInputsProvider`), on resume and start.
+- **Family schedule** (shared, Owner-only): `FamilySettings` →
+  `families/{id}/settings/{id}`, its own document (older builds overwrite
+  the family doc with a full `set()`). No row/document = defaults
+  (Sun–Thu school days, week starts Sunday) and nothing is uploaded until
+  the Owner saves; a pending local edit is never overwritten by the cloud
+  copy (listener and first reconciliation both check). The Owner check is
+  the signed-in account (`ownerUid`), never the acting profile. A queued
+  settings change from another account (Owner edits offline, signs out,
+  someone else signs in) is excluded from review and "keep on this phone"
+  (`SyncEngine._needsReview`) — it waits, untouched, and uploads when the
+  Owner's account syncs again. School days
+  decide when "School days" chores are due; the week start drives the
+  calendar's first column, "this week" stats and the activity summary; the
+  calendar's weekend shading is unchanged.
+
+## Drawer screens (V2.3)
+
+**My reminders** (`lib/features/reminders/`) lists what this phone will
+notify for, computed — not read back from the plugin — by
+`planPhoneReminders` from the same rules that schedule them:
+`taskNotificationAt` (used by `TaskRepository`), `eventNotificationAt`
+(used by `NotificationService.scheduleEventReminder`) and
+`planDailyResponsibilityReminders`, over the same records (every phone
+schedules every family task and event). A test compares the list with what
+the scheduler actually scheduled. **Mine** is `reminderOwnerProvider`'s —
+the signed-in adult's linked profile, never the acting one — plus
+unassigned tasks and events with no members (whole-family); **Everyone** is
+all of them. Each notification is keyed by entity (or daily slot), so it
+appears once. `NotificationService.notificationsEnabled()` drives the
+"notifications are off" warning (Android `areNotificationsEnabled`, iOS
+`checkPermissions`; null elsewhere = no warning).
+
+**Family insights** (`lib/features/family/insights/`) counts, over the
+Family Activity items (log plus history derived from tasks/shopping):
+distinct tasks completed, distinct responsibility-and-day completions,
+distinct shopping items added and bought, and event entries
+(created/changed/cancelled). Repeats — legacy random ids, a log entry and
+its derived twin, two phones — count once, credited to the first. Member
+bars count only tasks and responsibilities. A period is compared with the
+same stretch of the previous one ("so far"), as a percentage, only if
+this phone's earliest log entry is no later than the previous period's
+start (the log began with V2.1, and a phone that joined later only
+received 30 days) and the previous period had any — otherwise the
+comparison is simply left out, never shown as 0% or a placeholder. How
+the numbers are counted, and where this phone's history starts, sits in
+an info tooltip. A family with no activity at all gets a welcome card
+instead of zeros. No money.
+
+The drawer is 80% of the screen width, at most 304dp (tablets) — 288dp on a 360dp phone.
+
 ## Testing
 
 `test/widget_test.dart` overrides `databaseProvider` with

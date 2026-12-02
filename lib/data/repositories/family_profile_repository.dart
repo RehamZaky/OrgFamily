@@ -118,6 +118,7 @@ class FamilyProfileRepository {
             id: const Value(_rowId),
             familyId: Value(familyId),
             joinedUid: Value(uid),
+            removedAt: const Value(null),
             updatedAt: Value(DateTime.fromMillisecondsSinceEpoch(0)),
           ),
         );
@@ -133,7 +134,15 @@ class FamilyProfileRepository {
   /// must keep its real value for last-write-wins.
   Future<void> markJoined(String uid) {
     return (_db.update(_db.familyProfile)..where((p) => p.id.equals(_rowId)))
-        .write(FamilyProfileCompanion(joinedUid: Value(uid)));
+        .write(FamilyProfileCompanion(joinedUid: Value(uid), removedAt: const Value(null)));
+  }
+
+  /// Firestore refused an account that had joined on this device: the
+  /// Owner removed it. Drops the joined record (as [clearJoined]) and keeps
+  /// the family's data as a read-only copy — see [FamilyProfile.removedAt].
+  Future<void> markRemoved() {
+    return (_db.update(_db.familyProfile)..where((p) => p.id.equals(_rowId))).write(
+        FamilyProfileCompanion(joinedUid: const Value(null), removedAt: Value(DateTime.now())));
   }
 
   /// Drops the local "joined" record once Firestore has said this account
